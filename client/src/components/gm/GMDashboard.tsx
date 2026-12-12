@@ -15,6 +15,7 @@ import { SoundboardPanel } from './SoundboardPanel'
 import { AccessibilityMenu } from '../shared/AccessibilityMenu'
 import { GMReferencePanel } from './GMReferencePanel'
 import { EncounterBuilder } from './EncounterBuilder'
+import type { EncounterSeed } from '../../data/missionDossiers'
 import { CONDITION_TEMPLATES } from '../../shared/data/conditions'
 import { BOX_TYPE_LABELS, LOOT_TIERS, LOOT_TIER_LABELS } from '../../shared/rules/loot'
 import { statMod } from '../../shared/rules/stats'
@@ -63,6 +64,7 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
   const [rosterSearch, setRosterSearch] = useState('')
   const [broadcastLabel, setBroadcastLabel] = useState('SYSTEM')
   const [broadcastText, setBroadcastText] = useState('')
+  const [encounterSeed, setEncounterSeed] = useState<EncounterSeed | null>(null)
   const [lastHealthAction, setLastHealthAction] = useState<{ charId: string; name: string; health: Crawler['health'] } | null>(null)
 
   const sessionActive = state.floor.sessionActive
@@ -246,8 +248,25 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
         {tab === 'checks' && <ChecksPanel state={state} send={send} onCheck={setCheckTarget} />}
         {tab === 'location' && <LocationPanel state={state} send={send} />}
         {tab === 'reference' && <GMReferencePanel floor={state.floor.floorNumber} />}
-        {tab === 'mission' && <MissionPanel state={state} send={send} />}
-        {tab === 'encounters' && <EncounterBuilder state={state} send={send} />}
+        {tab === 'mission' && (
+          <MissionPanel
+            state={state}
+            send={send}
+            onBuildEncounter={(scene) => {
+              if (!scene.encounter) return
+              setEncounterSeed(scene.encounter)
+              setTab('encounters')
+            }}
+          />
+        )}
+        {tab === 'encounters' && (
+          <EncounterBuilder
+            state={state}
+            send={send}
+            seed={encounterSeed}
+            onSeedConsumed={() => setEncounterSeed(null)}
+          />
+        )}
         {tab === 'combat' && <CombatCockpit state={state} send={send} />}
         {tab === 'advancement' && <AdvancementPanel state={state} send={send} />}
         {tab === 'loot' && <LootPanel state={state} send={send} />}

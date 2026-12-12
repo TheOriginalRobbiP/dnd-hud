@@ -2,10 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import type { AppState, EncounterMob, MobStatBlock, WSMessage } from '../../types'
 import { OVERCITY_SECTIONS, statBlockToMob } from '../../shared/data/overcity'
 import { MISSION_BRIEFS, type MissionBrief } from '../../data/missionBriefs'
+import type { EncounterSeed } from '../../data/missionDossiers'
 
 interface EncounterBuilderProps {
   state: AppState
   send: (msg: WSMessage) => void
+  seed?: EncounterSeed | null
+  onSeedConsumed?: () => void
 }
 
 interface SavedEncounter {
@@ -38,7 +41,7 @@ function totalMobs(entries: EncounterMob[]) {
   return entries.reduce((sum, entry) => sum + entry.count, 0)
 }
 
-export function EncounterBuilder({ state, send }: EncounterBuilderProps) {
+export function EncounterBuilder({ state, send, seed, onSeedConsumed }: EncounterBuilderProps) {
   const campaignId = state.campaign?.id
   const [entries, setEntries] = useState<EncounterMob[]>([])
   const [name, setName] = useState('')
@@ -72,6 +75,17 @@ export function EncounterBuilder({ state, send }: EncounterBuilderProps) {
   useEffect(() => {
     void loadSaved()
   }, [campaignId])
+
+  useEffect(() => {
+    if (!seed) return
+    setEntries(seed.mobs)
+    setName(seed.name)
+    setNotes(seed.notes)
+    setEditingId(null)
+    setSectionName(seed.mobs[0]?.sectionName ?? sectionName)
+    setStatus({ kind: 'ok', text: `Loaded “${seed.name}” from the mission dossier.` })
+    onSeedConsumed?.()
+  }, [seed])
 
   const section = sectionFor(sectionName)
   const needle = mobSearch.trim().toLowerCase()
