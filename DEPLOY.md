@@ -59,6 +59,25 @@ The **CLOCK** tab contains copyable player-lobby and display-feed links.
 - **CONTENT** → spawn an Over City mob → **ROSTER** mob tracker updates
 - `/display?campaignId=<id>` → TV roster feed
 
+## Backups
+The in-app **SAVE SNAPSHOT** button stores a session snapshot in Postgres, but that is
+not a full database backup. Back up the Postgres volume before major changes.
+
+From the VPS / Dokploy terminal:
+```
+# dump
+docker compose -p dndhud-app-ml4rtv -f docker-compose.yml exec -T db \
+  pg_dump -U hud -d the_hud > the_hud_$(date +%F).sql
+
+# restore (replace the database contents)
+cat the_hud_2026-12-12.sql | \
+  docker compose -p dndhud-app-ml4rtv -f docker-compose.yml exec -T db \
+  psql -U hud -d the_hud
+```
+
+Also take a Dokploy volume snapshot of `hud_pgdata` before schema changes or a
+large content update.
+
 ## Local dev
 ```
 # terminal 1

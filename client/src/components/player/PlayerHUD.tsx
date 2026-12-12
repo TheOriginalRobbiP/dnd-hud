@@ -110,7 +110,21 @@ export function PlayerHUD({ crawler, state, send, checkRequest, onCheckRequestCl
         </div>
       </header>
 
-      <nav className="border-b border-hud-border bg-hud-panel px-2 flex gap-1 overflow-x-auto flex-shrink-0">
+      <div className="md:hidden border-b border-hud-border bg-hud-panel px-2 py-1.5 flex-shrink-0">
+        <select
+          value={tab}
+          onChange={(event) => setTab(event.target.value as Tab)}
+          className="w-full bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none focus:border-hud-accent"
+        >
+          {TABS.map((entry) => (
+            <option key={entry.id} value={entry.id}>
+              {entry.label}{entry.id === 'loot' && lootCount > 0 ? ` (${lootCount})` : ''}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <nav className="hidden md:flex border-b border-hud-border bg-hud-panel px-2 gap-1 overflow-x-auto flex-shrink-0">
         {TABS.map((entry) => (
           <button
             key={entry.id}

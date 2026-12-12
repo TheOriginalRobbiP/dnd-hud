@@ -145,7 +145,19 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
         </div>
       </header>
 
-      <nav className="border-b border-hud-border bg-hud-panel px-3 flex gap-1 overflow-x-auto">
+      <div className="md:hidden border-b border-hud-border bg-hud-panel px-3 py-2">
+        <select
+          value={tab}
+          onChange={(event) => setTab(event.target.value as Tab)}
+          className="w-full bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none focus:border-hud-accent"
+        >
+          {TABS.map((entry) => (
+            <option key={entry.id} value={entry.id}>{entry.label}</option>
+          ))}
+        </select>
+      </div>
+
+      <nav className="hidden md:flex border-b border-hud-border bg-hud-panel px-3 gap-1 overflow-x-auto">
         {TABS.map((entry) => (
           <button
             key={entry.id}
