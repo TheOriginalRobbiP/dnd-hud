@@ -442,18 +442,43 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
       break
     }
     case 'loot_authorise': {
-      await db.update(lootBoxes).set({ state: 'authorised' }).where(eq(lootBoxes.id, msg.lootBoxId))
+      await db
+        .update(lootBoxes)
+        .set({ state: 'authorised' })
+        .where(and(eq(lootBoxes.id, msg.lootBoxId), eq(lootBoxes.campaignId, campaignId)))
       break
     }
     case 'loot_opened': {
-      const [box] = await db.select().from(lootBoxes).where(eq(lootBoxes.id, msg.lootBoxId)).limit(1)
+      const [box] = await db
+        .select()
+        .from(lootBoxes)
+        .where(and(eq(lootBoxes.id, msg.lootBoxId), eq(lootBoxes.campaignId, campaignId)))
+        .limit(1)
       if (!box) break
-      const crawler = await getCrawler(campaignId, msg.charId)
-      if (crawler) {
-        const contents = Array.isArray(box.contents) ? (box.contents as GearItem[]) : []
-        await updateCrawler(crawler.id, { inventory: [...crawler.inventory, ...contents] })
+      if (box.state !== 'authorised') {
+        await log(campaignId, `[LOOT] Open refused — box is ${box.state}.`)
+        break
       }
+      if (box.assignedTo !== msg.charId) {
+        await log(campaignId, '[LOOT] Open refused — box is assigned to another crawler.')
+        break
+      }
+
+      const [floor] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
+      if (!floor?.safeRoom) {
+        await log(campaignId, '[LOOT] Open refused — not in a Safe Room.')
+        break
+      }
+
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const contents = Array.isArray(box.contents) ? (box.contents as GearItem[]) : []
+      await updateCrawler(crawler.id, { inventory: [...crawler.inventory, ...contents] })
       await db.update(lootBoxes).set({ state: 'opened', openedAt: new Date() }).where(eq(lootBoxes.id, box.id))
+      await log(
+        campaignId,
+        `[LOOT] ${crawler.crawlerName} opened a ${box.tier} ${box.boxType} box — ${contents.map((item) => item.name).join(', ') || 'empty'}.`,
+      )
       break
     }
     case 'mob_add': {

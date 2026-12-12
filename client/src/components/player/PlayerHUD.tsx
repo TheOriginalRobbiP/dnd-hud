@@ -4,18 +4,20 @@ import type { DirectMessage } from '../../hooks/useWebSocket'
 import { StatusTab } from './StatusTab'
 import { SkillsTab } from './SkillsTab'
 import { GearTab, HotlistTab } from './GearTab'
+import { LootTab } from './LootTab'
 import { RulesTab } from './RulesTab'
 import { JournalEditor } from './JournalEditor'
 import { AchievementsTab } from './AchievementsTab'
 import { SponsorsTab } from './SponsorsTab'
 import { CheckModal } from '../shared/CheckModal'
 
-type Tab = 'status' | 'skills' | 'gear' | 'hotlist' | 'rules' | 'journal' | 'achievements' | 'sponsors'
+type Tab = 'status' | 'skills' | 'gear' | 'loot' | 'hotlist' | 'rules' | 'journal' | 'achievements' | 'sponsors'
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'status', label: 'STATUS' },
   { id: 'skills', label: 'SKILLS' },
   { id: 'gear', label: 'GEAR' },
+  { id: 'loot', label: 'LOOT' },
   { id: 'hotlist', label: 'HOTLIST' },
   { id: 'rules', label: 'RULES' },
   { id: 'journal', label: 'JOURNAL' },
@@ -45,6 +47,10 @@ export function PlayerHUD({ crawler, state, send }: PlayerHUDProps) {
   const [checkTarget, setCheckTarget] = useState<CheckTarget | null>(null)
 
   const remaining = crawler.health.filter((slot) => !slot.marked).length
+  const lootCount = state.lootQueue.filter((box) => box.assignedTo === crawler.id).length
+  const lootReady = state.lootQueue.some(
+    (box) => box.assignedTo === crawler.id && box.state === 'authorised' && state.floor.safeRoom,
+  )
 
   return (
     <div className="h-screen flex flex-col bg-hud-bg font-sans overflow-hidden">
@@ -98,10 +104,14 @@ export function PlayerHUD({ crawler, state, send }: PlayerHUDProps) {
             key={entry.id}
             onClick={() => setTab(entry.id)}
             className={`font-hud text-[11px] tracking-widest px-3 py-2 border-b-2 transition-colors whitespace-nowrap ${
-              tab === entry.id ? 'text-hud-accent border-hud-accent' : 'text-hud-muted border-transparent hover:text-hud-text'
+              tab === entry.id
+                ? 'text-hud-accent border-hud-accent'
+                : entry.id === 'loot' && lootReady
+                  ? 'text-yellow-400 border-transparent hover:text-yellow-300'
+                  : 'text-hud-muted border-transparent hover:text-hud-text'
             }`}
           >
-            {entry.label}
+            {entry.label}{entry.id === 'loot' && lootCount > 0 ? ` (${lootCount})` : ''}
           </button>
         ))}
       </nav>
@@ -110,6 +120,7 @@ export function PlayerHUD({ crawler, state, send }: PlayerHUDProps) {
         {tab === 'status' && <StatusTab crawler={crawler} send={send} onCheck={setCheckTarget} />}
         {tab === 'skills' && <SkillsTab crawler={crawler} send={send} onCheck={setCheckTarget} />}
         {tab === 'gear' && <GearTab crawler={crawler} send={send} />}
+        {tab === 'loot' && <LootTab crawler={crawler} state={state} send={send} />}
         {tab === 'hotlist' && <HotlistTab crawler={crawler} send={send} />}
         {tab === 'rules' && <RulesTab />}
         {tab === 'journal' && (
