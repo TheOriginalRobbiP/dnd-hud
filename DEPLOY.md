@@ -57,6 +57,7 @@ The **CLOCK** tab contains copyable player-lobby and display-feed links.
 - Player link → PLAYER slot → crawler → HUD
 - GM damage/heal → player Health Bar updates
 - **CONTENT** → spawn an Over City mob → **ROSTER** mob tracker updates
+- **ENCOUNTERS** → load a story seed → save it → spawn → **COMBAT** roll initiative
 - `/display?campaignId=<id>` → TV roster feed
 
 ## Accessibility

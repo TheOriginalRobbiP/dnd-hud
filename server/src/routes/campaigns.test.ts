@@ -85,4 +85,27 @@ describe('Campaigns Router Tests', () => {
     const data = await res.json()
     expect(data.error).toBe('Unauthorized')
   })
+
+  it('encounter endpoints should reject unauthorized requests with 401', async () => {
+    const requests = [
+      campaignsRouter.request('/some-uuid/encounters', { method: 'GET' }),
+      campaignsRouter.request('/some-uuid/encounters', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Ambush', mobs: [] }),
+      }),
+      campaignsRouter.request('/some-uuid/encounters/encounter-id', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Ambush', mobs: [] }),
+      }),
+      campaignsRouter.request('/some-uuid/encounters/encounter-id', { method: 'DELETE' }),
+    ]
+
+    for (const res of await Promise.all(requests)) {
+      expect(res.status).toBe(401)
+      const data = await res.json()
+      expect(data.error).toBe('Unauthorized')
+    }
+  })
 })

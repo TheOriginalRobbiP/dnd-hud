@@ -243,6 +243,13 @@ export interface MobAttack {
   notes?: string
 }
 
+/** A saved encounter entry: a stat block name plus how many to spawn. */
+export interface EncounterMob {
+  sectionName: string
+  name: string
+  count: number
+}
+
 export interface MobStatBlock {
   id: string
   name: string

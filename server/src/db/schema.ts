@@ -134,3 +134,14 @@ export const sessionSnapshots = pgTable('session_snapshots', {
   snapshotData: jsonb('snapshot_data').notNull(),
   createdAt: timestamp('created_at').defaultNow(),
 })
+
+// ── Saved encounter templates ─────────────────────────────────
+export const encounterTemplates = pgTable('encounter_templates', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  campaignId: uuid('campaign_id').references(() => campaigns.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  notes: text('notes').notNull().default(''),
+  mobs: jsonb('mobs').notNull().default([]),
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow(),
+})

@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { db } from '../db/client.js'
-import { campaigns, floorState, sessionSnapshots } from '../db/schema.js'
+import { campaigns, floorState, sessionSnapshots, encounterTemplates } from '../db/schema.js'
 import { eq, and, desc } from 'drizzle-orm'
 import { authenticateGM } from '../utils/auth.js'
 
@@ -289,6 +289,133 @@ campaignsRouter.delete('/:id/snapshots/:snapshotId', async (c) => {
   await db
     .delete(sessionSnapshots)
     .where(and(eq(sessionSnapshots.id, snapshotId), eq(sessionSnapshots.campaignId, id)))
+
+  return c.json({ ok: true })
+})
+
+// ── Saved encounter templates (GM only) ───────────────────────
+function normaliseEncounterMobs(value: unknown) {
+  if (!Array.isArray(value)) return []
+  return value
+    .slice(0, 50)
+    .map((raw) => {
+      const entry = raw as Record<string, unknown>
+      return {
+        sectionName: String(entry?.sectionName ?? '').trim().slice(0, 120),
+        name: String(entry?.name ?? '').trim().slice(0, 160),
+        count: Math.max(1, Math.min(50, Math.floor(Number(entry?.count ?? 1)) || 1)),
+      }
+    })
+    .filter((entry) => entry.sectionName && entry.name)
+}
+
+campaignsRouter.get('/:id/encounters', async (c) => {
+  const gmId = await authenticateGM(c)
+  if (!gmId) return c.json({ error: 'Unauthorized' }, 401)
+
+  const { id } = c.req.param()
+  const [campaign] = await db
+    .select({ id: campaigns.id })
+    .from(campaigns)
+    .where(and(eq(campaigns.id, id), eq(campaigns.gmId, gmId)))
+    .limit(1)
+  if (!campaign) return c.json({ error: 'Campaign not found or unauthorized' }, 404)
+
+  const rows = await db
+    .select({
+      id: encounterTemplates.id,
+      name: encounterTemplates.name,
+      notes: encounterTemplates.notes,
+      mobs: encounterTemplates.mobs,
+      createdAt: encounterTemplates.createdAt,
+      updatedAt: encounterTemplates.updatedAt,
+    })
+    .from(encounterTemplates)
+    .where(eq(encounterTemplates.campaignId, id))
+    .orderBy(desc(encounterTemplates.updatedAt))
+
+  return c.json(rows)
+})
+
+campaignsRouter.post('/:id/encounters', async (c) => {
+  const gmId = await authenticateGM(c)
+  if (!gmId) return c.json({ error: 'Unauthorized' }, 401)
+
+  const { id } = c.req.param()
+  const [campaign] = await db
+    .select({ id: campaigns.id })
+    .from(campaigns)
+    .where(and(eq(campaigns.id, id), eq(campaigns.gmId, gmId)))
+    .limit(1)
+  if (!campaign) return c.json({ error: 'Campaign not found or unauthorized' }, 404)
+
+  const body = await c.req.json()
+  const name = String(body.name ?? '').trim().slice(0, 120)
+  const mobs = normaliseEncounterMobs(body.mobs)
+  if (!name) return c.json({ error: 'Encounter name is required' }, 400)
+  if (mobs.length === 0) return c.json({ error: 'Add at least one mob' }, 400)
+
+  const [created] = await db
+    .insert(encounterTemplates)
+    .values({
+      campaignId: id,
+      name,
+      notes: String(body.notes ?? '').slice(0, 2000),
+      mobs,
+    })
+    .returning()
+
+  return c.json(created, 201)
+})
+
+campaignsRouter.put('/:id/encounters/:encounterId', async (c) => {
+  const gmId = await authenticateGM(c)
+  if (!gmId) return c.json({ error: 'Unauthorized' }, 401)
+
+  const { id, encounterId } = c.req.param()
+  const [campaign] = await db
+    .select({ id: campaigns.id })
+    .from(campaigns)
+    .where(and(eq(campaigns.id, id), eq(campaigns.gmId, gmId)))
+    .limit(1)
+  if (!campaign) return c.json({ error: 'Campaign not found or unauthorized' }, 404)
+
+  const body = await c.req.json()
+  const name = String(body.name ?? '').trim().slice(0, 120)
+  const mobs = normaliseEncounterMobs(body.mobs)
+  if (!name) return c.json({ error: 'Encounter name is required' }, 400)
+  if (mobs.length === 0) return c.json({ error: 'Add at least one mob' }, 400)
+
+  const [updated] = await db
+    .update(encounterTemplates)
+    .set({
+      name,
+      notes: String(body.notes ?? '').slice(0, 2000),
+      mobs,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(encounterTemplates.id, encounterId), eq(encounterTemplates.campaignId, id)))
+    .returning()
+  if (!updated) return c.json({ error: 'Encounter not found' }, 404)
+
+  return c.json(updated)
+})
+
+campaignsRouter.delete('/:id/encounters/:encounterId', async (c) => {
+  const gmId = await authenticateGM(c)
+  if (!gmId) return c.json({ error: 'Unauthorized' }, 401)
+
+  const { id, encounterId } = c.req.param()
+  const [campaign] = await db
+    .select({ id: campaigns.id })
+    .from(campaigns)
+    .where(and(eq(campaigns.id, id), eq(campaigns.gmId, gmId)))
+    .limit(1)
+  if (!campaign) return c.json({ error: 'Campaign not found or unauthorized' }, 404)
+
+  await db
+    .delete(encounterTemplates)
+    .where(and(eq(encounterTemplates.id, encounterId), eq(encounterTemplates.campaignId, id)))
 
   return c.json({ ok: true })
 })
