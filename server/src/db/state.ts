@@ -502,6 +502,10 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
           ...(msg.safeRoom != null ? { safeRoom: msg.safeRoom } : {}),
           ...(msg.roomTarget != null ? { roomTarget: msg.roomTarget } : {}),
           ...(msg.roomDescription != null ? { roomDescription: msg.roomDescription } : {}),
+          ...(msg.neighbourhoodName != null ? { neighbourhoodName: msg.neighbourhoodName } : {}),
+          ...(msg.floorNumber != null ? { floorNumber: msg.floorNumber } : {}),
+          ...(msg.roomNumber != null ? { roomNumber: msg.roomNumber } : {}),
+          ...(msg.encounter != null ? { encounter: msg.encounter } : {}),
           updatedAt: new Date(),
         })
         .where(eq(floorState.campaignId, campaignId))

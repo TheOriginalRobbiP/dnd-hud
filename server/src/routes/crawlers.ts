@@ -114,12 +114,30 @@ crawlersRouter.post('/', async (c) => {
 crawlersRouter.patch('/:id', async (c) => {
   const id = c.req.param('id')
   const body = await c.req.json()
-  const values: Record<string, unknown> = { ...body, updatedAt: new Date() }
+
+  // Whitelist mutable columns. The client sends the full sheet (including
+  // createdAt/updatedAt), and Drizzle would otherwise try to write those
+  // read-only timestamps back as numbers.
+  const allowed = new Set([
+    'crawlerName', 'playerName', 'crawlerNumber', 'pronouns', 'level', 'floor',
+    'race', 'className', 'size', 'sizeName', 'stats', 'enhancedStats', 'statMods',
+    'health', 'maxMana', 'currentMana', 'aiFavor', 'dr', 'move', 'step', 'popularity',
+    'skills', 'attacks', 'gear', 'hotlist', 'inventory', 'conditions', 'achievements',
+    'sponsors', 'notes', 'playerNotes', 'pastTrauma', 'looseEnds', 'regrets',
+    'isAlive', 'dyingRoundsRemaining', 'isActive', 'slot', 'portrait',
+  ])
+  const values: Record<string, unknown> = { updatedAt: new Date() }
+  for (const [key, value] of Object.entries(body)) {
+    if (allowed.has(key)) values[key] = value
+  }
   if (body.stats) values.stats = coerceStats(body.stats)
   if (body.enhancedStats) {
     values.enhancedStats = coerceStats(body.enhancedStats)
     values.statMods = statMods(values.enhancedStats as Stats)
+  } else if (body.stats) {
+    values.statMods = statMods(values.stats as Stats)
   }
+
   const [updated] = await db.update(crawlers).set(values).where(eq(crawlers.id, id)).returning()
   if (!updated) return c.json({ error: 'Not found' }, 404)
   return c.json(updated)

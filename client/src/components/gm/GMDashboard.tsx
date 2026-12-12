@@ -3,6 +3,8 @@ import type { AppState, BoxType, Condition, Crawler, LootTier, WSMessage } from 
 import { HealthSlots } from '../shared/HealthSlots'
 import { CheckModal } from '../shared/CheckModal'
 import { CharacterWizard } from './CharacterWizard'
+import { CrawlerEditor } from './CrawlerEditor'
+import { LocationPanel } from './LocationPanel'
 import { ContentBrowser } from './ContentBrowser'
 import { GMCampaignSettings } from './GMCampaignSettings'
 import { SoundboardPanel } from './SoundboardPanel'
@@ -11,7 +13,7 @@ import { BOX_TYPE_LABELS, LOOT_TIERS, LOOT_TIER_LABELS } from '../../shared/rule
 import { statMod } from '../../shared/rules/stats'
 import { generateLoot } from '../../data/officialLoot'
 
-type Tab = 'roster' | 'checks' | 'loot' | 'clock' | 'content' | 'sound' | 'settings' | 'log'
+type Tab = 'roster' | 'location' | 'checks' | 'loot' | 'clock' | 'content' | 'sound' | 'settings' | 'log'
 
 interface GMDashboardProps {
   state: AppState
@@ -29,6 +31,7 @@ interface CheckTarget {
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'roster', label: 'ROSTER' },
+  { id: 'location', label: 'LOCATION' },
   { id: 'checks', label: 'CHECKS' },
   { id: 'loot', label: 'LOOT' },
   { id: 'clock', label: 'CLOCK' },
@@ -42,6 +45,7 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
   const [tab, setTab] = useState<Tab>('roster')
   const [showWizard, setShowWizard] = useState(false)
   const [checkTarget, setCheckTarget] = useState<CheckTarget | null>(null)
+  const [editingCrawler, setEditingCrawler] = useState<Crawler | null>(null)
 
   const sessionActive = state.floor.sessionActive
   const campaignId = state.campaign?.id
@@ -68,6 +72,15 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
           kind={checkTarget.kind}
           defaultTarget={10 + checkTarget.crawler.floor + statMod(checkTarget.crawler.stats.DEX)}
           onClose={() => setCheckTarget(null)}
+          send={send}
+        />
+      )}
+
+      {editingCrawler && (
+        <CrawlerEditor
+          crawler={editingCrawler}
+          onClose={() => setEditingCrawler(null)}
+          onSaved={() => setEditingCrawler(null)}
           send={send}
         />
       )}
@@ -153,6 +166,7 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
                       online={activeCrawlerIds.includes(crawler.id)}
                       send={send}
                       onCheck={setCheckTarget}
+                      onEdit={() => setEditingCrawler(crawler)}
                     />
                   ))}
               </div>
@@ -163,6 +177,7 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
         )}
 
         {tab === 'checks' && <ChecksPanel state={state} onCheck={setCheckTarget} />}
+        {tab === 'location' && <LocationPanel state={state} send={send} />}
         {tab === 'loot' && <LootPanel state={state} send={send} />}
         {tab === 'clock' && <ClockPanel state={state} send={send} />}
         {tab === 'content' && <ContentBrowser send={send} onClose={() => setTab('roster')} />}
@@ -195,11 +210,13 @@ function CrawlerCard({
   online,
   send,
   onCheck,
+  onEdit,
 }: {
   crawler: Crawler
   online: boolean
   send: (msg: WSMessage) => void
   onCheck: (target: CheckTarget) => void
+  onEdit: () => void
 }) {
   const [damage, setDamage] = useState(10)
   const [conditionName, setConditionName] = useState(CONDITION_TEMPLATES[0]?.name ?? '')
@@ -463,6 +480,12 @@ function CrawlerCard({
           className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-yellow-700 hover:text-yellow-400"
         >
           ★ +1
+        </button>
+        <button
+          onClick={onEdit}
+          className="font-hud text-[10px] border border-hud-accent text-hud-accent px-2 py-1 hover:bg-hud-accent hover:text-hud-bg"
+        >
+          EDIT
         </button>
       </div>
     </div>

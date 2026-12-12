@@ -178,7 +178,7 @@ export type WSMessage =
   | { type: 'mob_damage'; mobId: string; damage: number; dr?: number }
   | { type: 'mob_heal'; mobId: string; slots: number }
   // clock / session
-  | { type: 'clock_update'; dungeonDay?: number; dungeonHour?: number; floorDurationHours?: number; safeRoom?: boolean; roomTarget?: number; roomDescription?: string }
+  | { type: 'clock_update'; dungeonDay?: number; dungeonHour?: number; floorDurationHours?: number; safeRoom?: boolean; roomTarget?: number; roomDescription?: string; neighbourhoodName?: string; floorNumber?: number; roomNumber?: number; encounter?: Record<string, unknown> }
   | { type: 'session_start' }
   | { type: 'session_stop' }
   | { type: 'session_reset' }

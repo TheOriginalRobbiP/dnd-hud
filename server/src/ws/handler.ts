@@ -37,9 +37,8 @@ export function handleWsConnection(ws: WebSocket, req?: IncomingMessage) {
 
       if (message.type === 'full_state_sync_request') {
         const state = await getFullState(campaignId)
-        if (ws.readyState === WebSocket.OPEN) {
-          ws.send(JSON.stringify({ type: 'full_state_sync', state }))
-        }
+        // Broadcast so edits made through the REST API also reach every client.
+        broadcast({ type: 'full_state_sync', state } as any, undefined, campaignId)
         return
       }
 
