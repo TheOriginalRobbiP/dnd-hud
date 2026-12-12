@@ -646,6 +646,16 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
       )
       break
     }
+    case 'grant_item': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const item = msg.item
+      if (!item?.id) break
+      const inventory = withItemInInventory(crawler.inventory, item)
+      await updateCrawler(crawler.id, { inventory })
+      await log(campaignId, `[LOOT] GM granted ${item.name} to ${crawler.crawlerName}.`)
+      break
+    }
     case 'mob_add': {
       const [floor] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
       const activeMobs = Array.isArray(floor?.activeMobs) ? (floor.activeMobs as any[]) : []

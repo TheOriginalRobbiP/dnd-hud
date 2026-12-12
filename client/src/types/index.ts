@@ -196,6 +196,7 @@ export type WSMessage =
   | { type: 'loot_assign'; lootBox: LootBox }
   | { type: 'loot_authorise'; lootBoxId: string }
   | { type: 'loot_opened'; lootBoxId: string; charId: string }
+  | { type: 'grant_item'; charId: string; item: GearItem }
   | { type: 'mob_add'; mob: MobStatBlock }
   | { type: 'mobs_add'; mobs: MobStatBlock[] }
   | { type: 'mob_remove'; mobId: string }

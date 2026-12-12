@@ -10,6 +10,14 @@ function itemSummary(item: GearItem): string {
   if (item.restoreMana) bits.push(`+${item.restoreMana} Mana`)
   if (item.charges) bits.push(`${item.charges} charge(s)`)
   if (item.quantity && item.quantity > 1) bits.push(`x${item.quantity}`)
+  if (item.statBonuses) {
+    const bonuses = Object.entries(item.statBonuses).map(([stat, value]) => `${value >= 0 ? '+' : ''}${value} ${stat}`)
+    if (bonuses.length > 0) bits.push(bonuses.join(' '))
+  }
+  if (item.skillBonuses) {
+    const bonuses = Object.entries(item.skillBonuses).map(([skill, value]) => `${value >= 0 ? '+' : ''}${value} ${skill}`)
+    if (bonuses.length > 0) bits.push(bonuses.join(' '))
+  }
   return bits.join(' · ')
 }
 

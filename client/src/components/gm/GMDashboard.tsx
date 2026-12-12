@@ -15,7 +15,7 @@ import { CONDITION_TEMPLATES } from '../../shared/data/conditions'
 import { BOX_TYPE_LABELS, LOOT_TIERS, LOOT_TIER_LABELS } from '../../shared/rules/loot'
 import { statMod } from '../../shared/rules/stats'
 import { difficulty } from '../../shared/rules/checks'
-import { generateLoot } from '../../data/officialLoot'
+import { generateLoot, CATALOGUE, toGearItem, type CatalogueEntry } from '../../data/officialLoot'
 
 type Tab = 'roster' | 'mission' | 'location' | 'combat' | 'advancement' | 'checks' | 'loot' | 'clock' | 'content' | 'sound' | 'settings' | 'log'
 
@@ -826,6 +826,8 @@ function LootPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =>
   const [tier, setTier] = useState<LootTier>('bronze')
   const [boxType, setBoxType] = useState<BoxType>('adventurer')
   const [assignedTo, setAssignedTo] = useState(state.crawlers[0]?.id ?? '')
+  const [catalogueTier, setCatalogueTier] = useState<LootTier>('bronze')
+  const [grantTarget, setGrantTarget] = useState(state.crawlers[0]?.id ?? '')
 
   const createBox = () => {
     if (!assignedTo) return
@@ -842,6 +844,13 @@ function LootPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =>
       },
     })
   }
+
+  const grant = (entry: CatalogueEntry) => {
+    if (!grantTarget) return
+    send({ type: 'grant_item', charId: grantTarget, item: toGearItem(entry) })
+  }
+
+  const catalogueItems = CATALOGUE.filter((entry) => entry.tier === catalogueTier)
 
   return (
     <div className="flex flex-col gap-4">
@@ -882,9 +891,17 @@ function LootPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =>
               const owner = state.crawlers.find((crawler) => crawler.id === box.assignedTo)
               return (
                 <div key={box.id} className="border border-hud-border p-2 flex flex-wrap items-center justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-hud text-xs text-hud-text">{LOOT_TIER_LABELS[box.tier]} {BOX_TYPE_LABELS[box.boxType] ?? box.boxType}</div>
-                    <div className="font-hud text-[10px] text-hud-muted">{owner?.crawlerName ?? 'Unassigned'} · {box.contents.length} item(s) · {box.state}</div>
+                    <div className="font-hud text-[10px] text-hud-muted">{owner?.crawlerName ?? 'Unassigned'} · {box.state}</div>
+                    <details className="mt-1">
+                      <summary className="font-hud text-[10px] text-hud-muted cursor-pointer select-none">
+                        {box.contents.length} item(s)
+                      </summary>
+                      <ul className="list-disc pl-4 font-hud text-[10px] text-hud-muted">
+                        {box.contents.map((item) => <li key={item.id}>{item.name}</li>)}
+                      </ul>
+                    </details>
                   </div>
                   <div className="flex gap-1">
                     {box.state === 'pending' && (
@@ -905,6 +922,55 @@ function LootPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =>
             })}
           </div>
         )}
+      </div>
+
+      <div className="border border-hud-border bg-hud-panel p-4">
+        <div className="flex flex-wrap items-end justify-between gap-2 mb-3">
+          <div>
+            <div className="font-hud text-xs text-hud-muted tracking-widest">LOOT CATALOGUE</div>
+            <div className="font-hud text-[10px] text-hud-muted">
+              Browse the official-tier table. Grant a specific item directly to a crawler.
+            </div>
+          </div>
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+              TIER
+              <select value={catalogueTier} onChange={(event) => setCatalogueTier(event.target.value as LootTier)} className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none">
+                {LOOT_TIERS.map((value) => <option key={value} value={value}>{LOOT_TIER_LABELS[value]}</option>)}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+              GRANT TO
+              <select value={grantTarget} onChange={(event) => setGrantTarget(event.target.value)} className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none">
+                {state.crawlers.map((crawler) => <option key={crawler.id} value={crawler.id}>{crawler.crawlerName}</option>)}
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-2 max-h-[520px] overflow-y-auto pr-1">
+          {catalogueItems.map((entry) => (
+            <div key={entry.name} className="border border-hud-border/60 p-2 flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-hud text-xs text-hud-text">{entry.name}</div>
+                <div className="font-hud text-[9px] text-hud-muted uppercase">
+                  {entry.category}{entry.slot ? ` · ${entry.slot}` : ''}
+                </div>
+                <div className="font-hud text-[10px] text-hud-muted">{entry.description}</div>
+              </div>
+              <button
+                onClick={() => grant(entry)}
+                disabled={!grantTarget}
+                className="font-hud text-[9px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent disabled:opacity-40 flex-shrink-0"
+              >
+                GRANT
+              </button>
+            </div>
+          ))}
+        </div>
+        <div className="font-hud text-[10px] text-hud-muted mt-2">
+          Granting bypasses the box and Safe Room flow and adds the item straight to the crawler's inventory.
+        </div>
       </div>
     </div>
   )

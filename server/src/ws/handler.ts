@@ -41,6 +41,7 @@ const GM_ONLY = new Set<WSMessage['type']>([
   'notes_update',
   'loot_assign',
   'loot_authorise',
+  'grant_item',
   'mob_add',
   'mobs_add',
   'mob_remove',
