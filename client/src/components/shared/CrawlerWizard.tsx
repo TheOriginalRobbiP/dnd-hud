@@ -71,6 +71,8 @@ const SCREENS = ['PORTRAIT', 'IDENTITY', 'BACKGROUNDS', 'COMBAT', 'STATS', 'BACK
 interface CrawlerWizardProps {
   onClose: () => void
   onComplete: (character: any) => void
+  campaignId?: string
+  slot?: number
 }
 
 const INITIAL: WizardState = {
@@ -170,7 +172,7 @@ function BgPicker({
 }
 
 // ── Main Wizard ──────────────────────────────────────────────
-export function CrawlerWizard({ onClose, onComplete }: CrawlerWizardProps) {
+export function CrawlerWizard({ onClose, onComplete, campaignId, slot }: CrawlerWizardProps) {
   const [screenIdx, setScreenIdx] = useState(0)
   const [wizard, setWizard] = useState<WizardState>(INITIAL)
   const [saving, setSaving] = useState(false)
@@ -377,6 +379,8 @@ export function CrawlerWizard({ onClose, onComplete }: CrawlerWizardProps) {
       }
 
       const body = {
+        campaignId,
+        slot,
         crawlerName: wizard.crawlerName.trim().toUpperCase(),
         playerName: wizard.playerName.trim(),
         portrait: wizard.portrait || null,

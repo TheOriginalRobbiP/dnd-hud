@@ -26,6 +26,23 @@ charactersRouter.post('/', async (c) => {
   const inventory = body.inventory ?? []
   let equipment = body.equipment ?? {}
 
+  // If no slot was supplied, auto-assign the next free player slot (1-4)
+  // so a GM-created crawler is immediately selectable in the player lobby.
+  let slot = body.slot ?? null
+  if (slot == null && body.campaignId) {
+    const existing = await db
+      .select({ slot: characters.slot })
+      .from(characters)
+      .where(eq(characters.campaignId, body.campaignId))
+    const used = new Set(existing.map((c) => c.slot).filter((s): s is number => typeof s === 'number'))
+    for (let i = 1; i <= 4; i++) {
+      if (!used.has(i)) {
+        slot = i
+        break
+      }
+    }
+  }
+
   // If equipment is empty or not provided, but starting inventory exists,
   // dynamically build the equipment slots to auto-wear equipped starting gear
   if (Object.keys(equipment).length === 0 && inventory.length > 0) {
@@ -80,7 +97,7 @@ charactersRouter.post('/', async (c) => {
     pastTrauma: body.pastTrauma ?? '',
     looseEnds: body.looseEnds ?? '',
     regrets: body.regrets ?? '',
-    slot: body.slot ?? null,
+    slot: slot,
     portrait: body.portrait ?? null,
     aiFavour: body.aiFavour ?? body.aiFavor ?? 0,
   }).returning()

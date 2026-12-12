@@ -48,6 +48,7 @@ interface SessionNavigatorProps {
   characters: Character[]
   activeMobs: Mob[]
   activeCharIds: string[]
+  campaignId?: string
 }
 
 // ── Helpers ──────────────────────────────────────────────────
@@ -164,7 +165,7 @@ function RoomListItem({
 }
 
 // ── Main Component ────────────────────────────────────────────
-export function SessionNavigator({ send, notesTextSize = 'md', characters, activeMobs, activeCharIds }: SessionNavigatorProps) {
+export function SessionNavigator({ send, notesTextSize = 'md', characters, activeMobs, activeCharIds, campaignId }: SessionNavigatorProps) {
   const [activePlan, setActivePlan] = useState<FloorPlan | null>(null)
   const [viewMode, setViewMode] = useState<'notes' | 'map'>('notes')
   const [displayViewMode, setDisplayViewMode] = useState<'scene' | 'battlemap'>('scene')
@@ -183,7 +184,8 @@ export function SessionNavigator({ send, notesTextSize = 'md', characters, activ
   // 1. Fetch data
   const fetchData = useCallback(async () => {
     try {
-      const plans: FloorPlan[] = await fetch('/api/floor-plans').then(r => r.json())
+      const qs = campaignId ? `?campaignId=${campaignId}` : ''
+      const plans: FloorPlan[] = await fetch(`/api/floor-plans${qs}`).then(r => r.json())
       const active = plans.find(p => p.isActive)
       
       if (!active) {
@@ -212,7 +214,7 @@ export function SessionNavigator({ send, notesTextSize = 'md', characters, activ
     } finally {
       setLoading(false)
     }
-  }, [selectedRoomId])
+  }, [selectedRoomId, campaignId])
 
   // Initial load + poll every 5s for room state (isCurrentRoom/isVisited)
   useEffect(() => {

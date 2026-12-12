@@ -492,11 +492,12 @@ function buildSheet(draft: Draft) {
 
 interface CharacterWizardProps {
   campaignId?: string
+  slot?: number
   onClose: () => void
-  onCreated: () => void
+  onCreated: (character?: any) => void
 }
 
-export function CharacterWizard({ campaignId, onClose, onCreated }: CharacterWizardProps) {
+export function CharacterWizard({ campaignId, slot, onClose, onCreated }: CharacterWizardProps) {
   const [step, setStep] = useState<Step>(0)
   const [draft, setDraft] = useState<Draft>(initialDraft)
   const [error, setError] = useState('')
@@ -553,14 +554,15 @@ export function CharacterWizard({ campaignId, onClose, onCreated }: CharacterWiz
     setError('')
     try {
       const finalDraft = Object.keys(draft.boosts).length > 0 ? draft : { ...draft, boosts: rollBoosts(draft) }
-      const payload = { ...buildSheet(finalDraft), campaignId }
+      const payload = { ...buildSheet(finalDraft), campaignId, slot }
       const res = await fetch('/api/characters', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
       if (!res.ok) throw new Error(await res.text())
-      onCreated()
+      const created = await res.json()
+      onCreated(created)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create crawler.')
     } finally {

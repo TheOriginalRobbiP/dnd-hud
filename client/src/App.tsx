@@ -253,6 +253,7 @@ function App() {
           sessionActive={state?.floor?.sessionActive ?? false} 
           onSelect={handleRoleSelect} 
           onCharacterCreated={handleCharacterCreated} 
+          campaignId={campaignInfo?.id ?? state?.campaign?.id}
         />
       </ThemeProvider>
     )
@@ -298,14 +299,8 @@ function App() {
 
   if (!state || !character) return (
     <ThemeProvider campaign={campaignInfo}>
-      <div className="h-screen bg-hud-bg flex flex-col items-center justify-center gap-4">
-        {connBadge}
-        <div className="font-hud text-hud-muted animate-pulse font-bold">CONNECTING TO STREAM SERVER...</div>
-        <button onClick={() => { localStorage.removeItem(ROLE_KEY); setRole(null); window.location.pathname = `/c/${campaignInfo?.slug}` }}
-          className="font-hud text-xs text-hud-muted border border-hud-border px-3 py-1 hover:border-hud-accent hover:text-hud-accent transition-colors">
-          CHANGE CRAWLER
-        </button>
-      </div>
+      {connBadge}
+      <StreamConnecting onBack={() => { localStorage.removeItem(ROLE_KEY); setRole(null); window.location.pathname = `/c/${campaignInfo?.slug}` }} />
     </ThemeProvider>
   )
 
@@ -323,6 +318,44 @@ function App() {
       />
       <ToastFeed toasts={toasts} onDismiss={dismissToast} />
     </ThemeProvider>
+  )
+}
+
+function StreamConnecting({ onBack }: { onBack: () => void }) {
+  const [timedOut, setTimedOut] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setTimedOut(true), 8000)
+    return () => clearTimeout(timer)
+  }, [])
+
+  return (
+    <div className="h-screen bg-hud-bg flex flex-col items-center justify-center gap-4 px-6 text-center">
+      {timedOut ? (
+        <>
+          <div className="font-hud text-hp-low font-bold tracking-widest">CRAWLER NOT FOUND IN THIS CAMPAIGN</div>
+          <div className="font-hud text-xs text-hud-muted max-w-sm">
+            This crawler is not in the active campaign state. It may belong to another campaign, or the session has not synced yet.
+          </div>
+          <button
+            onClick={onBack}
+            className="font-hud text-xs text-hud-muted border border-hud-border px-3 py-1 hover:border-hud-accent hover:text-hud-accent transition-colors"
+          >
+            ← BACK TO CRAWLER SELECT
+          </button>
+        </>
+      ) : (
+        <>
+          <div className="font-hud text-hud-muted animate-pulse font-bold">CONNECTING TO STREAM SERVER...</div>
+          <button
+            onClick={onBack}
+            className="font-hud text-xs text-hud-muted border border-hud-border px-3 py-1 hover:border-hud-accent hover:text-hud-accent transition-colors"
+          >
+            CHANGE CRAWLER
+          </button>
+        </>
+      )}
+    </div>
   )
 }
 

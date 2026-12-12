@@ -95,28 +95,15 @@ export function GMDashboard({
   
   const sessionActive = state.floor?.sessionActive ?? false
 
-  const [seenCharIds, setSeenCharIds] = useState<string[]>([])
-
-  // Accumulate seen characters during active sessions.
-  // When session is stopped, only show currently connected characters.
-  useEffect(() => {
-    if (!sessionActive) {
-      setSeenCharIds(activeCharIds)
-    } else {
-      setSeenCharIds(prev => {
-        const newIds = activeCharIds.filter(id => !prev.includes(id))
-        if (newIds.length > 0) return [...prev, ...newIds]
-        return prev
-      })
-    }
-  }, [activeCharIds, sessionActive])
-
-  // activeCharacters contains anyone currently online OR anyone seen during this active session
-  const activeCharacters = state.characters.filter(c => c.isActive !== false && seenCharIds.includes(c.id))
+  // The GM console always shows every active crawler in this campaign,
+  // whether or not the player is currently connected.
+  const activeCharacters = state.characters.filter(c => c.isActive !== false)
 
   // Check if there are active floor plans; if not, go straight to 'plan' tab
+  const activeCampaignId = state.campaign?.id
   useEffect(() => {
-    fetch('/api/floor-plans')
+    const qs = activeCampaignId ? `?campaignId=${activeCampaignId}` : ''
+    fetch(`/api/floor-plans${qs}`)
       .then((res) => res.json())
       .then((plans: any[]) => {
         const hasActive = Array.isArray(plans) && plans.some((p: any) => p.isActive)
@@ -125,7 +112,7 @@ export function GMDashboard({
         }
       })
       .catch((err) => console.error('Failed to check active floor plans', err))
-  }, [])
+  }, [activeCampaignId])
 
   return (
     <div className="min-h-screen flex flex-col bg-hud-bg overflow-y-auto font-sans" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
@@ -298,6 +285,7 @@ export function GMDashboard({
                     characters={state.characters}
                     activeMobs={state.floor.activeMobs}
                     activeCharIds={activeCharIds}
+                    campaignId={activeCampaignId}
                   />
                 </div>
                 <div className="border-l border-hud-border flex flex-col overflow-y-auto">
@@ -338,6 +326,7 @@ export function GMDashboard({
                       characters={state.characters}
                       activeMobs={state.floor.activeMobs}
                       activeCharIds={activeCharIds}
+                      campaignId={activeCampaignId}
                     />
                   </div>
                 )}

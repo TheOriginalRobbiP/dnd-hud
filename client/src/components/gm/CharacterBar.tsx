@@ -56,7 +56,7 @@ export function CharacterBar({ characters, lootQueue, send, dmMessages, onDMRead
     return c
   })
 
-  const activeCharacters = displayCharacters.filter(c => c.isActive !== false && activeCharIds.includes(c.id))
+  const activeCharacters = displayCharacters.filter(c => c.isActive !== false)
 
   const lootChar = displayCharacters.find(c => c.id === lootModalCharId)
   const editChar = displayCharacters.find(c => c.id === editCharId)

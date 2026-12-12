@@ -166,11 +166,14 @@ campaignsRouter.post('/', async (c) => {
       .values({
         campaignId: newCampaign.id,
         sessionActive: false,
-        floorNumber: 1,
-        neighbourhoodName: rulesetPreset === 'classic-fantasy' ? 'The Dungeon Entrance' : 'The Commons',
+        floorNumber: rulesetPreset === 'classic-fantasy' ? 1 : 3,
+        neighbourhoodName: rulesetPreset === 'classic-fantasy' ? 'The Dungeon Entrance' : 'The Over City',
         roomNumber: 1,
         roomTarget: 10,
-        roomDescription: 'Welcome to your brand new campaign!',
+        roomDescription:
+          rulesetPreset === 'classic-fantasy'
+            ? 'Welcome to your brand new campaign!'
+            : 'Floor 3 — The Over City. Four neighbourhoods, four quests, and a city that wants you dead.',
       })
 
     return c.json(newCampaign)
