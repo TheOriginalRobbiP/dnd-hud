@@ -9,7 +9,7 @@ import { ToastFeed } from './components/shared/ToastFeed'
 import { DisplayScreen } from './components/display/DisplayScreen'
 import { ThemeProvider } from './components/shared/ThemeProvider'
 import { PinJoinScreen } from './components/shared/PinJoinScreen'
-import type { UserRole } from './types'
+import type { UserRole, CheckRequest } from './types'
 import type { DirectMessage } from './hooks/useWebSocket'
 import type { Toast } from './components/shared/ToastFeed'
 
@@ -60,6 +60,7 @@ function App() {
   const [campaignError, setCampaignError] = useState<string | null>(null)
   const [toasts, setToasts] = useState<Toast[]>([])
   const [dmMessages, setDmMessages] = useState<DirectMessage[]>([])
+  const [checkRequest, setCheckRequest] = useState<CheckRequest | null>(null)
 
   useEffect(() => {
     if (route?.campaignSlug) {
@@ -98,6 +99,7 @@ function App() {
     const audio = new Audio(`/audio/${soundId}.mp3`)
     audio.play().catch(() => {})
   }, [])
+  const onCheckRequest = useCallback((request: CheckRequest) => setCheckRequest(request), [])
 
   const { state, connected, send, activeCrawlerIds } = useWebSocket({
     role: role ?? undefined,
@@ -107,6 +109,7 @@ function App() {
     onDirectMessage: onDM,
     onSystemAlert,
     onSound,
+    onCheckRequest,
   })
 
   const dismissToast = useCallback((id: string) => setToasts((p) => p.filter((t) => t.id !== id)), [])
@@ -292,6 +295,8 @@ function App() {
         dmMessages={dmMessages}
         onDMRead={onDMRead}
         onDMEcho={onDM}
+        checkRequest={checkRequest}
+        onCheckRequestClose={() => setCheckRequest(null)}
       />
       <ToastFeed toasts={toasts} onDismiss={dismissToast} />
     </ThemeProvider>

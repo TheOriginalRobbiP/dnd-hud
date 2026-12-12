@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { AppState, BoxType, Condition, Crawler, LootTier, WSMessage } from '../../types'
+import type { AppState, BoxType, Condition, Crawler, LootTier, StatKey, WSMessage } from '../../types'
 import { HealthSlots } from '../shared/HealthSlots'
 import { CheckModal } from '../shared/CheckModal'
 import { CharacterWizard } from './CharacterWizard'
@@ -14,6 +14,7 @@ import { SoundboardPanel } from './SoundboardPanel'
 import { CONDITION_TEMPLATES } from '../../shared/data/conditions'
 import { BOX_TYPE_LABELS, LOOT_TIERS, LOOT_TIER_LABELS } from '../../shared/rules/loot'
 import { statMod } from '../../shared/rules/stats'
+import { difficulty } from '../../shared/rules/checks'
 import { generateLoot } from '../../data/officialLoot'
 
 type Tab = 'roster' | 'mission' | 'location' | 'combat' | 'advancement' | 'checks' | 'loot' | 'clock' | 'content' | 'sound' | 'settings' | 'log'
@@ -52,8 +53,21 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
   const [showWizard, setShowWizard] = useState(false)
   const [checkTarget, setCheckTarget] = useState<CheckTarget | null>(null)
   const [editingCrawler, setEditingCrawler] = useState<Crawler | null>(null)
+  const [rosterSearch, setRosterSearch] = useState('')
+  const [broadcastLabel, setBroadcastLabel] = useState('SYSTEM')
+  const [broadcastText, setBroadcastText] = useState('')
+  const [lastHealthAction, setLastHealthAction] = useState<{ charId: string; name: string; health: Crawler['health'] } | null>(null)
 
   const sessionActive = state.floor.sessionActive
+  const activeCrawlers = state.crawlers.filter((crawler) => crawler.isActive !== false)
+  const searchNeedle = rosterSearch.trim().toLowerCase()
+  const visibleCrawlers = searchNeedle
+    ? activeCrawlers.filter((crawler) =>
+        [crawler.crawlerName, crawler.playerName, crawler.className, crawler.race].some((value) =>
+          value?.toLowerCase().includes(searchNeedle),
+        ),
+      )
+    : activeCrawlers
   const campaignId = state.campaign?.id
 
   return (
@@ -152,29 +166,55 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
               <div className="font-hud text-sm text-hud-muted tracking-widest">
                 FLOOR {state.floor.floorNumber} — {state.floor.neighbourhoodName.toUpperCase()}
               </div>
-              <div className="font-hud text-xs text-hud-muted">
-                {state.crawlers.filter((c) => c.isActive !== false).length} CRAWLERS · {activeCrawlerIds.length} ONLINE
+              <div className="flex items-center gap-2 flex-wrap">
+                <input
+                  value={rosterSearch}
+                  onChange={(event) => setRosterSearch(event.target.value)}
+                  placeholder="Search crawlers..."
+                  className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-1.5 outline-none focus:border-hud-accent w-40"
+                />
+                {lastHealthAction && (
+                  <button
+                    onClick={() => {
+                      send({ type: 'health_set', charId: lastHealthAction.charId, health: lastHealthAction.health })
+                      setLastHealthAction(null)
+                    }}
+                    className="font-hud text-[10px] border border-amber-800 text-amber-400 px-2 py-1 hover:bg-amber-950/30"
+                  >
+                    UNDO {lastHealthAction.name} HP
+                  </button>
+                )}
+                <div className="font-hud text-xs text-hud-muted">
+                  {activeCrawlers.length} CRAWLERS · {activeCrawlerIds.length} ONLINE
+                </div>
               </div>
             </div>
 
-            {state.crawlers.filter((c) => c.isActive !== false).length === 0 ? (
+            {activeCrawlers.length === 0 ? (
               <div className="border border-dashed border-hud-border p-10 text-center font-hud text-sm text-hud-muted">
                 No crawlers in this campaign yet. Use + ADD CRAWLER to run the Level 10 intake.
               </div>
+            ) : visibleCrawlers.length === 0 ? (
+              <div className="border border-dashed border-hud-border p-10 text-center font-hud text-sm text-hud-muted">
+                No crawlers match “{rosterSearch}”.
+              </div>
             ) : (
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                {state.crawlers
-                  .filter((c) => c.isActive !== false)
-                  .map((crawler) => (
-                    <CrawlerCard
-                      key={crawler.id}
-                      crawler={crawler}
-                      online={activeCrawlerIds.includes(crawler.id)}
-                      send={send}
-                      onCheck={setCheckTarget}
-                      onEdit={() => setEditingCrawler(crawler)}
-                    />
-                  ))}
+                {visibleCrawlers.map((crawler) => (
+                  <CrawlerCard
+                    key={crawler.id}
+                    crawler={crawler}
+                    online={activeCrawlerIds.includes(crawler.id)}
+                    send={send}
+                    onCheck={setCheckTarget}
+                    onEdit={() => setEditingCrawler(crawler)}
+                    onHealthAction={(target) => setLastHealthAction({
+                      charId: target.id,
+                      name: target.crawlerName,
+                      health: target.health.map((slot) => ({ ...slot })),
+                    })}
+                  />
+                ))}
               </div>
             )}
 
@@ -182,7 +222,7 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
           </div>
         )}
 
-        {tab === 'checks' && <ChecksPanel state={state} onCheck={setCheckTarget} />}
+        {tab === 'checks' && <ChecksPanel state={state} send={send} onCheck={setCheckTarget} />}
         {tab === 'location' && <LocationPanel state={state} send={send} />}
         {tab === 'mission' && <MissionPanel state={state} send={send} />}
         {tab === 'combat' && <CombatCockpit state={state} send={send} />}
@@ -193,19 +233,64 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
         {tab === 'sound' && <SoundboardPanel send={send} />}
         {tab === 'settings' && <GMCampaignSettings campaign={state.campaign} onUpdateCampaign={() => {}} />}
         {tab === 'log' && (
-          <div className="border border-hud-border bg-hud-panel p-4">
-            <div className="font-hud text-xs text-hud-muted tracking-widest mb-3">SESSION LOG</div>
-            {state.gmLog.length === 0 ? (
-              <div className="font-hud text-xs text-hud-muted italic">No events logged yet.</div>
-            ) : (
-              <div className="flex flex-col gap-1 font-mono text-[11px] text-hud-text">
-                {state.gmLog.map((entry, index) => (
-                  <div key={`${index}-${entry.slice(0, 12)}`} className="border-b border-hud-border/20 pb-1">
-                    {entry}
-                  </div>
-                ))}
+          <div className="flex flex-col gap-4">
+            <div className="border border-hud-border bg-hud-panel p-4 flex flex-col gap-2">
+              <div className="font-hud text-xs text-hud-muted tracking-widest">BROADCAST TO TABLE</div>
+              <div className="flex flex-wrap gap-2">
+                <select
+                  value={broadcastLabel}
+                  onChange={(event) => setBroadcastLabel(event.target.value)}
+                  className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none"
+                >
+                  <option value="SYSTEM">SYSTEM</option>
+                  <option value="ANNOUNCEMENT">ANNOUNCEMENT</option>
+                  <option value="GM">GM</option>
+                  <option value="WARNING">WARNING</option>
+                </select>
+                <input
+                  value={broadcastText}
+                  onChange={(event) => setBroadcastText(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Enter') return
+                    const text = broadcastText.trim()
+                    if (!text) return
+                    send({ type: 'announcement', label: broadcastLabel, text })
+                    setBroadcastText('')
+                  }}
+                  placeholder="Message to all players..."
+                  className="flex-1 min-w-[220px] bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none focus:border-hud-accent"
+                />
+                <button
+                  onClick={() => {
+                    const text = broadcastText.trim()
+                    if (!text) return
+                    send({ type: 'announcement', label: broadcastLabel, text })
+                    setBroadcastText('')
+                  }}
+                  className="font-hud text-xs border border-hud-accent text-hud-accent px-3 py-2 hover:bg-hud-accent hover:text-hud-bg"
+                >
+                  SEND
+                </button>
               </div>
-            )}
+              <div className="font-hud text-[10px] text-hud-muted">
+                Players see this as a toast. It also appears in the session log and on the display feed.
+              </div>
+            </div>
+
+            <div className="border border-hud-border bg-hud-panel p-4">
+              <div className="font-hud text-xs text-hud-muted tracking-widest mb-3">SESSION LOG</div>
+              {state.gmLog.length === 0 ? (
+                <div className="font-hud text-xs text-hud-muted italic">No events logged yet.</div>
+              ) : (
+                <div className="flex flex-col gap-1 font-mono text-[11px] text-hud-text">
+                  {state.gmLog.map((entry, index) => (
+                    <div key={`${index}-${entry.slice(0, 12)}`} className="border-b border-hud-border/20 pb-1">
+                      {entry}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </main>
@@ -220,16 +305,31 @@ function CrawlerCard({
   send,
   onCheck,
   onEdit,
+  onHealthAction,
 }: {
   crawler: Crawler
   online: boolean
   send: (msg: WSMessage) => void
   onCheck: (target: CheckTarget) => void
   onEdit: () => void
+  onHealthAction: (crawler: Crawler) => void
 }) {
   const [damage, setDamage] = useState(10)
   const [conditionName, setConditionName] = useState(CONDITION_TEMPLATES[0]?.name ?? '')
   const remaining = crawler.health.filter((slot) => !slot.marked).length
+
+  const applyDamage = (amount: number) => {
+    onHealthAction(crawler)
+    send({ type: 'hb_damage', charId: crawler.id, damage: amount })
+  }
+  const applyHeal = (slots: number) => {
+    onHealthAction(crawler)
+    send({ type: 'hb_heal', charId: crawler.id, slots })
+  }
+  const revive = () => {
+    onHealthAction(crawler)
+    send({ type: 'revive', charId: crawler.id })
+  }
 
   const addCondition = () => {
     const template = CONDITION_TEMPLATES.find((entry) => entry.name === conditionName)
@@ -297,7 +397,7 @@ function CrawlerCard({
           className="w-16 bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-1 outline-none"
         />
         <button
-          onClick={() => send({ type: 'hb_damage', charId: crawler.id, damage })}
+          onClick={() => applyDamage(damage)}
           className="font-hud text-[10px] border border-red-900 text-red-400 px-2 py-1 hover:bg-red-950/30"
         >
           DAMAGE
@@ -305,7 +405,7 @@ function CrawlerCard({
         {[1, 5, 10].map((amount) => (
           <button
             key={amount}
-            onClick={() => send({ type: 'hb_damage', charId: crawler.id, damage: amount })}
+            onClick={() => applyDamage(amount)}
             className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-red-700 hover:text-red-400"
           >
             -{amount}
@@ -314,14 +414,14 @@ function CrawlerCard({
         {[1, 2].map((slots) => (
           <button
             key={slots}
-            onClick={() => send({ type: 'hb_heal', charId: crawler.id, slots })}
+            onClick={() => applyHeal(slots)}
             className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-green-700 hover:text-green-400"
           >
             +{slots}
           </button>
         ))}
         <button
-          onClick={() => send({ type: 'revive', charId: crawler.id })}
+          onClick={revive}
           className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
         >
           REVIVE
@@ -564,47 +664,142 @@ function MobsPanel({ mobs, send }: { mobs: AppState['floor']['activeMobs']; send
 }
 
 // ── Checks ────────────────────────────────────────────────────
-function ChecksPanel({ state, onCheck }: { state: AppState; onCheck: (target: CheckTarget) => void }) {
+function ChecksPanel({
+  state,
+  send,
+  onCheck,
+}: {
+  state: AppState
+  send: (msg: WSMessage) => void
+  onCheck: (target: CheckTarget) => void
+}) {
   const [crawlerId, setCrawlerId] = useState(state.crawlers[0]?.id ?? '')
-  const [stat, setStat] = useState<'STR' | 'DEX' | 'CON' | 'INT' | 'CHA'>('INT')
+  const [stat, setStat] = useState<StatKey>('INT')
+  const [source, setSource] = useState('stat')
+  const [kind, setKind] = useState<'stat' | 'unopposed' | 'opposed' | 'evade'>('stat')
+  const [opposedMod, setOpposedMod] = useState(0)
+  const [dcOverride, setDcOverride] = useState('')
+
   const crawler = state.crawlers.find((entry) => entry.id === crawlerId) ?? state.crawlers[0]
+  const sourceSkill = source === 'stat' ? null : crawler?.skills.find((entry) => entry.id === source)
+  const requestStat = sourceSkill?.stat ?? stat
+  const rank = sourceSkill?.rank ?? 0
+  const label = sourceSkill?.name ?? `${requestStat} Check`
+  const computedDc = difficulty({ kind, floor: crawler?.floor ?? 3, antagonistMod: opposedMod })
+  const difficultyValue = dcOverride.trim() === '' ? computedDc : Number(dcOverride) || computedDc
 
   const rolls = useMemo(() => [...state.rolls].reverse(), [state.rolls])
 
+  const sendRequest = () => {
+    if (!crawler) return
+    send({
+      type: 'check_request',
+      request: {
+        charId: crawler.id,
+        label,
+        stat: requestStat,
+        rank,
+        kind,
+        difficulty: difficultyValue,
+      },
+    })
+  }
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="border border-hud-border bg-hud-panel p-4 flex flex-wrap items-end gap-2">
-        <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
-          CRAWLER
-          <select
-            value={crawlerId}
-            onChange={(event) => setCrawlerId(event.target.value)}
-            className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none"
+      <div className="border border-hud-border bg-hud-panel p-4 flex flex-col gap-3">
+        <div className="font-hud text-xs text-hud-muted tracking-widest">ROLL OR REQUEST A CHECK</div>
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+            CRAWLER
+            <select
+              value={crawlerId}
+              onChange={(event) => setCrawlerId(event.target.value)}
+              className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none"
+            >
+              {state.crawlers.map((entry) => (
+                <option key={entry.id} value={entry.id}>{entry.crawlerName}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+            SOURCE
+            <select
+              value={source}
+              onChange={(event) => setSource(event.target.value)}
+              className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none"
+            >
+              <option value="stat">Stat Check</option>
+              {(crawler?.skills ?? []).map((skill) => (
+                <option key={skill.id} value={skill.id}>{skill.name} (Rank {skill.rank})</option>
+              ))}
+            </select>
+          </label>
+          {source === 'stat' && (
+            <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+              STAT
+              <select
+                value={stat}
+                onChange={(event) => setStat(event.target.value as StatKey)}
+                className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none"
+              >
+                {(['STR', 'DEX', 'CON', 'INT', 'CHA'] as const).map((key) => (
+                  <option key={key} value={key}>{key}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+            TYPE
+            <select
+              value={kind}
+              onChange={(event) => setKind(event.target.value as typeof kind)}
+              className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none"
+            >
+              <option value="stat">Stat (10 + Floor)</option>
+              <option value="unopposed">Unopposed (10 + 2×Floor)</option>
+              <option value="opposed">Opposed</option>
+              <option value="evade">Evade</option>
+            </select>
+          </label>
+          {kind === 'opposed' && (
+            <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+              OPPOSED MOD
+              <input
+                type="number"
+                value={opposedMod}
+                onChange={(event) => setOpposedMod(Number(event.target.value))}
+                className="w-20 bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none"
+              />
+            </label>
+          )}
+          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+            DIFFICULTY
+            <input
+              type="number"
+              value={dcOverride}
+              placeholder={String(computedDc)}
+              onChange={(event) => setDcOverride(event.target.value)}
+              className="w-20 bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none"
+            />
+          </label>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            disabled={!crawler}
+            onClick={() => crawler && onCheck({ crawler, label, stat: requestStat, rank, kind })}
+            className={secondaryButton}
           >
-            {state.crawlers.map((entry) => (
-              <option key={entry.id} value={entry.id}>{entry.crawlerName}</option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
-          STAT
-          <select
-            value={stat}
-            onChange={(event) => setStat(event.target.value as typeof stat)}
-            className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none"
-          >
-            {(['STR', 'DEX', 'CON', 'INT', 'CHA'] as const).map((key) => (
-              <option key={key} value={key}>{key}</option>
-            ))}
-          </select>
-        </label>
-        <button
-          disabled={!crawler}
-          onClick={() => crawler && onCheck({ crawler, label: `${stat} Check`, stat, rank: 0, kind: 'stat' })}
-          className="font-hud text-xs border border-hud-accent text-hud-accent px-3 py-2 hover:bg-hud-accent hover:text-hud-bg disabled:opacity-40"
-        >
-          ROLL CHECK
-        </button>
+            ROLL FOR THEM
+          </button>
+          <button disabled={!crawler} onClick={sendRequest} className={primaryButton}>
+            SEND CHECK REQUEST
+          </button>
+          <span className="font-hud text-[10px] text-hud-muted">
+            The player must be online. Their result appears in the roll log.
+          </span>
+        </div>
       </div>
 
       <div className="border border-hud-border bg-hud-panel p-4">
@@ -811,3 +1006,6 @@ function TableLink({ label, value }: { label: string; value: string }) {
     </div>
   )
 }
+
+const primaryButton = 'font-hud text-xs border border-hud-accent text-hud-accent px-3 py-2 hover:bg-hud-accent hover:text-hud-bg disabled:opacity-40'
+const secondaryButton = 'font-hud text-xs border border-hud-border text-hud-muted px-3 py-2 hover:border-hud-accent hover:text-hud-accent disabled:opacity-40'

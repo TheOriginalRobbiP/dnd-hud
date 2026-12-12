@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { AppState, Crawler, StatKey, WSMessage } from '../../types'
+import type { AppState, CheckRequest, Crawler, StatKey, WSMessage } from '../../types'
 import type { DirectMessage } from '../../hooks/useWebSocket'
 import { StatusTab } from './StatusTab'
 import { SkillsTab } from './SkillsTab'
@@ -10,6 +10,7 @@ import { JournalEditor } from './JournalEditor'
 import { AchievementsTab } from './AchievementsTab'
 import { SponsorsTab } from './SponsorsTab'
 import { CheckModal } from '../shared/CheckModal'
+import { CheckRequestModal } from './CheckRequestModal'
 
 type Tab = 'status' | 'skills' | 'gear' | 'loot' | 'hotlist' | 'rules' | 'journal' | 'achievements' | 'sponsors'
 
@@ -40,9 +41,11 @@ interface PlayerHUDProps {
   dmMessages?: DirectMessage[]
   onDMRead?: () => void
   onDMEcho?: (dm: DirectMessage) => void
+  checkRequest?: CheckRequest | null
+  onCheckRequestClose?: () => void
 }
 
-export function PlayerHUD({ crawler, state, send }: PlayerHUDProps) {
+export function PlayerHUD({ crawler, state, send, checkRequest, onCheckRequestClose }: PlayerHUDProps) {
   const [tab, setTab] = useState<Tab>('status')
   const [checkTarget, setCheckTarget] = useState<CheckTarget | null>(null)
 
@@ -64,6 +67,15 @@ export function PlayerHUD({ crawler, state, send }: PlayerHUDProps) {
           defaultTarget={10 + crawler.floor + crawler.statMods.DEX}
           onClose={() => setCheckTarget(null)}
           send={send}
+        />
+      )}
+
+      {checkRequest && (
+        <CheckRequestModal
+          request={checkRequest}
+          crawler={crawler}
+          send={send}
+          onClose={() => onCheckRequestClose?.()}
         />
       )}
 

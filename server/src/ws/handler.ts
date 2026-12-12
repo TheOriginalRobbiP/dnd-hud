@@ -56,6 +56,7 @@ const GM_ONLY = new Set<WSMessage['type']>([
   'session_snapshot_load',
   'achievement_unlock',
   'sponsor_set',
+  'check_request',
 ])
 
 function reject(ws: WebSocket, text: string) {
@@ -141,6 +142,12 @@ export function handleWsConnection(ws: WebSocket, req?: IncomingMessage) {
         return
       }
 
+      if (message.type === 'check_request') {
+        // Targeted: only the requested crawler's player sees the prompt.
+        sendToRole(`player:${message.request.charId}`, message, campaignId)
+        return
+      }
+
       if (message.type === 'play_sound') {
         broadcast(message, ws, campaignId)
         return
@@ -154,7 +161,10 @@ export function handleWsConnection(ws: WebSocket, req?: IncomingMessage) {
 
       await applyMessage(message, campaignId)
 
-      if (message.type === 'two_hours_pass') {
+      if (message.type === 'announcement') {
+        // The state sync carries the log entry; this carries the toast.
+        broadcast(message, ws, campaignId)
+      } else if (message.type === 'two_hours_pass') {
         broadcast({ type: 'announcement', label: 'SYSTEM', text: 'Two hours pass. The dungeon clock advances, and every active crawler gains a Level.' }, undefined, campaignId)
       } else if (message.type === 'end_of_floor') {
         broadcast({ type: 'announcement', label: 'SYSTEM', text: 'End of floor. Skill advancement checks are complete.' }, undefined, campaignId)

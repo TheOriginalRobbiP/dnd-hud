@@ -135,6 +135,15 @@ export interface CombatState {
   combatants: Combatant[]
 }
 
+export interface CheckRequest {
+  charId: string
+  label: string
+  stat: StatKey
+  rank: number
+  kind: 'stat' | 'unopposed' | 'opposed' | 'evade'
+  difficulty: number
+}
+
 export interface AppState {
   crawlers: Crawler[]
   floor: FloorState
@@ -201,6 +210,7 @@ export type WSMessage =
   | { type: 'session_snapshot_save'; name: string }
   | { type: 'session_snapshot_load'; snapshotId: string }
   | { type: 'check_roll'; result: RollLogEntry }
+  | { type: 'check_request'; request: CheckRequest }
   | { type: 'achievement_unlock'; charId: string; achievement: Achievement }
   | { type: 'sponsor_set'; charId: string; sponsor: Sponsor }
   | { type: 'play_sound'; soundId: string }
