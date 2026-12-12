@@ -71,7 +71,7 @@ export function PinJoinScreen({ onGoToGM }: PinJoinScreenProps) {
         </div>
 
         {error && (
-          <div className="font-hud text-[11px] text-hp-low text-center leading-tight">
+          <div className="font-hud text-[0.8125rem] text-hp-low text-center leading-tight">
             {error}
           </div>
         )}

@@ -22,9 +22,10 @@ export function HealthSlots({ health, compact = false, showValues = false, onSlo
               type="button"
               onClick={() => onSlotClick?.(index)}
               title={`Slot ${index + 1}: ${slot.value} damage${marked ? ' — lost' : ''}`}
-              className={`flex-1 border transition-colors ${
+              aria-label={`Health slot ${index + 1} of ${slots.length}, value ${slot.value}${marked ? ', lost' : ', available'}`}
+              className={`health-slot flex-1 border transition-colors ${
                 marked
-                  ? 'bg-red-950 border-red-900'
+                  ? 'health-lost bg-red-950 border-red-900'
                   : index === 0
                     ? 'bg-red-700 border-red-500'
                     : index < 3
@@ -33,14 +34,14 @@ export function HealthSlots({ health, compact = false, showValues = false, onSlo
               } ${onSlotClick ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}
             >
               {showValues && !compact && (
-                <span className="font-hud text-[9px] text-black/70">{slot.value}</span>
+                <span className="font-hud text-[0.6875rem] font-bold text-black/80">{slot.value}</span>
               )}
             </button>
           )
         })}
       </div>
       {!compact && (
-        <div className="flex justify-between font-hud text-xs text-hud-muted">
+        <div className="flex justify-between font-hud text-sm text-hud-muted">
           <span>{remaining} / {slots.length} slots</span>
           <span>{slots.reduce((sum, slot) => (slot.marked ? sum : sum + slot.value), 0)} HP remaining</span>
         </div>

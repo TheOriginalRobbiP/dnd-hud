@@ -174,7 +174,7 @@ export function SoundboardPanel({ send }: SoundboardPanelProps) {
 
         <div className="grid grid-cols-2 gap-2">
           <div className="flex flex-col gap-1">
-            <label className="font-hud text-[10px] text-hud-muted">SPEAKER</label>
+            <label className="font-hud text-xs text-hud-muted">SPEAKER</label>
             <select
               value={speaker}
               onChange={e => setSpeaker(e.target.value)}
@@ -188,7 +188,7 @@ export function SoundboardPanel({ send }: SoundboardPanelProps) {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="font-hud text-[10px] text-hud-muted">LABEL (ID)</label>
+            <label className="font-hud text-xs text-hud-muted">LABEL (ID)</label>
             <input
               type="text"
               value={label}

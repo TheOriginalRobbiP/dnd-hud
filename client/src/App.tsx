@@ -150,13 +150,15 @@ function App() {
     send({ type: 'full_state_sync_request' })
   }, [send])
 
-  const connBadge = (
-    <div className={`fixed top-2 right-2 text-xs px-2 py-1 font-hud z-50 ${
-      connected ? 'bg-green-950 text-green-400 border border-green-900' : 'bg-red-950 text-red-400 border border-red-900 animate-pulse'
-    }`}>
-      {connected ? '● ONLINE' : '● RECONNECTING'}
+  const connBadge = !connected ? (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed bottom-2 left-2 text-[0.6875rem] px-2 py-1 font-hud z-50 bg-red-950 text-red-400 border border-red-900 animate-pulse"
+    >
+      ● RECONNECTING
     </div>
-  )
+  ) : null
 
   if (role === 'gm') {
     if (!token) {
@@ -249,18 +251,6 @@ function App() {
           send={send}
           activeCrawlerIds={activeCrawlerIds}
         />
-        <div className="fixed bottom-2 right-2 z-50">
-          <button
-            onClick={() => {
-              localStorage.removeItem(CAMPAIGN_KEY)
-              setActiveCampaignId(null)
-              window.location.pathname = '/'
-            }}
-            className="font-hud text-[10px] bg-hud-panel border border-hud-border text-hud-muted px-2 py-1 hover:text-hud-accent hover:border-hud-accent transition-colors"
-          >
-            ← LEAVE CAMPAIGN
-          </button>
-        </div>
         <ToastFeed toasts={toasts} onDismiss={dismissToast} />
       </ThemeProvider>
     )

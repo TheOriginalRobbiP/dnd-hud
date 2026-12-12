@@ -70,7 +70,7 @@ export function MissionPanel({ state, send }: MissionPanelProps) {
           <>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div className="font-hud text-[10px] text-hud-muted tracking-widest">{brief.kind.toUpperCase()}</div>
+                <div className="font-hud text-xs text-hud-muted tracking-widest">{brief.kind.toUpperCase()}</div>
                 <div className="font-hud text-2xl text-hud-accent">{brief.name}</div>
                 <div className="font-hud text-xs text-hud-muted">{brief.theme}</div>
               </div>
@@ -93,17 +93,17 @@ export function MissionPanel({ state, send }: MissionPanelProps) {
             <BriefList title="REWARDS" items={brief.rewards} />
 
             <div className="border border-yellow-900/60 bg-yellow-950/10 p-3">
-              <div className="font-hud text-[10px] text-yellow-400 tracking-widest mb-2">NEW GM TIPS</div>
+              <div className="font-hud text-xs text-yellow-400 tracking-widest mb-2">NEW GM TIPS</div>
               <ul className="list-disc pl-4 flex flex-col gap-1">
                 {brief.gmTips.map((tip) => (
-                  <li key={tip} className="font-hud text-[11px] text-hud-muted">{tip}</li>
+                  <li key={tip} className="font-hud text-[0.8125rem] text-hud-muted">{tip}</li>
                 ))}
               </ul>
             </div>
 
             <div className="border border-hud-border p-3">
-              <div className="font-hud text-[10px] text-hud-muted tracking-widest mb-2">QUICK RULES</div>
-              <div className="font-hud text-[11px] text-hud-muted grid grid-cols-1 md:grid-cols-2 gap-1">
+              <div className="font-hud text-xs text-hud-muted tracking-widest mb-2">QUICK RULES</div>
+              <div className="font-hud text-[0.8125rem] text-hud-muted grid grid-cols-1 md:grid-cols-2 gap-1">
                 <span>Stat Check: 10 + Floor</span>
                 <span>Unopposed Skill: 10 + (Floor × 2)</span>
                 <span>Opposed Skill: 10 + antagonist Mod + Floor</span>
@@ -114,7 +114,7 @@ export function MissionPanel({ state, send }: MissionPanelProps) {
             </div>
 
             <div>
-              <div className="font-hud text-[10px] text-hud-muted tracking-widest mb-2">
+              <div className="font-hud text-xs text-hud-muted tracking-widest mb-2">
                 STAT BLOCKS · {section?.statBlocks.length ?? 0}
               </div>
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
@@ -122,11 +122,11 @@ export function MissionPanel({ state, send }: MissionPanelProps) {
                   <div key={`${block.name}-${index}`} className="border border-hud-border p-2 flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-hud text-xs text-hud-text truncate">{block.name}</div>
-                      <div className="font-hud text-[9px] text-hud-muted">
+                      <div className="font-hud text-[0.6875rem] text-hud-muted">
                         {block.kind} · {block.type} · Lvl {block.level} · HB {block.healthSlots}×{block.healthSlotValue} · DR {block.dr}
                       </div>
                     </div>
-                    <button onClick={() => spawnBlock(block.name)} className="font-hud text-[9px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent flex-shrink-0">
+                    <button onClick={() => spawnBlock(block.name)} className="font-hud text-[0.6875rem] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent flex-shrink-0">
                       SPAWN
                     </button>
                   </div>
@@ -135,7 +135,7 @@ export function MissionPanel({ state, send }: MissionPanelProps) {
             </div>
 
             {spawned.length > 0 && (
-              <div className="font-hud text-[10px] text-green-400">
+              <div className="font-hud text-xs text-green-400">
                 Spawned: {spawned.join(', ')}. Open the COMBAT tab to roll initiative.
               </div>
             )}
@@ -161,7 +161,7 @@ function BriefGroup({
 }) {
   return (
     <div className="flex flex-col border-b border-hud-border last:border-b-0">
-      <div className="font-hud text-[10px] text-hud-muted tracking-widest px-3 py-2 bg-hud-bg/40">{label}</div>
+      <div className="font-hud text-xs text-hud-muted tracking-widest px-3 py-2 bg-hud-bg/40">{label}</div>
       {entries.map((entry) => (
         <button
           key={entry.name}
@@ -171,7 +171,7 @@ function BriefGroup({
           }`}
         >
           <div className="font-hud text-xs truncate">{entry.name}</div>
-          <div className="font-hud text-[9px] text-hud-muted truncate">{entry.theme}</div>
+          <div className="font-hud text-[0.6875rem] text-hud-muted truncate">{entry.theme}</div>
         </button>
       ))}
     </div>
@@ -181,7 +181,7 @@ function BriefGroup({
 function BriefBlock({ title, body, accent }: { title: string; body: string; accent?: boolean }) {
   return (
     <div>
-      <div className="font-hud text-[10px] text-hud-muted tracking-widest mb-1">{title}</div>
+      <div className="font-hud text-xs text-hud-muted tracking-widest mb-1">{title}</div>
       <p className={`font-hud text-xs leading-relaxed ${accent ? 'text-hud-accent italic' : 'text-hud-muted'}`}>{body}</p>
     </div>
   )
@@ -190,10 +190,10 @@ function BriefBlock({ title, body, accent }: { title: string; body: string; acce
 function BriefList({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
-      <div className="font-hud text-[10px] text-hud-muted tracking-widest mb-1">{title}</div>
+      <div className="font-hud text-xs text-hud-muted tracking-widest mb-1">{title}</div>
       <ul className="list-disc pl-4 flex flex-col gap-1">
         {items.map((item) => (
-          <li key={item} className="font-hud text-[11px] text-hud-muted">{item}</li>
+          <li key={item} className="font-hud text-[0.8125rem] text-hud-muted">{item}</li>
         ))}
       </ul>
     </div>

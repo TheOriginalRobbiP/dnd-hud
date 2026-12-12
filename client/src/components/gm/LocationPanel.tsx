@@ -53,16 +53,16 @@ export function LocationPanel({ state, send }: LocationPanelProps) {
     <div className="flex flex-col gap-4">
       <div className="border border-hud-border bg-hud-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="font-hud text-[10px] text-hud-muted tracking-widest">CURRENT LOCATION</div>
+          <div className="font-hud text-xs text-hud-muted tracking-widest">CURRENT LOCATION</div>
           <div className="font-hud text-lg text-hud-accent">
             {current.sectionName ?? state.floor.neighbourhoodName}
           </div>
-          <div className="font-hud text-[10px] text-hud-muted">
+          <div className="font-hud text-xs text-hud-muted">
             FLOOR {state.floor.floorNumber} · {current.kind ? current.kind.toUpperCase() : 'OVER CITY'} · TARGET {state.floor.roomTarget}
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+          <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
             TARGET
             <input
               type="number"
@@ -90,7 +90,7 @@ export function LocationPanel({ state, send }: LocationPanelProps) {
           {selected ? (
             <>
               <div>
-                <div className="font-hud text-[10px] text-hud-muted tracking-widest">{selected.kind.toUpperCase()}</div>
+                <div className="font-hud text-xs text-hud-muted tracking-widest">{selected.kind.toUpperCase()}</div>
                 <div className="font-hud text-2xl text-hud-accent">{selected.name}</div>
                 <div className="font-hud text-xs text-hud-muted mt-1">{selected.theme}</div>
               </div>
@@ -102,7 +102,7 @@ export function LocationPanel({ state, send }: LocationPanelProps) {
               )}
 
               <div>
-                <div className="font-hud text-[10px] text-hud-muted tracking-widest mb-2">
+                <div className="font-hud text-xs text-hud-muted tracking-widest mb-2">
                   STAT BLOCKS · {selected.statBlocks.length}
                 </div>
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
@@ -111,18 +111,18 @@ export function LocationPanel({ state, send }: LocationPanelProps) {
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="font-hud text-xs text-hud-text truncate">{block.name}</div>
-                          <div className="font-hud text-[9px] text-hud-muted">
+                          <div className="font-hud text-[0.6875rem] text-hud-muted">
                             {block.kind} · {block.type} · Lvl {block.level}
                           </div>
                         </div>
                         <button
                           onClick={() => spawn(block)}
-                          className="font-hud text-[9px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent flex-shrink-0"
+                          className="font-hud text-[0.6875rem] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent flex-shrink-0"
                         >
                           SPAWN
                         </button>
                       </div>
-                      <div className="font-hud text-[9px] text-hud-muted">
+                      <div className="font-hud text-[0.6875rem] text-hud-muted">
                         HB {block.healthSlots}×{block.healthSlotValue} · DR {block.dr}
                       </div>
                     </div>
@@ -152,7 +152,7 @@ function SectionGroup({
 }) {
   return (
     <div className="flex flex-col border-b border-hud-border last:border-b-0">
-      <div className="font-hud text-[10px] text-hud-muted tracking-widest px-3 py-2 bg-hud-bg/40">{label}</div>
+      <div className="font-hud text-xs text-hud-muted tracking-widest px-3 py-2 bg-hud-bg/40">{label}</div>
       <div className="flex flex-col">
         {sections.map((section) => (
           <button
@@ -163,7 +163,7 @@ function SectionGroup({
             }`}
           >
             <div className="font-hud text-xs truncate">{section.name}</div>
-            <div className="font-hud text-[9px] text-hud-muted truncate">{section.theme}</div>
+            <div className="font-hud text-[0.6875rem] text-hud-muted truncate">{section.theme}</div>
           </button>
         ))}
       </div>

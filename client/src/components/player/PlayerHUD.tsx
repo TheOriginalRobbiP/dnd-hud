@@ -11,6 +11,7 @@ import { AchievementsTab } from './AchievementsTab'
 import { SponsorsTab } from './SponsorsTab'
 import { CheckModal } from '../shared/CheckModal'
 import { CheckRequestModal } from './CheckRequestModal'
+import { AccessibilityMenu } from '../shared/AccessibilityMenu'
 
 type Tab = 'status' | 'skills' | 'gear' | 'loot' | 'hotlist' | 'rules' | 'journal' | 'achievements' | 'sponsors'
 
@@ -87,24 +88,26 @@ export function PlayerHUD({ crawler, state, send, checkRequest, onCheckRequestCl
               window.location.pathname = `/c/${state.campaign?.slug ?? ''}`
             }}
             title="Leave crawler"
+            aria-label="Leave crawler"
             className="w-8 h-8 flex items-center justify-center border border-hud-border rounded text-hud-muted hover:border-hud-accent hover:text-hud-accent transition-colors"
           >
             ⏏
           </button>
           <div className="min-w-0">
             <div className="font-hud text-lg text-hud-accent tracking-widest uppercase truncate">{crawler.crawlerName}</div>
-            <div className="font-hud text-[11px] text-hud-muted truncate">
+            <div className="font-hud text-[0.8125rem] text-hud-muted truncate">
               LVL {crawler.level} {crawler.className || 'CRAWLER'} · {crawler.race || 'UNKNOWN'} · {crawler.playerName}
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-3 flex-shrink-0">
+        <div className="flex items-center gap-4 flex-shrink-0">
+          <AccessibilityMenu />
           <div className="text-right">
-            <div className="font-hud text-[10px] text-hud-muted tracking-widest">HEALTH BAR</div>
+            <div className="font-hud text-xs text-hud-muted tracking-widest">HEALTH</div>
             <div className="font-hud text-sm text-hud-text">{remaining}/{crawler.health.length}</div>
           </div>
           <div className="text-right">
-            <div className="font-hud text-[10px] text-hud-muted tracking-widest">POPULARITY</div>
+            <div className="font-hud text-xs text-hud-muted tracking-widest">POP</div>
             <div className="font-hud text-sm text-yellow-400">★ {crawler.popularity}</div>
           </div>
         </div>
@@ -129,7 +132,7 @@ export function PlayerHUD({ crawler, state, send, checkRequest, onCheckRequestCl
           <button
             key={entry.id}
             onClick={() => setTab(entry.id)}
-            className={`font-hud text-[11px] tracking-widest px-3 py-2 border-b-2 transition-colors whitespace-nowrap ${
+            className={`font-hud text-[0.8125rem] tracking-widest px-3 py-2 border-b-2 transition-colors whitespace-nowrap ${
               tab === entry.id
                 ? 'text-hud-accent border-hud-accent'
                 : entry.id === 'loot' && lootReady

@@ -15,11 +15,11 @@ export function SavedCrawlerLibrary({ crawlers, onSelect, onCancel }: SavedCrawl
       <div className="border-b border-hud-border pb-3 mb-4 flex justify-between items-center flex-shrink-0">
         <div>
           <h3 className="font-hud text-base text-hud-accent tracking-widest font-bold uppercase">📁 CRAWLER RECONSTRUCTION</h3>
-          <p className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mt-1">BORANT ARCHIVED CRAWLER BANK</p>
+          <p className="font-hud text-xs text-hud-muted tracking-wider uppercase mt-1">BORANT ARCHIVED CRAWLER BANK</p>
         </div>
         <button
           onClick={onCancel}
-          className="font-hud text-[10px] border border-hud-border text-hud-muted px-2.5 py-1 hover:border-red-800 hover:text-red-400 transition-colors uppercase rounded"
+          className="font-hud text-xs border border-hud-border text-hud-muted px-2.5 py-1 hover:border-red-800 hover:text-red-400 transition-colors uppercase rounded"
         >
           ✕ CANCEL
         </button>
@@ -29,7 +29,7 @@ export function SavedCrawlerLibrary({ crawlers, onSelect, onCancel }: SavedCrawl
         {savedCrawlers.length === 0 ? (
           <div className="text-center py-12 border border-dashed border-hud-border/40 rounded-lg">
             <p className="font-hud text-xs text-hud-muted italic">No archived crawlers found in this sector's database.</p>
-            <p className="font-hud text-[10px] text-hud-muted/50 mt-1 uppercase">Use the wizard to construct a fresh soul from scratch.</p>
+            <p className="font-hud text-xs text-hud-muted/50 mt-1 uppercase">Use the wizard to construct a fresh soul from scratch.</p>
           </div>
         ) : (
           savedCrawlers.map((crawler) => {
@@ -54,14 +54,14 @@ export function SavedCrawlerLibrary({ crawlers, onSelect, onCancel }: SavedCrawl
                       <span className="font-hud text-sm text-hud-accent tracking-widest font-extrabold uppercase truncate">
                         {crawler.crawlerName}
                       </span>
-                      <span className="font-hud text-[9px] text-hud-muted bg-hud-panel px-1.5 py-0.5 border border-hud-border/20 rounded">
+                      <span className="font-hud text-[0.6875rem] text-hud-muted bg-hud-panel px-1.5 py-0.5 border border-hud-border/20 rounded">
                         LVL {crawler.level} {crawler.className || 'CRAWLER'}
                       </span>
                     </div>
-                    <div className="font-hud text-[11px] text-hud-muted mt-0.5">Player: {crawler.playerName}</div>
+                    <div className="font-hud text-[0.8125rem] text-hud-muted mt-0.5">Player: {crawler.playerName}</div>
                   </div>
 
-                  <div className="flex gap-2 text-[10px] font-mono opacity-80 mt-1 text-hud-muted">
+                  <div className="flex gap-2 text-xs font-mono opacity-80 mt-1 text-hud-muted">
                     <span>HB {remaining}/{crawler.health.length}</span>
                     <span>·</span>
                     <span>MANA {crawler.currentMana}/{crawler.maxMana}</span>
@@ -71,7 +71,7 @@ export function SavedCrawlerLibrary({ crawlers, onSelect, onCancel }: SavedCrawl
 
                   <button
                     onClick={() => onSelect(crawler)}
-                    className="mt-2 self-start font-hud text-[10px] border border-hud-accent text-hud-accent px-3 py-1 hover:bg-hud-accent hover:text-hud-bg transition-colors"
+                    className="mt-2 self-start font-hud text-xs border border-hud-accent text-hud-accent px-3 py-1 hover:bg-hud-accent hover:text-hud-bg transition-colors"
                   >
                     SELECT CRAWLER
                   </button>

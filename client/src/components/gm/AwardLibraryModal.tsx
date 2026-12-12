@@ -92,7 +92,7 @@ export function AwardLibraryModal({ crawler, mode, onClose, send }: AwardLibrary
       <div className="w-full max-w-3xl border border-hud-border bg-hud-bg shadow-2xl">
         <div className="flex items-start justify-between gap-3 border-b border-hud-border bg-hud-panel px-4 py-3">
           <div>
-            <div className="font-hud text-[10px] text-hud-muted tracking-[0.25em] uppercase">
+            <div className="font-hud text-xs text-hud-muted tracking-[0.25em] uppercase">
               {mode === 'achievement' ? 'AWARD ACHIEVEMENT' : 'ASSIGN SPONSOR'}
             </div>
             <div className="font-hud text-lg text-hud-accent tracking-widest">
@@ -109,7 +109,7 @@ export function AwardLibraryModal({ crawler, mode, onClose, send }: AwardLibrary
 
         <div className="p-4 flex flex-col gap-3">
           <div className="flex flex-wrap items-end gap-2">
-            <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted flex-1 min-w-[200px]">
+            <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted flex-1 min-w-[200px]">
               SEARCH
               <input
                 value={query}
@@ -119,7 +119,7 @@ export function AwardLibraryModal({ crawler, mode, onClose, send }: AwardLibrary
               />
             </label>
             {mode === 'achievement' && (
-              <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+              <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
                 TIER
                 <select
                   value={tierFilter}
@@ -145,13 +145,13 @@ export function AwardLibraryModal({ crawler, mode, onClose, send }: AwardLibrary
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-hud text-xs text-hud-text">{entry.name}</span>
-                    <span className="font-hud text-[9px] text-yellow-500 uppercase flex-shrink-0">
+                    <span className="font-hud text-[0.6875rem] text-yellow-500 uppercase flex-shrink-0">
                       {LOOT_TIER_LABELS[entry.tier]}
                     </span>
                   </div>
-                  <div className="font-hud text-[10px] text-hud-muted mt-0.5">{entry.description}</div>
+                  <div className="font-hud text-xs text-hud-muted mt-0.5">{entry.description}</div>
                   {entry.reward && (
-                    <div className="font-hud text-[9px] text-hud-accent mt-1">Reward: {entry.reward}</div>
+                    <div className="font-hud text-[0.6875rem] text-hud-accent mt-1">Reward: {entry.reward}</div>
                   )}
                 </button>
               ))}
@@ -170,8 +170,8 @@ export function AwardLibraryModal({ crawler, mode, onClose, send }: AwardLibrary
                   className="text-left border border-hud-border/60 p-2 hover:border-cyan-500 hover:bg-hud-panel transition-colors"
                 >
                   <div className="font-hud text-xs text-hud-text">{entry.name}</div>
-                  <div className="font-hud text-[10px] text-hud-muted mt-0.5">{entry.description}</div>
-                  <div className="font-hud text-[9px] text-cyan-400 mt-1">Benefit: {entry.benefit}</div>
+                  <div className="font-hud text-xs text-hud-muted mt-0.5">{entry.description}</div>
+                  <div className="font-hud text-[0.6875rem] text-cyan-400 mt-1">Benefit: {entry.benefit}</div>
                 </button>
               ))}
               {sponsors.length === 0 && (
@@ -183,7 +183,7 @@ export function AwardLibraryModal({ crawler, mode, onClose, send }: AwardLibrary
           )}
 
           <div className="border-t border-hud-border pt-3 flex flex-col gap-2">
-            <div className="font-hud text-[10px] text-hud-muted tracking-widest">CUSTOM</div>
+            <div className="font-hud text-xs text-hud-muted tracking-widest">CUSTOM</div>
             <div className="flex flex-wrap gap-2">
               <input
                 value={customName}

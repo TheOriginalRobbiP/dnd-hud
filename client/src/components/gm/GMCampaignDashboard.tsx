@@ -169,17 +169,17 @@ export function GMCampaignDashboard({ token, onSelectCampaign, onLogout }: GMCam
                     >
                       <div>
                         <div className="flex justify-between items-start mb-2">
-                          <span className={`font-hud text-[10px] px-2 py-0.5 font-bold tracking-widest ${
+                          <span className={`font-hud text-xs px-2 py-0.5 font-bold tracking-widest ${
                             isDCC ? 'bg-yellow-950 text-yellow-400 border border-yellow-800' : 'bg-blue-950 text-blue-400 border border-blue-900'
                           }`}>
                             {isDCC ? 'DCC CRAWLER' : 'DARK FANTASY'}
                           </span>
-                          <span className="font-hud text-[10px] text-hud-muted tracking-widest">
+                          <span className="font-hud text-xs text-hud-muted tracking-widest">
                             PIN: {c.roomCode}
                           </span>
                         </div>
                         <h3 className="font-hud text-hud-accent text-base font-bold tracking-wide mt-2">{c.name}</h3>
-                        <p className="font-hud text-[11px] text-hud-muted tracking-widest mt-1">
+                        <p className="font-hud text-[0.8125rem] text-hud-muted tracking-widest mt-1">
                           slug: {c.slug}
                         </p>
                       </div>
@@ -209,7 +209,7 @@ export function GMCampaignDashboard({ token, onSelectCampaign, onLogout }: GMCam
 
               <form onSubmit={handleCreate} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-hud text-[10px] text-hud-muted tracking-widest">CAMPAIGN NAME</label>
+                  <label className="font-hud text-xs text-hud-muted tracking-widest">CAMPAIGN NAME</label>
                   <input
                     type="text"
                     value={name}
@@ -221,7 +221,7 @@ export function GMCampaignDashboard({ token, onSelectCampaign, onLogout }: GMCam
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-hud text-[10px] text-hud-muted tracking-widest">URL SLUG</label>
+                  <label className="font-hud text-xs text-hud-muted tracking-widest">URL SLUG</label>
                   <input
                     type="text"
                     value={slug}
@@ -233,7 +233,7 @@ export function GMCampaignDashboard({ token, onSelectCampaign, onLogout }: GMCam
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-hud text-[10px] text-hud-muted tracking-widest">PLAYER ROOM PIN (4 DIGITS)</label>
+                  <label className="font-hud text-xs text-hud-muted tracking-widest">PLAYER ROOM PIN (4 DIGITS)</label>
                   <input
                     type="text"
                     pattern="\d{4}"
@@ -247,12 +247,12 @@ export function GMCampaignDashboard({ token, onSelectCampaign, onLogout }: GMCam
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-hud text-[10px] text-hud-muted tracking-widest">GAME TYPE PRESET</label>
+                  <label className="font-hud text-xs text-hud-muted tracking-widest">GAME TYPE PRESET</label>
                   <div className="grid grid-cols-2 gap-2 mt-1">
                     <button
                       type="button"
                       onClick={() => setPreset('dcc')}
-                      className={`font-hud text-[10px] py-2 border transition-all ${
+                      className={`font-hud text-xs py-2 border transition-all ${
                         preset === 'dcc'
                           ? 'border-yellow-500 bg-yellow-950/20 text-yellow-400 font-bold'
                           : 'border-hud-border hover:border-hud-accent text-hud-muted'
@@ -263,7 +263,7 @@ export function GMCampaignDashboard({ token, onSelectCampaign, onLogout }: GMCam
                     <button
                       type="button"
                       onClick={() => setPreset('classic-fantasy')}
-                      className={`font-hud text-[10px] py-2 border transition-all ${
+                      className={`font-hud text-xs py-2 border transition-all ${
                         preset === 'classic-fantasy'
                           ? 'border-blue-500 bg-blue-950/20 text-blue-400 font-bold'
                           : 'border-hud-border hover:border-hud-accent text-hud-muted'

@@ -24,7 +24,7 @@ export function ThemeProvider({ campaign, children }: ThemeProviderProps) {
     const config = (campaign?.themeConfig || {}) as any
     const canvas = config.canvas || config.canvasColor || '#0d0d0f'
     const surface = config.surface || config.surfaceColor || '#161619'
-    const border = config.border || config.borderColor || '#2a2a2e'
+    const border = config.border || config.borderColor || '#3a3a42'
     const primary = config.primary || config.primaryColor || '#f59e0b'
     const accent = config.accent || config.accentColor || '#FFB800'
 

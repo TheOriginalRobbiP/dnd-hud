@@ -161,7 +161,7 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="border border-hud-border bg-hud-panel p-3">
-            <div className="font-hud text-[10px] text-hud-muted tracking-widest mb-2">CRAWLERS ({activeCrawlers.length})</div>
+            <div className="font-hud text-xs text-hud-muted tracking-widest mb-2">CRAWLERS ({activeCrawlers.length})</div>
             {activeCrawlers.map((crawler) => (
               <div key={crawler.id} className="font-hud text-xs text-hud-text border-b border-hud-border/30 py-1">
                 {crawler.crawlerName} <span className="text-hud-muted">· DEX {statMod(crawler.enhancedStats?.DEX ?? crawler.stats.DEX) >= 0 ? '+' : ''}{statMod(crawler.enhancedStats?.DEX ?? crawler.stats.DEX)}</span>
@@ -169,7 +169,7 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
             ))}
           </div>
           <div className="border border-hud-border bg-hud-panel p-3">
-            <div className="font-hud text-[10px] text-hud-muted tracking-widest mb-2">MOBS ({mobs.length})</div>
+            <div className="font-hud text-xs text-hud-muted tracking-widest mb-2">MOBS ({mobs.length})</div>
             {mobs.length === 0 && <div className="font-hud text-xs text-hud-muted italic">Spawn mobs from LOCATION or CONTENT first.</div>}
             {mobs.map((mob) => (
               <div key={mob.id} className="font-hud text-xs text-hud-text border-b border-hud-border/30 py-1">
@@ -198,13 +198,13 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
 
       <div className="border border-hud-border bg-hud-panel p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="font-hud text-[10px] text-hud-muted tracking-widest">ROUND</div>
+          <div className="font-hud text-xs text-hud-muted tracking-widest">ROUND</div>
           <div className="font-hud text-3xl text-hud-accent">{combat.round}</div>
         </div>
         <div className="min-w-0">
-          <div className="font-hud text-[10px] text-hud-muted tracking-widest">CURRENT TURN</div>
+          <div className="font-hud text-xs text-hud-muted tracking-widest">CURRENT TURN</div>
           <div className="font-hud text-xl text-hud-text truncate">{currentCombatant?.name ?? '—'}</div>
-          <div className="font-hud text-[10px] text-hud-muted">
+          <div className="font-hud text-xs text-hud-muted">
             {currentCombatant?.kind === 'crawler' ? 'CRAWLER' : 'MOB'} · ACTIONS {currentCombatant?.actionsUsed ?? 0}/2
           </div>
         </div>
@@ -220,7 +220,7 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
 
       <div className="grid grid-cols-1 xl:grid-cols-[320px_1fr] gap-4">
         <div className="border border-hud-border bg-hud-panel p-3">
-          <div className="font-hud text-[10px] text-hud-muted tracking-widest mb-2">TURN ORDER</div>
+          <div className="font-hud text-xs text-hud-muted tracking-widest mb-2">TURN ORDER</div>
           <div className="flex flex-col gap-1">
             {combat.combatants.map((combatant, index) => (
               <button
@@ -234,9 +234,9 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-hud text-xs truncate">{combatant.name}</span>
-                  <span className="font-hud text-[10px]">{combatant.initiative}</span>
+                  <span className="font-hud text-xs">{combatant.initiative}</span>
                 </div>
-                <div className="font-hud text-[9px] text-hud-muted">
+                <div className="font-hud text-[0.6875rem] text-hud-muted">
                   {combatant.kind.toUpperCase()} · ACTIONS {combatant.actionsUsed}/2
                 </div>
               </button>
@@ -250,7 +250,7 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="font-hud text-lg text-hud-accent">{currentCrawler.crawlerName}</div>
-                  <div className="font-hud text-[10px] text-hud-muted">
+                  <div className="font-hud text-xs text-hud-muted">
                     LVL {currentCrawler.level} {currentCrawler.className} · DR {currentCrawler.dr} · MANA {currentCrawler.currentMana}/{currentCrawler.maxMana}
                   </div>
                 </div>
@@ -261,20 +261,20 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
               <HealthSlots health={currentCrawler.health} showValues />
               <div className="flex flex-wrap gap-1">
                 {currentCrawler.attacks.map((attack) => (
-                  <span key={attack.id} className="font-hud text-[10px] border border-hud-border px-2 py-1 text-hud-muted">
+                  <span key={attack.id} className="font-hud text-xs border border-hud-border px-2 py-1 text-hud-muted">
                     {attack.name} · {attack.baseDamageDice} · Rank {attack.rank}
                   </span>
                 ))}
               </div>
               <div>
-                <div className="font-hud text-[10px] text-hud-muted tracking-widest mb-1">CONDITIONS</div>
+                <div className="font-hud text-xs text-hud-muted tracking-widest mb-1">CONDITIONS</div>
                 <div className="flex flex-wrap gap-1 mb-2">
-                  {currentCrawler.conditions.length === 0 && <span className="font-hud text-[10px] text-hud-muted italic">None</span>}
+                  {currentCrawler.conditions.length === 0 && <span className="font-hud text-xs text-hud-muted italic">None</span>}
                   {currentCrawler.conditions.map((condition) => (
                     <button
                       key={condition.id}
                       onClick={() => send({ type: 'condition_remove', charId: currentCrawler.id, conditionId: condition.id })}
-                      className={`font-hud text-[10px] border px-2 py-0.5 ${condition.kind === 'buff' ? 'border-green-800 text-green-400' : 'border-red-900 text-red-400'}`}
+                      className={`font-hud text-xs border px-2 py-0.5 ${condition.kind === 'buff' ? 'border-green-800 text-green-400' : 'border-red-900 text-red-400'}`}
                     >
                       {condition.name}{condition.rounds != null ? ` (${condition.rounds}r)` : ''} ✕
                     </button>
@@ -303,7 +303,7 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="font-hud text-lg text-red-400">{currentMob.name}</div>
-                  <div className="font-hud text-[10px] text-hud-muted">
+                  <div className="font-hud text-xs text-hud-muted">
                     {currentMob.kind} · LVL {currentMob.level} · DR {currentMob.dr} · EVADE {currentMob.evade}
                   </div>
                 </div>
@@ -312,12 +312,12 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
                 </button>
               </div>
               <HealthSlots health={mobHealth(currentMob)} showValues />
-              <div className="font-hud text-[10px] text-hud-muted">
+              <div className="font-hud text-xs text-hud-muted">
                 {currentMob.markedSlots}/{currentMob.healthSlots} slots marked
               </div>
               <div className="flex flex-col gap-1">
                 {currentMob.attacks.map((attack) => (
-                  <div key={attack.name} className="font-hud text-[10px] text-hud-muted border border-hud-border/40 p-1">
+                  <div key={attack.name} className="font-hud text-xs text-hud-muted border border-hud-border/40 p-1">
                     <span className="text-hud-text">{attack.name}</span> · {attack.toHit} · {attack.damage} · {attack.range}
                   </div>
                 ))}

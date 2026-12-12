@@ -62,14 +62,14 @@ export function StatusTab({ crawler, send, onCheck }: StatusTabProps) {
                 className="border border-hud-border py-2 text-center hover:border-hud-accent transition-colors"
                 title={gearBonus !== 0 ? `${base} base ${gearBonus >= 0 ? '+' : ''}${gearBonus} gear` : undefined}
               >
-                <div className="font-hud text-[10px] text-hud-muted">{stat}</div>
+                <div className="font-hud text-xs text-hud-muted">{stat}</div>
                 <div className="font-hud text-lg text-hud-text">{effective}</div>
                 {gearBonus !== 0 && (
-                  <div className="font-hud text-[8px] text-cyan-400">
+                  <div className="font-hud text-[0.625rem] text-cyan-400">
                     gear {gearBonus >= 0 ? '+' : ''}{gearBonus}
                   </div>
                 )}
-                <div className="font-hud text-[10px] text-hud-accent">{mod >= 0 ? '+' : ''}{mod}</div>
+                <div className="font-hud text-xs text-hud-accent">{mod >= 0 ? '+' : ''}{mod}</div>
               </button>
             )
           })}
@@ -82,7 +82,7 @@ export function StatusTab({ crawler, send, onCheck }: StatusTabProps) {
             <div className="font-hud text-xs text-hud-accent tracking-widest">LEVEL UP — UNSPENT STAT POINTS</div>
             <div className="font-hud text-lg text-hud-accent font-bold">{crawler.statPoints}</div>
           </div>
-          <div className="font-hud text-[10px] text-hud-muted mb-2">
+          <div className="font-hud text-xs text-hud-muted mb-2">
             Spend your points to increase a stat. Each point raises the stat and its modifier by 1.
           </div>
           <div className="grid grid-cols-5 gap-1">
@@ -108,8 +108,8 @@ export function StatusTab({ crawler, send, onCheck }: StatusTabProps) {
             {crawler.conditions.map((condition) => (
               <div key={condition.id} className={`border-l-4 p-2 ${condition.kind === 'buff' ? 'border-green-500 bg-green-500/5' : 'border-red-500 bg-red-500/5'}`}>
                 <div className="font-hud text-xs text-hud-text font-bold">{condition.name}</div>
-                <div className="font-hud text-[10px] text-hud-muted">{condition.description}</div>
-                <div className="font-hud text-[10px] text-hud-muted italic">{condition.duration}</div>
+                <div className="font-hud text-xs text-hud-muted">{condition.description}</div>
+                <div className="font-hud text-xs text-hud-muted italic">{condition.duration}</div>
               </div>
             ))}
           </div>
@@ -123,13 +123,13 @@ export function StatusTab({ crawler, send, onCheck }: StatusTabProps) {
             <button
               key={kind}
               onClick={() => send({ type: 'rest', charId: crawler.id, kind })}
-              className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-cyan-600 hover:text-cyan-400"
+              className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-cyan-600 hover:text-cyan-400"
             >
               {kind === 'fullDay' ? 'FULL DAY' : kind.toUpperCase()} REST
             </button>
           ))}
         </div>
-        <div className="font-hud text-[10px] text-hud-muted mt-2">
+        <div className="font-hud text-xs text-hud-muted mt-2">
           Short Rest: 5 HB slots + half Mana. Long Rest: full recovery. Full Day: also clears long-term injuries.
         </div>
       </section>
@@ -143,11 +143,11 @@ export function StatusTab({ crawler, send, onCheck }: StatusTabProps) {
             {crawler.attacks.map((attack) => (
               <div key={attack.id} className="border border-hud-border/50 p-2">
                 <div className="font-hud text-xs text-hud-text">{attack.name}</div>
-                <div className="font-hud text-[10px] text-hud-muted">
+                <div className="font-hud text-xs text-hud-muted">
                   {attack.baseDamageDice} {attack.damageType} · {attack.range} · Rank {attack.rank}
                   {attack.manaCost ? ` · ${attack.manaCost} Mana` : ''}
                 </div>
-                {attack.notes && <div className="font-hud text-[10px] text-hud-muted italic mt-1">{attack.notes}</div>}
+                {attack.notes && <div className="font-hud text-xs text-hud-muted italic mt-1">{attack.notes}</div>}
               </div>
             ))}
           </div>

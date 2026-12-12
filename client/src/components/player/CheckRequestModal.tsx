@@ -49,7 +49,7 @@ export function CheckRequestModal({ request, crawler, send, onClose }: CheckRequ
       <div className="w-full max-w-md bg-hud-panel border border-hud-accent p-4 flex flex-col gap-4" onClick={(event) => event.stopPropagation()}>
         <div className="flex items-start justify-between">
           <div>
-            <div className="font-hud text-[10px] text-hud-muted tracking-widest">GM CHECK REQUEST</div>
+            <div className="font-hud text-xs text-hud-muted tracking-widest">GM CHECK REQUEST</div>
             <div className="font-hud text-lg text-hud-accent">{request.label}</div>
             <div className="font-hud text-xs text-hud-muted">
               {crawler.crawlerName} · {request.stat} {modifier >= 0 ? '+' : ''}{modifier}{request.rank ? ` · Rank ${request.rank}` : ''}
@@ -60,11 +60,11 @@ export function CheckRequestModal({ request, crawler, send, onClose }: CheckRequ
 
         <div className="border border-hud-border p-3 flex items-center justify-between">
           <div>
-            <div className="font-hud text-[10px] text-hud-muted tracking-wider">DIFFICULTY</div>
+            <div className="font-hud text-xs text-hud-muted tracking-wider">DIFFICULTY</div>
             <div className="font-hud text-3xl text-hud-accent">{request.difficulty}</div>
           </div>
           <div className="text-right">
-            <div className="font-hud text-[10px] text-hud-muted">ROLL</div>
+            <div className="font-hud text-xs text-hud-muted">ROLL</div>
             <div className="font-hud text-sm text-hud-text">
               d20 {modifier >= 0 ? '+' : ''}{modifier}{request.rank ? ` + ${request.rank}` : ''}
             </div>

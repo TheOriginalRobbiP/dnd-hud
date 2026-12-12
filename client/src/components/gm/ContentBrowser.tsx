@@ -70,7 +70,7 @@ export function ContentBrowser({ onClose, send }: ContentBrowserProps) {
                 >
                   <div className="font-hud text-xs tracking-wider">{section.kind.toUpperCase()}</div>
                   <div className="font-hud text-sm">{section.name}</div>
-                  <div className="font-hud text-[10px] text-hud-muted">{section.statBlocks.length} stat blocks</div>
+                  <div className="font-hud text-xs text-hud-muted">{section.statBlocks.length} stat blocks</div>
                 </button>
               ))}
             </div>
@@ -111,7 +111,7 @@ function StatBlockCard({ block, send }: { block: OvercityStatBlock; send: (msg: 
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="font-hud text-sm text-hud-text">{block.name}</div>
-          <div className="font-hud text-[10px] text-hud-muted">{block.kind} · {block.type} · Level {block.level}</div>
+          <div className="font-hud text-xs text-hud-muted">{block.kind} · {block.type} · Level {block.level}</div>
         </div>
         <button
           onClick={() => {
@@ -129,7 +129,7 @@ function StatBlockCard({ block, send }: { block: OvercityStatBlock; send: (msg: 
         </button>
       </div>
 
-      <div className="grid grid-cols-4 gap-1 font-hud text-[10px] text-hud-muted">
+      <div className="grid grid-cols-4 gap-1 font-hud text-xs text-hud-muted">
         <span>HB {block.healthSlots}×{block.healthSlotValue}</span>
         <span>LVL {block.level}</span>
         <span>SIZE {block.sizeName}</span>
@@ -144,7 +144,7 @@ function StatBlockCard({ block, send }: { block: OvercityStatBlock; send: (msg: 
         ))}
       </div>
 
-      {block.notes && <div className="font-hud text-[10px] text-hud-muted italic line-clamp-3">{block.notes}</div>}
+      {block.notes && <div className="font-hud text-xs text-hud-muted italic line-clamp-3">{block.notes}</div>}
     </div>
   )
 }

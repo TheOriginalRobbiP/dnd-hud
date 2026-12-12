@@ -43,34 +43,34 @@ export function SkillsTab({ crawler, send, onCheck }: SkillsTabProps) {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="font-hud text-sm text-hud-text">{skill.name}</div>
-                    <div className="font-hud text-[10px] text-hud-muted uppercase">
+                    <div className="font-hud text-xs text-hud-muted uppercase">
                       {skill.category} · {stat} · Rank {skill.rank}{skill.maxRank ? ` / ${skill.maxRank}` : ''}
                     </div>
                   </div>
                   <div className="flex gap-1 flex-shrink-0">
                     <button
                       onClick={() => onCheck({ label: skill.name, stat, rank: skill.rank, kind })}
-                      className="font-hud text-[10px] border border-hud-accent text-hud-accent px-2 py-1 hover:bg-hud-accent hover:text-hud-bg"
+                      className="font-hud text-xs border border-hud-accent text-hud-accent px-2 py-1 hover:bg-hud-accent hover:text-hud-bg"
                     >
                       CHECK
                     </button>
                     <button
                       onClick={() => send({ type: 'skill_mark', charId: crawler.id, skillId: skill.id })}
-                      className={`font-hud text-[10px] border px-2 py-1 ${skill.marked ? 'border-yellow-600 text-yellow-400' : 'border-hud-border text-hud-muted'}`}
+                      className={`font-hud text-xs border px-2 py-1 ${skill.marked ? 'border-yellow-600 text-yellow-400' : 'border-hud-border text-hud-muted'}`}
                       title="Mark this skill for advancement"
                     >
                       {skill.marked ? 'MARKED' : 'MARK'}
                     </button>
                     <button
                       onClick={() => send({ type: 'skill_advance', charId: crawler.id, skillId: skill.id, roll: 1 + Math.floor(Math.random() * 20) })}
-                      className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
+                      className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
                       title="Roll 1d20 against the current rank"
                     >
                       ADVANCE
                     </button>
                   </div>
                 </div>
-                {skill.description && <div className="font-hud text-[10px] text-hud-muted">{skill.description}</div>}
+                {skill.description && <div className="font-hud text-xs text-hud-muted">{skill.description}</div>}
                 <div className="flex gap-1">
                   {Array.from({ length: Math.min(15, skill.maxRank ?? 15) }).map((_, index) => (
                     <div key={index} className={`h-1.5 flex-1 ${index < skill.rank ? 'bg-hud-accent' : 'bg-hud-border'}`} />

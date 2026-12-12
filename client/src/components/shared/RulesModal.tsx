@@ -30,7 +30,7 @@ export function RulesModal({ onClose }: RulesModalProps) {
             <button
               key={label}
               onClick={() => setSection(label)}
-              className={`font-hud text-[10px] px-2 py-1 border transition-colors ${
+              className={`font-hud text-xs px-2 py-1 border transition-colors ${
                 section === label ? 'border-hud-accent text-hud-accent' : 'border-hud-border text-hud-muted'
               }`}
             >

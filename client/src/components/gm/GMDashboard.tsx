@@ -12,6 +12,7 @@ import { AwardLibraryModal } from './AwardLibraryModal'
 import { ContentBrowser } from './ContentBrowser'
 import { GMCampaignSettings } from './GMCampaignSettings'
 import { SoundboardPanel } from './SoundboardPanel'
+import { AccessibilityMenu } from '../shared/AccessibilityMenu'
 import { CONDITION_TEMPLATES } from '../../shared/data/conditions'
 import { BOX_TYPE_LABELS, LOOT_TIERS, LOOT_TIER_LABELS } from '../../shared/rules/loot'
 import { statMod } from '../../shared/rules/stats'
@@ -115,19 +116,21 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
               window.location.pathname = '/'
             }}
             title="Return to campaign selector"
+            aria-label="Return to campaign selector"
             className="w-8 h-8 flex items-center justify-center border border-hud-border rounded text-hud-muted hover:border-hud-accent hover:text-hud-accent transition-colors font-bold"
           >
             ←
           </button>
           <div>
             <div className="text-[22px] font-extrabold leading-none tracking-tight text-hud-text">THE HUD</div>
-            <div className="text-hud-accent text-[11px] font-bold mt-1 tracking-widest uppercase">
+            <div className="text-hud-accent text-[0.8125rem] font-bold mt-1 tracking-widest uppercase">
               {state.campaign?.name ?? 'GAME MASTER'}
             </div>
           </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          <AccessibilityMenu />
           <button
             onClick={() => setShowWizard(true)}
             className="font-hud text-xs border border-hud-border text-hud-muted px-3 py-1.5 hover:border-hud-accent hover:text-hud-accent transition-colors"
@@ -164,7 +167,7 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
           <button
             key={entry.id}
             onClick={() => setTab(entry.id)}
-            className={`font-hud text-[11px] tracking-widest px-3 py-2 border-b-2 transition-colors whitespace-nowrap ${
+            className={`font-hud text-[0.8125rem] tracking-widest px-3 py-2 border-b-2 transition-colors whitespace-nowrap ${
               tab === entry.id ? 'text-hud-accent border-hud-accent' : 'text-hud-muted border-transparent hover:text-hud-text'
             }`}
           >
@@ -193,7 +196,7 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
                       send({ type: 'health_set', charId: lastHealthAction.charId, health: lastHealthAction.health })
                       setLastHealthAction(null)
                     }}
-                    className="font-hud text-[10px] border border-amber-800 text-amber-400 px-2 py-1 hover:bg-amber-950/30"
+                    className="font-hud text-xs border border-amber-800 text-amber-400 px-2 py-1 hover:bg-amber-950/30"
                   >
                     UNDO {lastHealthAction.name} HP
                   </button>
@@ -286,7 +289,7 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
                   SEND
                 </button>
               </div>
-              <div className="font-hud text-[10px] text-hud-muted">
+              <div className="font-hud text-xs text-hud-muted">
                 Players see this as a toast. It also appears in the session log and on the display feed.
               </div>
             </div>
@@ -299,7 +302,7 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
               {state.gmLog.length === 0 ? (
                 <div className="font-hud text-xs text-hud-muted italic">No events logged yet.</div>
               ) : (
-                <div className="flex flex-col gap-1 font-mono text-[11px] text-hud-text">
+                <div className="flex flex-col gap-1 font-mono text-[0.8125rem] text-hud-text">
                   {state.gmLog.map((entry, index) => (
                     <div key={`${index}-${entry.slice(0, 12)}`} className="border-b border-hud-border/20 pb-1">
                       {entry}
@@ -322,7 +325,7 @@ function RecapActions({ state }: { state: AppState }) {
     <div className="flex gap-2">
       <button
         onClick={() => downloadRecap(state)}
-        className="font-hud text-[10px] border border-hud-accent text-hud-accent px-2 py-1 hover:bg-hud-accent hover:text-hud-bg"
+        className="font-hud text-xs border border-hud-accent text-hud-accent px-2 py-1 hover:bg-hud-accent hover:text-hud-bg"
       >
         DOWNLOAD RECAP
       </button>
@@ -334,7 +337,7 @@ function RecapActions({ state }: { state: AppState }) {
             setTimeout(() => setCopied(false), 1500)
           })
         }}
-        className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
+        className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
       >
         {copied ? 'COPIED' : 'COPY RECAP'}
       </button>
@@ -361,7 +364,6 @@ function CrawlerCard({
   const [damage, setDamage] = useState(10)
   const [conditionName, setConditionName] = useState(CONDITION_TEMPLATES[0]?.name ?? '')
   const [awardMode, setAwardMode] = useState<'achievement' | 'sponsor' | null>(null)
-  const remaining = crawler.health.filter((slot) => !slot.marked).length
 
   const applyDamage = (amount: number) => {
     onHealthAction(crawler)
@@ -412,7 +414,7 @@ function CrawlerCard({
           </div>
         </div>
         <div className="text-right flex-shrink-0">
-          <div className={`font-hud text-[9px] tracking-widest ${online ? 'text-green-400' : 'text-red-400'}`}>
+          <div className={`font-hud text-[0.6875rem] tracking-widest ${online ? 'text-green-400' : 'text-red-400'}`}>
             {online ? '● ONLINE' : '○ OFFLINE'}
           </div>
           <div className="font-hud text-xs text-yellow-400">★ {crawler.popularity}</div>
@@ -422,12 +424,11 @@ function CrawlerCard({
       <div>
         <div className="flex justify-between font-hud text-xs text-hud-muted mb-1">
           <span>HEALTH BAR</span>
-          <span>{remaining}/{crawler.health.length} slots · {crawler.health.reduce((sum, slot) => (slot.marked ? sum : sum + slot.value), 0)} HP</span>
         </div>
         <HealthSlots health={crawler.health} showValues />
       </div>
 
-      <div className="grid grid-cols-4 gap-1 font-hud text-[10px] text-hud-muted">
+      <div className="grid grid-cols-4 gap-1 font-hud text-xs text-hud-muted">
         <span>DR {crawler.dr}</span>
         <span>MOVE {crawler.move}</span>
         <span>MANA {crawler.currentMana}/{crawler.maxMana}</span>
@@ -443,7 +444,7 @@ function CrawlerCard({
         />
         <button
           onClick={() => applyDamage(damage)}
-          className="font-hud text-[10px] border border-red-900 text-red-400 px-2 py-1 hover:bg-red-950/30"
+          className="font-hud text-xs border border-red-900 text-red-400 px-2 py-1 hover:bg-red-950/30"
         >
           DAMAGE
         </button>
@@ -451,7 +452,7 @@ function CrawlerCard({
           <button
             key={amount}
             onClick={() => applyDamage(amount)}
-            className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-red-700 hover:text-red-400"
+            className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-red-700 hover:text-red-400"
           >
             -{amount}
           </button>
@@ -460,14 +461,14 @@ function CrawlerCard({
           <button
             key={slots}
             onClick={() => applyHeal(slots)}
-            className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-green-700 hover:text-green-400"
+            className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-green-700 hover:text-green-400"
           >
             +{slots}
           </button>
         ))}
         <button
           onClick={revive}
-          className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
+          className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
         >
           REVIVE
         </button>
@@ -478,29 +479,29 @@ function CrawlerCard({
           <button
             key={kind}
             onClick={() => send({ type: 'rest', charId: crawler.id, kind })}
-            className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-cyan-600 hover:text-cyan-400"
+            className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-cyan-600 hover:text-cyan-400"
           >
             {kind === 'fullDay' ? 'FULL DAY' : kind.toUpperCase()} REST
           </button>
         ))}
         <button
           onClick={() => send({ type: 'level_up', charId: crawler.id, levels: 1 })}
-          className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-yellow-600 hover:text-yellow-400"
+          className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-yellow-600 hover:text-yellow-400"
         >
           LEVEL UP
         </button>
       </div>
 
       <div>
-        <div className="font-hud text-[10px] text-hud-muted tracking-widest mb-1">CONDITIONS</div>
+        <div className="font-hud text-xs text-hud-muted tracking-widest mb-1">CONDITIONS</div>
         <div className="flex flex-wrap gap-1 mb-2">
-          {crawler.conditions.length === 0 && <span className="font-hud text-[10px] text-hud-muted italic">None</span>}
+          {crawler.conditions.length === 0 && <span className="font-hud text-xs text-hud-muted italic">None</span>}
           {crawler.conditions.map((condition) => (
             <button
               key={condition.id}
               onClick={() => send({ type: 'condition_remove', charId: crawler.id, conditionId: condition.id })}
               title={`${condition.description} (${condition.duration})`}
-              className={`font-hud text-[10px] border px-2 py-0.5 ${
+              className={`font-hud text-xs border px-2 py-0.5 ${
                 condition.kind === 'buff' ? 'border-green-800 text-green-400' : 'border-red-900 text-red-400'
               }`}
             >
@@ -512,7 +513,7 @@ function CrawlerCard({
           <select
             value={conditionName}
             onChange={(event) => setConditionName(event.target.value)}
-            className="flex-1 bg-hud-bg border border-hud-border text-hud-text font-hud text-[10px] p-1 outline-none"
+            className="flex-1 bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-1 outline-none"
           >
             {CONDITION_TEMPLATES.map((template) => (
               <option key={template.name} value={template.name}>{template.name}</option>
@@ -520,7 +521,7 @@ function CrawlerCard({
           </select>
           <button
             onClick={addCondition}
-            className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
+            className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
           >
             ADD
           </button>
@@ -528,44 +529,44 @@ function CrawlerCard({
       </div>
 
       <div>
-        <div className="font-hud text-[10px] text-hud-muted tracking-widest mb-1">SKILLS</div>
+        <div className="font-hud text-xs text-hud-muted tracking-widest mb-1">SKILLS</div>
         <div className="flex flex-col gap-1 max-h-40 overflow-y-auto">
           {crawler.skills.map((skill) => (
             <div key={skill.id} className="flex items-center gap-1">
               <button
                 onClick={() => skillCheck(skill.id)}
-                className="flex-1 text-left font-hud text-[11px] text-hud-text hover:text-hud-accent truncate"
+                className="flex-1 text-left font-hud text-[0.8125rem] text-hud-text hover:text-hud-accent truncate"
                 title="Roll a check"
               >
                 {skill.name} <span className="text-hud-muted">R{skill.rank}</span>
               </button>
               <button
                 onClick={() => send({ type: 'skill_mark', charId: crawler.id, skillId: skill.id })}
-                className={`font-hud text-[9px] border px-1 ${skill.marked ? 'border-yellow-600 text-yellow-400' : 'border-hud-border text-hud-muted'}`}
+                className={`font-hud text-[0.6875rem] border px-1 ${skill.marked ? 'border-yellow-600 text-yellow-400' : 'border-hud-border text-hud-muted'}`}
                 title="Mark for advancement"
               >
                 {skill.marked ? '●' : '○'}
               </button>
               <button
                 onClick={() => send({ type: 'skill_advance', charId: crawler.id, skillId: skill.id, roll: 1 + Math.floor(Math.random() * 20) })}
-                className="font-hud text-[9px] border border-hud-border text-hud-muted px-1 hover:border-hud-accent hover:text-hud-accent"
+                className="font-hud text-[0.6875rem] border border-hud-border text-hud-muted px-1 hover:border-hud-accent hover:text-hud-accent"
                 title="Roll advancement (d20)"
               >
                 ADV
               </button>
             </div>
           ))}
-          {crawler.skills.length === 0 && <span className="font-hud text-[10px] text-hud-muted italic">No skills</span>}
+          {crawler.skills.length === 0 && <span className="font-hud text-xs text-hud-muted italic">No skills</span>}
         </div>
       </div>
 
       <div>
-        <div className="font-hud text-[10px] text-hud-muted tracking-widest mb-1">ATTACKS</div>
+        <div className="font-hud text-xs text-hud-muted tracking-widest mb-1">ATTACKS</div>
         {crawler.attacks.length === 0 ? (
-          <span className="font-hud text-[10px] text-hud-muted italic">No attacks</span>
+          <span className="font-hud text-xs text-hud-muted italic">No attacks</span>
         ) : (
           crawler.attacks.map((attack) => (
-            <div key={attack.id} className="font-hud text-[10px] text-hud-muted">
+            <div key={attack.id} className="font-hud text-xs text-hud-muted">
               <span className="text-hud-text">{attack.name}</span> · {attack.baseDamageDice} {attack.damageType} · {attack.range}
             </div>
           ))
@@ -577,38 +578,38 @@ function CrawlerCard({
           <button
             key={stat}
             onClick={() => onCheck({ crawler, label: `${stat} Check`, stat, rank: 0, kind: 'stat' })}
-            className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
+            className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
           >
             {stat} {statMod(crawler.enhancedStats?.[stat] ?? crawler.stats[stat]) >= 0 ? '+' : ''}{statMod(crawler.enhancedStats?.[stat] ?? crawler.stats[stat])}
           </button>
         ))}
         <button
           onClick={() => setAwardMode('achievement')}
-          className="font-hud text-[10px] border border-yellow-900 text-yellow-500 px-2 py-1 hover:bg-yellow-950/30"
+          className="font-hud text-xs border border-yellow-900 text-yellow-500 px-2 py-1 hover:bg-yellow-950/30"
         >
           AWARD
         </button>
         <button
           onClick={() => setAwardMode('sponsor')}
-          className="font-hud text-[10px] border border-cyan-900 text-cyan-400 px-2 py-1 hover:bg-cyan-950/30"
+          className="font-hud text-xs border border-cyan-900 text-cyan-400 px-2 py-1 hover:bg-cyan-950/30"
         >
           SPONSOR
         </button>
         <button
           onClick={() => send({ type: 'popularity_update', charId: crawler.id, delta: -1 })}
-          className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-yellow-700 hover:text-yellow-400"
+          className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-yellow-700 hover:text-yellow-400"
         >
           ★ −1
         </button>
         <button
           onClick={() => send({ type: 'popularity_update', charId: crawler.id, delta: 1 })}
-          className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-yellow-700 hover:text-yellow-400"
+          className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-yellow-700 hover:text-yellow-400"
         >
           ★ +1
         </button>
         <button
           onClick={onEdit}
-          className="font-hud text-[10px] border border-hud-accent text-hud-accent px-2 py-1 hover:bg-hud-accent hover:text-hud-bg"
+          className="font-hud text-xs border border-hud-accent text-hud-accent px-2 py-1 hover:bg-hud-accent hover:text-hud-bg"
         >
           EDIT
         </button>
@@ -632,7 +633,7 @@ function MobsPanel({ mobs, send }: { mobs: AppState['floor']['activeMobs']; send
     <div className="border border-hud-border bg-hud-panel p-4">
       <div className="flex items-center justify-between mb-2">
         <div className="font-hud text-xs text-hud-muted tracking-widest">ACTIVE MOBS</div>
-        <div className="font-hud text-[10px] text-hud-muted">Spawn from CONTENT</div>
+        <div className="font-hud text-xs text-hud-muted">Spawn from CONTENT</div>
       </div>
       {mobs.length === 0 ? (
         <div className="font-hud text-xs text-hud-muted italic">No mobs active.</div>
@@ -645,15 +646,15 @@ function MobsPanel({ mobs, send }: { mobs: AppState['floor']['activeMobs']; send
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="font-hud text-xs text-hud-text truncate">{mob.name}</div>
-                    <div className="font-hud text-[9px] text-hud-muted">
+                    <div className="font-hud text-[0.6875rem] text-hud-muted">
                       {mob.kind} · {mob.type} · LVL {mob.level} · DR {mob.dr}
                     </div>
                   </div>
-                  <div className="font-hud text-[10px] text-hud-accent flex-shrink-0">
+                  <div className="font-hud text-xs text-hud-accent flex-shrink-0">
                     {remaining}/{mob.healthSlots} HB
                   </div>
                 </div>
-                <div className="font-hud text-[9px] text-hud-muted">
+                <div className="font-hud text-[0.6875rem] text-hud-muted">
                   {mob.attacks.map((attack) => `${attack.name} ${attack.toHit} ${attack.damage}`).join(' · ') || 'No attacks'}
                 </div>
                 <div className="flex flex-wrap gap-1">
@@ -661,20 +662,20 @@ function MobsPanel({ mobs, send }: { mobs: AppState['floor']['activeMobs']; send
                     <button
                       key={amount}
                       onClick={() => send({ type: 'mob_damage', mobId: mob.id, damage: amount })}
-                      className="font-hud text-[9px] border border-hud-border text-hud-muted px-1.5 py-0.5 hover:border-red-700 hover:text-red-400"
+                      className="font-hud text-[0.6875rem] border border-hud-border text-hud-muted px-1.5 py-0.5 hover:border-red-700 hover:text-red-400"
                     >
                       -{amount}
                     </button>
                   ))}
                   <button
                     onClick={() => send({ type: 'mob_heal', mobId: mob.id, slots: 1 })}
-                    className="font-hud text-[9px] border border-hud-border text-hud-muted px-1.5 py-0.5 hover:border-green-700 hover:text-green-400"
+                    className="font-hud text-[0.6875rem] border border-hud-border text-hud-muted px-1.5 py-0.5 hover:border-green-700 hover:text-green-400"
                   >
                     +1
                   </button>
                   <button
                     onClick={() => send({ type: 'mob_remove', mobId: mob.id })}
-                    className="font-hud text-[9px] border border-hud-border text-hud-muted px-1.5 py-0.5 hover:border-red-700 hover:text-red-400"
+                    className="font-hud text-[0.6875rem] border border-hud-border text-hud-muted px-1.5 py-0.5 hover:border-red-700 hover:text-red-400"
                   >
                     REMOVE
                   </button>
@@ -735,7 +736,7 @@ function ChecksPanel({
       <div className="border border-hud-border bg-hud-panel p-4 flex flex-col gap-3">
         <div className="font-hud text-xs text-hud-muted tracking-widest">ROLL OR REQUEST A CHECK</div>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+          <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
             CRAWLER
             <select
               value={crawlerId}
@@ -747,7 +748,7 @@ function ChecksPanel({
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+          <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
             SOURCE
             <select
               value={source}
@@ -761,7 +762,7 @@ function ChecksPanel({
             </select>
           </label>
           {source === 'stat' && (
-            <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+            <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
               STAT
               <select
                 value={stat}
@@ -774,7 +775,7 @@ function ChecksPanel({
               </select>
             </label>
           )}
-          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+          <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
             TYPE
             <select
               value={kind}
@@ -788,7 +789,7 @@ function ChecksPanel({
             </select>
           </label>
           {kind === 'opposed' && (
-            <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+            <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
               OPPOSED MOD
               <input
                 type="number"
@@ -798,7 +799,7 @@ function ChecksPanel({
               />
             </label>
           )}
-          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+          <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
             DIFFICULTY
             <input
               type="number"
@@ -821,7 +822,7 @@ function ChecksPanel({
           <button disabled={!crawler} onClick={sendRequest} className={primaryButton}>
             SEND CHECK REQUEST
           </button>
-          <span className="font-hud text-[10px] text-hud-muted">
+          <span className="font-hud text-xs text-hud-muted">
             The player must be online. Their result appears in the roll log.
           </span>
         </div>
@@ -834,7 +835,7 @@ function ChecksPanel({
         ) : (
           <div className="flex flex-col gap-1">
             {rolls.map((roll) => (
-              <div key={roll.id} className="font-hud text-[11px] text-hud-text border-b border-hud-border/20 pb-1 flex justify-between gap-2">
+              <div key={roll.id} className="font-hud text-[0.8125rem] text-hud-text border-b border-hud-border/20 pb-1 flex justify-between gap-2">
                 <span>{roll.actor} — {roll.label}</span>
                 <span className="text-hud-muted">{roll.total} vs {roll.difficulty} · {roll.degree}</span>
               </div>
@@ -880,19 +881,19 @@ function LootPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =>
   return (
     <div className="flex flex-col gap-4">
       <div className="border border-hud-border bg-hud-panel p-4 flex flex-wrap items-end gap-2">
-        <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+        <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
           TIER
           <select value={tier} onChange={(event) => setTier(event.target.value as LootTier)} className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none">
             {LOOT_TIERS.map((value) => <option key={value} value={value}>{LOOT_TIER_LABELS[value]}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+        <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
           BOX TYPE
           <select value={boxType} onChange={(event) => setBoxType(event.target.value as BoxType)} className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none">
             {Object.entries(BOX_TYPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+        <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
           ASSIGN TO
           <select value={assignedTo} onChange={(event) => setAssignedTo(event.target.value)} className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none">
             {state.crawlers.map((crawler) => <option key={crawler.id} value={crawler.id}>{crawler.crawlerName}</option>)}
@@ -905,7 +906,7 @@ function LootPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =>
 
       <div className="border border-hud-border bg-hud-panel p-4">
         <div className="font-hud text-xs text-hud-muted tracking-widest mb-1">PENDING BOXES</div>
-        <div className="font-hud text-[10px] text-hud-muted mb-3">
+        <div className="font-hud text-xs text-hud-muted mb-3">
           Official rule: boxes open only in a Safe Room. Safe Room is currently {state.floor.safeRoom ? 'ON' : 'OFF'}.
         </div>
         {state.lootQueue.length === 0 ? (
@@ -918,26 +919,26 @@ function LootPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =>
                 <div key={box.id} className="border border-hud-border p-2 flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="font-hud text-xs text-hud-text">{LOOT_TIER_LABELS[box.tier]} {BOX_TYPE_LABELS[box.boxType] ?? box.boxType}</div>
-                    <div className="font-hud text-[10px] text-hud-muted">{owner?.crawlerName ?? 'Unassigned'} · {box.state}</div>
+                    <div className="font-hud text-xs text-hud-muted">{owner?.crawlerName ?? 'Unassigned'} · {box.state}</div>
                     <details className="mt-1">
-                      <summary className="font-hud text-[10px] text-hud-muted cursor-pointer select-none">
+                      <summary className="font-hud text-xs text-hud-muted cursor-pointer select-none">
                         {box.contents.length} item(s)
                       </summary>
-                      <ul className="list-disc pl-4 font-hud text-[10px] text-hud-muted">
+                      <ul className="list-disc pl-4 font-hud text-xs text-hud-muted">
                         {box.contents.map((item) => <li key={item.id}>{item.name}</li>)}
                       </ul>
                     </details>
                   </div>
                   <div className="flex gap-1">
                     {box.state === 'pending' && (
-                      <button onClick={() => send({ type: 'loot_authorise', lootBoxId: box.id })} className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent">
+                      <button onClick={() => send({ type: 'loot_authorise', lootBoxId: box.id })} className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent">
                         AUTHORISE
                       </button>
                     )}
                     <button
                       onClick={() => send({ type: 'loot_opened', lootBoxId: box.id, charId: box.assignedTo })}
                       disabled={!state.floor.safeRoom}
-                      className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-green-600 hover:text-green-400 disabled:opacity-40"
+                      className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-green-600 hover:text-green-400 disabled:opacity-40"
                     >
                       OPEN
                     </button>
@@ -953,18 +954,18 @@ function LootPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =>
         <div className="flex flex-wrap items-end justify-between gap-2 mb-3">
           <div>
             <div className="font-hud text-xs text-hud-muted tracking-widest">LOOT CATALOGUE</div>
-            <div className="font-hud text-[10px] text-hud-muted">
+            <div className="font-hud text-xs text-hud-muted">
               Browse the official-tier table. Grant a specific item directly to a crawler.
             </div>
           </div>
           <div className="flex flex-wrap items-end gap-2">
-            <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+            <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
               TIER
               <select value={catalogueTier} onChange={(event) => setCatalogueTier(event.target.value as LootTier)} className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none">
                 {LOOT_TIERS.map((value) => <option key={value} value={value}>{LOOT_TIER_LABELS[value]}</option>)}
               </select>
             </label>
-            <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+            <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
               GRANT TO
               <select value={grantTarget} onChange={(event) => setGrantTarget(event.target.value)} className="bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 outline-none">
                 {state.crawlers.map((crawler) => <option key={crawler.id} value={crawler.id}>{crawler.crawlerName}</option>)}
@@ -978,22 +979,22 @@ function LootPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =>
             <div key={entry.name} className="border border-hud-border/60 p-2 flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="font-hud text-xs text-hud-text">{entry.name}</div>
-                <div className="font-hud text-[9px] text-hud-muted uppercase">
+                <div className="font-hud text-[0.6875rem] text-hud-muted uppercase">
                   {entry.category}{entry.slot ? ` · ${entry.slot}` : ''}
                 </div>
-                <div className="font-hud text-[10px] text-hud-muted">{entry.description}</div>
+                <div className="font-hud text-xs text-hud-muted">{entry.description}</div>
               </div>
               <button
                 onClick={() => grant(entry)}
                 disabled={!grantTarget}
-                className="font-hud text-[9px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent disabled:opacity-40 flex-shrink-0"
+                className="font-hud text-[0.6875rem] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent disabled:opacity-40 flex-shrink-0"
               >
                 GRANT
               </button>
             </div>
           ))}
         </div>
-        <div className="font-hud text-[10px] text-hud-muted mt-2">
+        <div className="font-hud text-xs text-hud-muted mt-2">
           Granting bypasses the box and Safe Room flow and adds the item straight to the crawler's inventory.
         </div>
       </div>
@@ -1071,15 +1072,15 @@ function ClockPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =
       <div className="border border-hud-border bg-hud-panel p-4 flex flex-col gap-3">
         <div className="font-hud text-xs text-hud-muted tracking-widest">DUNGEON CLOCK</div>
         <div className="grid grid-cols-3 gap-2">
-          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+          <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
             DAY
             <input type="number" value={day} onChange={(event) => setDay(Number(event.target.value))} className="bg-hud-bg border border-hud-border text-hud-text font-hud text-sm p-2 outline-none" />
           </label>
-          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+          <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
             HOUR
             <input type="number" value={hour} onChange={(event) => setHour(Number(event.target.value))} className="bg-hud-bg border border-hud-border text-hud-text font-hud text-sm p-2 outline-none" />
           </label>
-          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+          <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
             FLOOR HOURS
             <input type="number" value={duration} onChange={(event) => setDuration(Number(event.target.value))} className="bg-hud-bg border border-hud-border text-hud-text font-hud text-sm p-2 outline-none" />
           </label>
@@ -1100,7 +1101,7 @@ function ClockPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =
         >
           {state.floor.safeRoom ? 'SAFE ROOM ON' : 'SAFE ROOM OFF'}
         </button>
-        <div className="font-hud text-[10px] text-hud-muted">Loot boxes can only be opened while the Safe Room is on.</div>
+        <div className="font-hud text-xs text-hud-muted">Loot boxes can only be opened while the Safe Room is on.</div>
       </div>
 
       <div className="border border-hud-border bg-hud-panel p-4 flex flex-col gap-3">
@@ -1123,18 +1124,18 @@ function ClockPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =
           <div className="font-hud text-xs text-hud-muted tracking-widest">SNAPSHOTS</div>
           <button
             onClick={() => void loadSnapshots()}
-            className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
+            className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
           >
             REFRESH
           </button>
         </div>
 
         {snapshotError && (
-          <div className="font-hud text-[10px] text-red-400 border border-red-900 px-2 py-1">{snapshotError}</div>
+          <div className="font-hud text-xs text-red-400 border border-red-900 px-2 py-1">{snapshotError}</div>
         )}
 
         {snapshots.length === 0 ? (
-          <div className="font-hud text-[10px] text-hud-muted italic">
+          <div className="font-hud text-xs text-hud-muted italic">
             No saved snapshots yet. Save one before a risky scene.
           </div>
         ) : (
@@ -1143,20 +1144,20 @@ function ClockPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =
               <div key={snapshot.id} className="border border-hud-border/60 p-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="font-hud text-xs text-hud-text truncate">{snapshot.name}</div>
-                  <div className="font-hud text-[9px] text-hud-muted">
+                  <div className="font-hud text-[0.6875rem] text-hud-muted">
                     {new Date(snapshot.createdAt).toLocaleString()}
                   </div>
                 </div>
                 <div className="flex gap-1 flex-shrink-0">
                   <button
                     onClick={() => restoreSnapshot(snapshot)}
-                    className="font-hud text-[9px] border border-hud-accent text-hud-accent px-2 py-1 hover:bg-hud-accent hover:text-hud-bg"
+                    className="font-hud text-[0.6875rem] border border-hud-accent text-hud-accent px-2 py-1 hover:bg-hud-accent hover:text-hud-bg"
                   >
                     LOAD
                   </button>
                   <button
                     onClick={() => void deleteSnapshot(snapshot)}
-                    className="font-hud text-[9px] border border-red-900 text-red-400 px-2 py-1 hover:bg-red-950/30"
+                    className="font-hud text-[0.6875rem] border border-red-900 text-red-400 px-2 py-1 hover:bg-red-950/30"
                   >
                     DELETE
                   </button>
@@ -1165,7 +1166,7 @@ function ClockPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =
             ))}
           </div>
         )}
-        <div className="font-hud text-[10px] text-hud-muted">
+        <div className="font-hud text-xs text-hud-muted">
           Loading a snapshot restores crawler sheets, Health Bars, conditions, popularity, the floor, and the roll log.
           Loot boxes and deleted crawlers are not restored.
         </div>
@@ -1184,12 +1185,12 @@ function TableLink({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false)
   return (
     <div className="flex flex-col gap-1">
-      <div className="font-hud text-[10px] text-hud-muted">{label}</div>
+      <div className="font-hud text-xs text-hud-muted">{label}</div>
       <div className="flex gap-1">
         <input
           readOnly
           value={value}
-          className="flex-1 bg-hud-bg border border-hud-border text-hud-text font-mono text-[10px] p-2 outline-none"
+          className="flex-1 bg-hud-bg border border-hud-border text-hud-text font-mono text-xs p-2 outline-none"
         />
         <button
           onClick={() => {
@@ -1198,7 +1199,7 @@ function TableLink({ label, value }: { label: string; value: string }) {
               setTimeout(() => setCopied(false), 1200)
             }).catch(() => {})
           }}
-          className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
+          className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
         >
           {copied ? 'COPIED' : 'COPY'}
         </button>

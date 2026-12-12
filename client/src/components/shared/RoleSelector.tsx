@@ -142,7 +142,7 @@ export function RoleSelector({ crawlers, sessionActive, onSelect, onCrawlerCreat
             <div className="font-hud text-xs text-hud-muted tracking-widest mb-1 uppercase">SLOT {slot} ACTIVE CRAWLER</div>
             <div className="font-hud text-2xl text-hud-accent tracking-widest">{crawler.crawlerName}</div>
             <div className="font-hud text-sm text-hud-muted mt-1 leading-none">{crawler.playerName}</div>
-            <div className="font-hud text-[11px] text-hud-muted mt-2 uppercase opacity-60">
+            <div className="font-hud text-[0.8125rem] text-hud-muted mt-2 uppercase opacity-60">
               HB {crawler.health.filter((slot) => !slot.marked).length}/{crawler.health.length} · MANA {crawler.currentMana}/{crawler.maxMana} · POP {crawler.popularity}
             </div>
           </div>
@@ -161,13 +161,13 @@ export function RoleSelector({ crawlers, sessionActive, onSelect, onCrawlerCreat
               className="w-full py-3.5 border border-amber-950 text-amber-500 font-hud tracking-widest text-xs hover:bg-amber-950/20 hover:border-amber-800 transition-colors disabled:opacity-30 flex flex-col items-center justify-center gap-0.5"
             >
               <span>📁 RETIRE & ARCHIVE CRAWLER</span>
-              <span className="text-[8px] opacity-60">Saves to the crawler bank for future sessions</span>
+              <span className="text-[0.625rem] opacity-60">Saves to the crawler bank for future sessions</span>
             </button>
 
             <button
               onClick={handleVaporize}
               disabled={saving}
-              className="w-full py-2.5 border border-red-950 text-red-500 font-hud tracking-widest text-[10px] hover:bg-red-950/20 hover:border-red-800 transition-colors disabled:opacity-30"
+              className="w-full py-2.5 border border-red-950 text-red-500 font-hud tracking-widest text-xs hover:bg-red-950/20 hover:border-red-800 transition-colors disabled:opacity-30"
             >
               ☠ DISINTEGRATE / START FRESH
             </button>
@@ -240,7 +240,7 @@ export function RoleSelector({ crawlers, sessionActive, onSelect, onCrawlerCreat
         className="w-full max-w-xs mb-4 py-4 border border-hud-accent bg-hud-panel text-hud-accent font-hud tracking-widest text-base sm:text-lg hover:bg-hud-accent hover:text-hud-bg transition-colors flex items-center justify-center gap-1 sm:gap-2"
       >
         <span>GAME MASTER</span>
-        <span className="text-[9px] sm:text-[10px] border border-current px-1 py-0.5 leading-none flex items-center flex-shrink-0">🔒 GM</span>
+        <span className="text-[0.6875rem] sm:text-xs border border-current px-1 py-0.5 leading-none flex items-center flex-shrink-0">🔒 GM</span>
       </button>
 
       <div className="w-full max-w-xs flex items-center gap-3 my-6">

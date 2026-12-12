@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -28,7 +28,7 @@
   /* Campaign Skin Variables (default to original dark slate style) */
   --theme-canvas: #0d0d0f;
   --theme-surface: #161619;
-  --theme-border: #2a2a2e;
+  --theme-border: #3a3a42;
   --theme-primary: #f59e0b;
 }
 
@@ -36,11 +36,15 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: 16px; }
 
+/* Accessibility text scale. Rem-based sizes and spacing grow together. */
+html[data-text-size='large'] { font-size: 17.5px; }
+html[data-text-size='xl'] { font-size: 19px; }
+
 body {
   background-color: var(--theme-canvas, #0d0d0f);
   color: #ffffff;
   margin: 0;
-  font-family: \'Inter\', sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 0.9375rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -95,3 +99,59 @@ input, textarea, button, select {
 .tier-platinum  { color: var(--tier-platinum);  border-color: var(--tier-platinum); }
 .tier-legendary { color: var(--tier-legendary); border-color: var(--tier-legendary); }
 .tier-celestial { color: var(--tier-celestial); border-color: var(--tier-celestial); }
+
+/* ── Accessibility modes ────────────────────────────── */
+html[data-contrast='high'] .text-hud-muted,
+html[data-contrast='high'] .text-hud-muted\/70,
+html[data-contrast='high'] .text-hud-muted\/50 {
+  color: #e6e6ec !important;
+}
+
+html[data-contrast='high'] .border-hud-border {
+  border-color: #62626e !important;
+}
+
+html[data-contrast='high'] input::placeholder,
+html[data-contrast='high'] textarea::placeholder {
+  color: #b8b8c2 !important;
+}
+
+@media (prefers-contrast: more) {
+  .text-hud-muted { color: #e6e6ec; }
+  .border-hud-border { border-color: #62626e; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Lost Health Bar slots get a diagonal stripe, not just colour. */
+.health-lost {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgb(255 255 255 / 0.22) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+/* Comfortable touch targets on tablets and phones. Health slots are excluded
+   because they are deliberately small, repeated controls. */
+@media (pointer: coarse) {
+  button:not(.health-slot) {
+    min-height: 40px;
+  }
+}

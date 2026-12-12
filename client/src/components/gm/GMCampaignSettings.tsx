@@ -133,7 +133,7 @@ export function GMCampaignSettings({ campaign, onUpdateCampaign }: GMCampaignSet
         {/* Form fields */}
         <div className="flex-1 w-full border border-hud-border bg-hud-panel p-6 flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <label className="font-hud text-[10px] text-hud-muted tracking-widest uppercase">CAMPAIGN NAME</label>
+            <label className="font-hud text-xs text-hud-muted tracking-widest uppercase">CAMPAIGN NAME</label>
             <input
               type="text"
               value={name}
@@ -144,7 +144,7 @@ export function GMCampaignSettings({ campaign, onUpdateCampaign }: GMCampaignSet
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="font-hud text-[10px] text-hud-muted tracking-widest uppercase">PLAYER JOIN PIN (4 DIGITS)</label>
+            <label className="font-hud text-xs text-hud-muted tracking-widest uppercase">PLAYER JOIN PIN (4 DIGITS)</label>
             <input
               type="text"
               pattern="\d{4}"
@@ -179,7 +179,7 @@ export function GMCampaignSettings({ campaign, onUpdateCampaign }: GMCampaignSet
 
         {/* Theme select panel */}
         <div className="w-full lg:w-96 border border-hud-border bg-hud-panel p-6 flex flex-col gap-4 shrink-0">
-          <label className="font-hud text-[10px] text-hud-muted tracking-widest uppercase">SELECT VISUAL SKIN (THEME)</label>
+          <label className="font-hud text-xs text-hud-muted tracking-widest uppercase">SELECT VISUAL SKIN (THEME)</label>
           
           <div className="flex flex-col gap-3">
             {THEME_PRESETS.map((preset) => {

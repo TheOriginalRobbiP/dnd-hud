@@ -57,14 +57,14 @@ export function JournalEditor({ characterId, crawlerName, initialNotes, send }: 
           <span className="text-xl">🗒️</span>
           <div>
             <div className="font-hud text-xs text-hud-accent tracking-[0.2em] uppercase font-bold">CRAWLER JOURNAL</div>
-            <div className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mt-0.5">
+            <div className="font-hud text-xs text-hud-muted tracking-wider uppercase mt-0.5">
               SECURE SECTOR ENCRYPTED DATABASE LOG
             </div>
           </div>
         </div>
 
         {/* Sync Status Badge */}
-        <div className="font-hud text-[9px] tracking-widest uppercase flex items-center gap-2 bg-hud-bg/50 px-2 py-1 rounded border border-hud-border/20">
+        <div className="font-hud text-[0.6875rem] tracking-widest uppercase flex items-center gap-2 bg-hud-bg/50 px-2 py-1 rounded border border-hud-border/20">
           {syncStatus === 'idle' && (
             <>
               <span className="w-1.5 h-1.5 rounded-full bg-hud-muted"></span>
@@ -107,7 +107,7 @@ export function JournalEditor({ characterId, crawlerName, initialNotes, send }: 
         />
 
         {/* Borant Warning footer inside the editor */}
-        <div className="text-[9px] text-hud-muted italic mt-3 opacity-50 flex items-center gap-1.5 leading-none">
+        <div className="text-[0.6875rem] text-hud-muted italic mt-3 opacity-50 flex items-center gap-1.5 leading-none">
           <span className="text-hud-accent font-bold">⚠️ BORANT SECURITY PROTOCOL 12-B:</span>
           <span>Derogatory remarks targeting System AI or Syndicate sponsors are subject to immediate viewer rating penalties.</span>
         </div>

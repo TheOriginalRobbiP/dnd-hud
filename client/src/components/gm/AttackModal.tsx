@@ -176,7 +176,7 @@ export function AttackModal({ mode, crawler, mob, targets, floor, send, onClose 
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+          <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
             ATTACK
             <select
               value={attackIndex}
@@ -190,7 +190,7 @@ export function AttackModal({ mode, crawler, mob, targets, floor, send, onClose 
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 font-hud text-[10px] text-hud-muted">
+          <label className="flex flex-col gap-1 font-hud text-xs text-hud-muted">
             TARGET
             <select value={targetId} onChange={(event) => { setTargetId(event.target.value); setResult(null) }} className={inputClass}>
               {targets.map((entry) => (
@@ -201,7 +201,7 @@ export function AttackModal({ mode, crawler, mob, targets, floor, send, onClose 
         </div>
 
         {target && (
-          <div className="font-hud text-[10px] text-hud-muted">
+          <div className="font-hud text-xs text-hud-muted">
             {mode === 'crawler'
               ? `Target Evade ${target.evade} · DR ${target.dr}`
               : `Crawler Evade d20 ${target.dexMod != null && target.dexMod >= 0 ? '+' : ''}${target.dexMod ?? 0} vs ${attack ? evalFlat((attack as any).toHit ?? '0', floor) : '—'} · DR ${target.dr}`}
@@ -237,7 +237,7 @@ export function AttackModal({ mode, crawler, mob, targets, floor, send, onClose 
               <div className="font-hud text-xs text-hud-text">
                 Damage: <span className="text-hud-accent font-bold">{result.damage}</span>
                 <span className="text-hud-muted"> ({result.damageFormula})</span>
-                {result.damageRolls.length > 0 && <span className="text-hud-muted text-[10px]"> [{result.damageRolls.join(', ')}]</span>}
+                {result.damageRolls.length > 0 && <span className="text-hud-muted text-xs"> [{result.damageRolls.join(', ')}]</span>}
               </div>
             )}
             <button

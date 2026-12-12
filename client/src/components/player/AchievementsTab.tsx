@@ -13,10 +13,10 @@ export function AchievementsTab({ crawler }: { crawler: Crawler }) {
           <div key={achievement.id} className="border border-hud-border bg-hud-panel p-3">
             <div className="flex items-center justify-between gap-2">
               <div className="font-hud text-sm text-hud-accent">{achievement.name}</div>
-              <div className="font-hud text-[10px] text-hud-muted uppercase">{achievement.tier}</div>
+              <div className="font-hud text-xs text-hud-muted uppercase">{achievement.tier}</div>
             </div>
-            <div className="font-hud text-[10px] text-hud-muted mt-1">{achievement.description}</div>
-            {achievement.reward && <div className="font-hud text-[10px] text-yellow-400 mt-1">Reward: {achievement.reward}</div>}
+            <div className="font-hud text-xs text-hud-muted mt-1">{achievement.description}</div>
+            {achievement.reward && <div className="font-hud text-xs text-yellow-400 mt-1">Reward: {achievement.reward}</div>}
           </div>
         ))
       )}

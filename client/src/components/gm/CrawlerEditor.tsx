@@ -161,7 +161,7 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
             <button
               key={entry.id}
               onClick={() => setTab(entry.id)}
-              className={`font-hud text-[10px] py-1 px-3 border transition-colors whitespace-nowrap ${
+              className={`font-hud text-xs py-1 px-3 border transition-colors whitespace-nowrap ${
                 tab === entry.id ? 'border-hud-accent text-hud-accent' : 'border-hud-border text-hud-muted'
               }`}
             >
@@ -197,7 +197,7 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
                 {STAT_KEYS.map((key) => (
                   <Field key={key} label={key}>
                     <input type="number" value={draft.stats[key]} onChange={(e) => setStat(key, Number(e.target.value))} className={inputClass} />
-                    <div className="font-hud text-[9px] text-hud-muted text-center mt-0.5">mod {statMod(draft.stats[key]) >= 0 ? '+' : ''}{statMod(draft.stats[key])}</div>
+                    <div className="font-hud text-[0.6875rem] text-hud-muted text-center mt-0.5">mod {statMod(draft.stats[key]) >= 0 ? '+' : ''}{statMod(draft.stats[key])}</div>
                   </Field>
                 ))}
               </div>
@@ -207,7 +207,7 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
                   <div className="font-hud text-xs text-hud-muted tracking-widest">HEALTH BAR</div>
                   <button
                     onClick={() => patch({ health: createHealthBar(statMod(draft.enhancedStats.CON ?? draft.stats.CON)) })}
-                    className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
+                    className="font-hud text-xs border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
                   >
                     REBUILD FROM CON
                   </button>
@@ -219,7 +219,7 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
                     health: draft.health.map((slot, i) => (i === index ? { ...slot, marked: !slot.marked } : slot)),
                   })}
                 />
-                <div className="font-hud text-[10px] text-hud-muted mt-1">Click a slot to mark/unmark it.</div>
+                <div className="font-hud text-xs text-hud-muted mt-1">Click a slot to mark/unmark it.</div>
               </div>
             </>
           )}
@@ -239,7 +239,7 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
                 <Field label="STAT POINTS"><input type="number" value={draft.statPoints} onChange={(e) => patch({ statPoints: Number(e.target.value) })} className={inputClass} /></Field>
                 <Field label="DYING ROUNDS"><input type="number" value={draft.dyingRoundsRemaining ?? 0} onChange={(e) => patch({ dyingRoundsRemaining: Number(e.target.value) || null })} className={inputClass} /></Field>
               </div>
-              <div className="font-hud text-[10px] text-hud-muted">
+              <div className="font-hud text-xs text-hud-muted">
                 Gear DR <span className="text-cyan-400">{gearDr}</span> · Total DR{' '}
                 <span className="text-hud-text">{baseDr + gearDr}</span> (base {baseDr} + equipped gear)
               </div>
@@ -323,7 +323,7 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {GEAR_SLOTS.map((slot) => (
                   <div key={slot} className="border border-hud-border p-2 flex flex-col gap-1">
-                    <div className="font-hud text-[10px] text-hud-muted uppercase">{slot}</div>
+                    <div className="font-hud text-xs text-hud-muted uppercase">{slot}</div>
                     <select
                       value={draft.gear[slot]?.id ?? ''}
                       onChange={(e) => {
@@ -376,7 +376,7 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {Array.from({ length: 6 }).map((_, index) => (
                   <div key={index} className="border border-hud-border p-2">
-                    <div className="font-hud text-[10px] text-hud-muted uppercase mb-1">Slot {index + 1}</div>
+                    <div className="font-hud text-xs text-hud-muted uppercase mb-1">Slot {index + 1}</div>
                     <select
                       value={draft.hotlist[index]?.id ?? ''}
                       onChange={(e) => {
@@ -435,7 +435,7 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="flex flex-col gap-1 min-w-0">
-      <span className="font-hud text-[10px] text-hud-muted tracking-wider">{label}</span>
+      <span className="font-hud text-xs text-hud-muted tracking-wider">{label}</span>
       {children}
     </label>
   )
@@ -477,5 +477,5 @@ function newItem(): GearItem {
 }
 
 const inputClass = 'w-full bg-hud-bg border border-hud-border text-hud-text font-hud text-xs p-2 focus:border-hud-accent outline-none'
-const addButton = 'font-hud text-[10px] border border-hud-accent text-hud-accent px-2 py-1 hover:bg-hud-accent hover:text-hud-bg'
-const removeButton = 'font-hud text-[10px] border border-red-950 text-red-500 px-2 py-1 hover:bg-red-950/20'
+const addButton = 'font-hud text-xs border border-hud-accent text-hud-accent px-2 py-1 hover:bg-hud-accent hover:text-hud-bg'
+const removeButton = 'font-hud text-xs border border-red-950 text-red-500 px-2 py-1 hover:bg-red-950/20'

@@ -563,7 +563,7 @@ export function CharacterWizard({ campaignId, slot, onClose, onCreated }: Charac
             <button
               key={label}
               onClick={() => setStep(index as Step)}
-              className={`flex-1 font-hud text-[10px] py-1 border transition-colors ${
+              className={`flex-1 font-hud text-xs py-1 border transition-colors ${
                 index === step ? 'border-hud-accent text-hud-accent' : 'border-hud-border text-hud-muted'
               }`}
             >
@@ -769,7 +769,7 @@ export function CharacterWizard({ campaignId, slot, onClose, onCreated }: Charac
                         )
                       })}
                     </div>
-                    <div className="font-hud text-[10px] text-hud-muted">Ranks: {experience.ranks[0]} and {experience.ranks[1]}. Pick two.</div>
+                    <div className="font-hud text-xs text-hud-muted">Ranks: {experience.ranks[0]} and {experience.ranks[1]}. Pick two.</div>
                   </div>
                 ))}
               </div>
@@ -846,7 +846,7 @@ export function CharacterWizard({ campaignId, slot, onClose, onCreated }: Charac
                 <div className="grid grid-cols-5 gap-1">
                   {STAT_KEYS.map((key) => (
                     <div key={key} className="border border-hud-border p-2 text-center">
-                      <div className="font-hud text-[10px] text-hud-muted">{key}</div>
+                      <div className="font-hud text-xs text-hud-muted">{key}</div>
                       <div className="font-hud text-lg text-hud-text">{preview.stats[key]}</div>
                       <div className="font-hud text-xs text-hud-accent">+{previewMods[key]}</div>
                     </div>
@@ -981,7 +981,7 @@ function BackgroundPicker({
               </button>
             )
           })}
-          <div className="font-hud text-[10px] text-hud-muted">Pick exactly two. {picks.length}/2</div>
+          <div className="font-hud text-xs text-hud-muted">Pick exactly two. {picks.length}/2</div>
         </div>
       )}
     </div>

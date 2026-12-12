@@ -15,9 +15,9 @@ export default {
         // HUD palette — OKLCH tinted neutrals (no pure #000/#fff)
         'hud-bg':     'var(--theme-canvas, #0d0d0f)',
         'hud-panel':  'var(--theme-surface, #161619)',
-        'hud-border': 'var(--theme-border, #2a2a2e)',
+        'hud-border': 'var(--theme-border, #3a3a42)',
         'hud-text':   '#ffffff',
-        'hud-muted':  '#888888',
+        'hud-muted':  '#a8a8b0',
         'hud-accent': 'var(--theme-primary, #f59e0b)',
         'hud-cyan':   '#3b82f6',
         'hud-danger': '#ef4444',

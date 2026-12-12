@@ -59,6 +59,25 @@ The **CLOCK** tab contains copyable player-lobby and display-feed links.
 - **CONTENT** → spawn an Over City mob → **ROSTER** mob tracker updates
 - `/display?campaignId=<id>` → TV roster feed
 
+## Accessibility
+Every screen has an **Aa** button in its header (the display feed has a floating one
+in the corner). It controls:
+
+- **Text size**: Normal, Large, or XL. This scales the whole interface, not just labels.
+- **High contrast**: near-white secondary text and brighter borders.
+- **Reduce motion**: disables pulses and transitions. The interface also respects
+  the operating system's reduced-motion setting automatically.
+
+Settings are stored per browser, so the GM, a player, and the TV can each choose
+their own. The display feed also accepts URL parameters:
+
+```
+/display?slug=my-campaign&text=large&contrast=high
+```
+
+Lost Health Bar slots show a diagonal stripe as well as a colour change, so the
+bar does not rely on colour alone.
+
 ## Backups
 The in-app **SAVE SNAPSHOT** button stores a session snapshot in Postgres, but that is
 not a full database backup. Back up the Postgres volume before major changes.
