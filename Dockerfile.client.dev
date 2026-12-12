@@ -4,6 +4,7 @@ WORKDIR /app
 
 COPY package*.json ./
 COPY client/package*.json ./client/
+COPY server/src/shared ./server/src/shared
 
 RUN npm install --workspace=client
 

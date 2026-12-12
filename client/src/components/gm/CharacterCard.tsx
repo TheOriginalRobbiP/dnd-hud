@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Character, WSMessage, LootBox } from '../../types'
 import { HPBar } from '../shared/HPBar'
+import { HealthSlots } from '../shared/HealthSlots'
 import { getCrawlerPortrait } from '../../utils/portraits'
 
 interface CharacterCardProps {
@@ -101,36 +102,60 @@ export function CharacterCard({ character, pendingLootBoxes, send, onLootAssign,
         )}
       </div>
 
-      {/* HP */}
+      {/* Health Bar */}
       <div>
         <div className="flex items-center justify-between text-sm font-hud text-hud-muted mb-1">
-          <span>HP</span>
-          <div className="flex items-center gap-1">
-            <button onClick={() => setHp(hp - 1)} className={quickBtnCls}>−</button>
-            {editingHp ? (
-              <input
-                type="number"
-                value={hpInput}
-                autoFocus
-                onChange={e => setHpInput(e.target.value)}
-                onBlur={commitHp}
-                onKeyDown={e => { if (e.key === 'Enter') commitHp(); if (e.key === 'Escape') setEditingHp(false) }}
-                className="w-12 text-center font-hud text-sm bg-transparent border-b border-hud-accent text-hud-accent outline-none"
-              />
-            ) : (
-              <button
-                onClick={() => { setHpInput(String(hp)); setEditingHp(true) }}
-                className="w-12 text-center font-hud text-sm text-hud-muted hover:text-hud-accent transition-colors"
-                title="Click to edit HP"
-              >
-                {hp}
-              </button>
-            )}
-            <span className="text-hud-muted">/ {maxHp}</span>
-            <button onClick={() => setHp(hp + 1)} className={quickBtnCls}>+</button>
-          </div>
+          <span>HEALTH BAR</span>
+          {character.health?.length ? (
+            <span>{character.health.filter((slot) => !slot.marked).length}/{character.health.length} slots</span>
+          ) : (
+            <div className="flex items-center gap-1">
+              <button onClick={() => setHp(hp - 1)} className={quickBtnCls}>−</button>
+              {editingHp ? (
+                <input
+                  type="number"
+                  value={hpInput}
+                  autoFocus
+                  onChange={e => setHpInput(e.target.value)}
+                  onBlur={commitHp}
+                  onKeyDown={e => { if (e.key === 'Enter') commitHp(); if (e.key === 'Escape') setEditingHp(false) }}
+                  className="w-12 text-center font-hud text-sm bg-transparent border-b border-hud-accent text-hud-accent outline-none"
+                />
+              ) : (
+                <button
+                  onClick={() => { setHpInput(String(hp)); setEditingHp(true) }}
+                  className="w-12 text-center font-hud text-sm text-hud-muted hover:text-hud-accent transition-colors"
+                  title="Click to edit HP"
+                >
+                  {hp}
+                </button>
+              )}
+              <span className="text-hud-muted">/ {maxHp}</span>
+              <button onClick={() => setHp(hp + 1)} className={quickBtnCls}>+</button>
+            </div>
+          )}
         </div>
-        <HPBar current={hp} max={maxHp} />
+        {character.health?.length ? (
+          <>
+            <HealthSlots health={character.health} compact showValues />
+            <div className="flex gap-1 mt-1">
+              {[1, 5, 10].map((damage) => (
+                <button key={damage} onClick={() => send({ type: 'hb_damage', charId: id, damage })}
+                  className="flex-1 border border-red-900 font-hud text-[10px] py-0.5 text-hud-muted hover:border-red-500 hover:text-red-400 transition-colors">
+                  -{damage}
+                </button>
+              ))}
+              {[1, 2].map((slots) => (
+                <button key={slots} onClick={() => send({ type: 'hb_heal', charId: id, slots })}
+                  className="flex-1 border border-green-900 font-hud text-[10px] py-0.5 text-hud-muted hover:border-green-500 hover:text-green-400 transition-colors">
+                  +{slots}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <HPBar current={hp} max={maxHp} />
+        )}
       </div>
 
       {/* MP */}

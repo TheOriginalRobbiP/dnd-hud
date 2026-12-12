@@ -55,6 +55,27 @@ export const characters = pgTable('characters', {
   portrait: text('portrait'),                           // path to portrait image e.g. /images/crawlers/doris.png
   tokenPosX: real('token_pos_x').notNull().default(50.0),
   tokenPosY: real('token_pos_y').notNull().default(50.0),
+  crawlerNumber: integer('crawler_number').notNull().default(0),
+  pronouns: text('pronouns').notNull().default(''),
+  level: integer('level').notNull().default(10),
+  floor: integer('floor').notNull().default(3),
+  enhancedStats: jsonb('enhanced_stats').notNull().default({}),
+  health: jsonb('health').notNull().default([]),
+  dr: integer('dr').notNull().default(0),
+  move: integer('move').notNull().default(20),
+  step: integer('step').notNull().default(10),
+  size: integer('size').notNull().default(4),
+  sizeName: text('size_name').notNull().default('Medium'),
+  popularity: integer('popularity').notNull().default(0),
+  statPointsBanked: integer('stat_points_banked').notNull().default(0),
+  attacks: jsonb('attacks').notNull().default([]),
+  gear: jsonb('gear').notNull().default({}),
+  hotlist: jsonb('hotlist').notNull().default([]),
+  conditions: jsonb('conditions').notNull().default([]),
+  pastTrauma: text('past_trauma').notNull().default(''),
+  looseEnds: text('loose_ends').notNull().default(''),
+  regrets: text('regrets').notNull().default(''),
+  dyingRoundsRemaining: integer('dying_rounds_remaining'),
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),
 })
@@ -78,6 +99,11 @@ export const floorState = pgTable('floor_state', {
   displayViewMode: text('display_view_mode').notNull().default('scene'), // scene | battlemap
   bonePile: jsonb('bone_pile').notNull().default([]), // array of strings (names of killed mobs)
   preTutorialActive: boolean('pre_tutorial_active').notNull().default(false),
+  dungeonDay: integer('dungeon_day').notNull().default(1),
+  dungeonHour: integer('dungeon_hour').notNull().default(0),
+  floorDurationHours: integer('floor_duration_hours').notNull().default(240),
+  safeRoom: boolean('safe_room').notNull().default(false),
+  encounter: jsonb('encounter').notNull().default({}),
   updatedAt: timestamp('updated_at').defaultNow(),
 })
 
@@ -86,6 +112,7 @@ export const lootBoxes = pgTable('loot_boxes', {
   id: uuid('id').primaryKey().defaultRandom(),
   campaignId: uuid('campaign_id').references(() => campaigns.id, { onDelete: 'cascade' }),
   tier: text('tier').notNull(), // LootBoxTier enum
+  boxType: text('box_type').notNull().default('adventurer'),
   contents: jsonb('contents').notNull().default([]),
   state: text('state').notNull().default('pending'), // pending | authorised | opened
   assignedTo: text('assigned_to').notNull(), // character id
@@ -136,6 +163,19 @@ export const mobTemplates = pgTable('mob_templates', {
   abilities: text('abilities').notNull().default(''),  // notable attacks/abilities
   notes: text('notes').notNull().default(''),          // GM tips
   tags: text('tags').notNull().default(''),
+  kind: text('kind').notNull().default('Mob'),
+  mobType: text('mob_type').notNull().default(''),
+  size: integer('size').notNull().default(4),
+  sizeName: text('size_name').notNull().default('Medium'),
+  level: integer('level').notNull().default(1),
+  healthSlots: integer('health_slots').notNull().default(1),
+  healthSlotValue: integer('health_slot_value').notNull().default(1),
+  surprise: text('surprise').notNull().default(''),
+  evade: text('evade').notNull().default(''),
+  move: text('move').notNull().default('20'),
+  dr: integer('dr').notNull().default(0),
+  stats: jsonb('stats').notNull().default({}),
+  attacks: jsonb('attacks').notNull().default([]),
   createdAt: timestamp('created_at').defaultNow(),
 }, (t) => ({ nameUnique: unique().on(t.name) }))
 

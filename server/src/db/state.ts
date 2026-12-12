@@ -3,6 +3,19 @@ import { characters, floorState, lootBoxes, gmLog, sessionSnapshots, floorRooms,
 import { desc, eq, ne, and, inArray } from 'drizzle-orm'
 import type { AppState, WSMessage, Character, FloorState, LootBox } from '../types/index.js'
 import crypto from 'crypto'
+import {
+  applyDamage,
+  createHealthBar,
+  fullDayRest,
+  healPercent,
+  healSlots,
+  isDying,
+  longRest,
+  restHour,
+  shortRest,
+} from '../shared/rules/health.js'
+import { statMod } from '../shared/rules/stats.js'
+import type { HealthSlot } from '../shared/types.js'
 
 const SANDBOX_CAMPAIGN_ID = '00000000-0000-0000-0000-000000000000'
 
@@ -450,6 +463,216 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
       }
       break
     }
+    case 'hb_damage': {
+      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
+      if (char) {
+        const conMod = statMod(Number((char.stats as Record<string, number>)?.CON ?? 4))
+        const health = ((char.health as HealthSlot[])?.length ? char.health as HealthSlot[] : createHealthBar(conMod))
+        const result = applyDamage(health, msg.damage, msg.bypassDR ? 0 : (msg.dr ?? char.dr ?? 0))
+        const dying = isDying(result.slots)
+        await db.update(characters).set({
+          health: result.slots,
+          dyingRoundsRemaining: dying ? conMod : null,
+          updatedAt: new Date(),
+        }).where(eq(characters.id, msg.charId))
+        await db.insert(gmLog).values({
+          campaignId,
+          message: `[DMG] ${char.crawlerName} took ${msg.damage}${msg.bypassDR ? ' (bypass DR)' : ` (DR ${msg.dr ?? char.dr ?? 0})`} — lost ${result.slotsLost} HB slot${result.slotsLost === 1 ? '' : 's'}`,
+        })
+      }
+      break
+    }
+    case 'hb_heal': {
+      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
+      if (char) {
+        const conMod = statMod(Number((char.stats as Record<string, number>)?.CON ?? 4))
+        const health = ((char.health as HealthSlot[])?.length ? char.health as HealthSlot[] : createHealthBar(conMod))
+        const healed = msg.percent != null ? healPercent(health, msg.percent) : healSlots(health, msg.slots ?? 1)
+        await db.update(characters).set({
+          health: healed.slots,
+          dyingRoundsRemaining: null,
+          isAlive: true,
+          updatedAt: new Date(),
+        }).where(eq(characters.id, msg.charId))
+        await db.insert(gmLog).values({
+          campaignId,
+          message: `[HEAL] ${char.crawlerName} recovered ${healed.healed} HB slot${healed.healed === 1 ? '' : 's'}`,
+        })
+      }
+      break
+    }
+    case 'health_set':
+      await db.update(characters).set({
+        health: msg.health,
+        dyingRoundsRemaining: msg.dyingRoundsRemaining ?? null,
+        updatedAt: new Date(),
+      }).where(eq(characters.id, msg.charId))
+      break
+    case 'condition_add': {
+      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
+      if (char) {
+        const conditions = [...((char.conditions as object[]) ?? []), msg.condition]
+        const statusEffects = [...((char.statusEffects as object[]) ?? []), msg.condition]
+        await db.update(characters).set({ conditions, statusEffects, updatedAt: new Date() }).where(eq(characters.id, msg.charId))
+        await db.insert(gmLog).values({ campaignId, message: `[CONDITION] ${char.crawlerName}: ${msg.condition.name}` })
+      }
+      break
+    }
+    case 'condition_remove': {
+      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
+      if (char) {
+        const conditions = ((char.conditions as Array<{ id: string }>) ?? []).filter((c) => c.id !== msg.conditionId)
+        const statusEffects = ((char.statusEffects as Array<{ id: string }>) ?? []).filter((c) => c.id !== msg.conditionId)
+        await db.update(characters).set({ conditions, statusEffects, updatedAt: new Date() }).where(eq(characters.id, msg.charId))
+      }
+      break
+    }
+    case 'level_up': {
+      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
+      if (char) {
+        const levels = msg.levels ?? 1
+        await db.update(characters).set({
+          level: (char.level ?? 10) + levels,
+          statPointsBanked: (char.statPointsBanked ?? 0) + levels * 3,
+          updatedAt: new Date(),
+        }).where(eq(characters.id, msg.charId))
+        await db.insert(gmLog).values({
+          campaignId,
+          message: `[LEVEL] ${char.crawlerName} reached Level ${(char.level ?? 10) + levels} (+${levels * 3} Stat points)`,
+        })
+      }
+      break
+    }
+    case 'skill_mark': {
+      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
+      if (char) {
+        const skills = ((char.skills as Array<Record<string, unknown>>) ?? []).map((skill) =>
+          skill.id === msg.skillId ? { ...skill, marked: !skill.marked } : skill
+        )
+        await db.update(characters).set({ skills, updatedAt: new Date() }).where(eq(characters.id, msg.charId))
+      }
+      break
+    }
+    case 'skill_advance': {
+      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
+      if (char) {
+        let advanced: string | null = null
+        const skills = ((char.skills as Array<Record<string, unknown>>) ?? []).map((skill) => {
+          if (skill.id !== msg.skillId) return skill
+          const rank = Number(skill.rank ?? skill.level ?? 0)
+          const maxRank = Number(skill.maxRank ?? 15)
+          if (msg.roll >= rank && rank < maxRank) {
+            advanced = String(skill.name)
+            return { ...skill, rank: rank + 1, level: rank + 1, marked: false }
+          }
+          return { ...skill, marked: false }
+        })
+        await db.update(characters).set({ skills, updatedAt: new Date() }).where(eq(characters.id, msg.charId))
+        await db.insert(gmLog).values({
+          campaignId,
+          message: advanced
+            ? `[SKILL] ${char.crawlerName}: ${advanced} advanced (rolled ${msg.roll})`
+            : `[SKILL] ${char.crawlerName}: advancement check failed (rolled ${msg.roll})`,
+        })
+      }
+      break
+    }
+    case 'rest': {
+      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
+      if (char) {
+        const conMod = statMod(Number((char.stats as Record<string, number>)?.CON ?? 4))
+        const health = ((char.health as HealthSlot[])?.length ? char.health as HealthSlot[] : createHealthBar(conMod))
+        const maxMana = char.maxMp || Number((char.stats as Record<string, number>)?.INT ?? 0)
+        let result
+        if (msg.kind === 'short') result = shortRest(health, char.mp, maxMana)
+        else if (msg.kind === 'long') result = longRest(health, maxMana)
+        else if (msg.kind === 'fullDay') result = fullDayRest(health, maxMana)
+        else {
+          const hour = restHour(health, char.mp, maxMana)
+          result = { health: hour.health, mana: hour.mana, removesFatigued: false, recoversLongTermInjuries: false }
+        }
+        let conditions = (char.conditions as Array<{ name?: string }>) ?? []
+        if (result.removesFatigued) conditions = conditions.filter((c) => c.name !== 'Fatigued')
+        if (msg.kind === 'short') conditions = conditions.filter((c) => c.name !== 'Minor Injury')
+        else if (msg.kind === 'long') conditions = conditions.filter((c) => !['Minor Injury', 'Major Injury', 'Long-Term Minor Injury'].includes(c.name ?? ''))
+        else if (msg.kind === 'fullDay') conditions = conditions.filter((c) => !(c.name ?? '').toLowerCase().includes('injury'))
+        await db.update(characters).set({
+          health: result.health,
+          mp: result.mana,
+          maxMp: maxMana,
+          conditions,
+          statusEffects: conditions,
+          updatedAt: new Date(),
+        }).where(eq(characters.id, msg.charId))
+        await db.insert(gmLog).values({
+          campaignId,
+          message: `[REST] ${char.crawlerName}: ${msg.kind} rest — ${result.health.filter((slot) => !slot.marked).length}/${result.health.length} HB, ${result.mana} MP`,
+        })
+      }
+      break
+    }
+    case 'check_roll': {
+      const payload = msg.result as Record<string, unknown>
+      await db.insert(gmLog).values({
+        campaignId,
+        message: `[ROLL] ${String(payload.actor ?? 'Crawler')} — ${String(payload.label ?? 'Check')}: ${String(payload.total ?? '?')} vs ${String(payload.difficulty ?? '?')} (${String(payload.degree ?? '')})`,
+      })
+      break
+    }
+    case 'encounter_update':
+      await db.update(floorState).set({ encounter: msg.encounter, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
+      break
+    case 'mob_damage': {
+      const [f] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
+      const mobs = ((f?.activeMobs as Array<Record<string, unknown>>) ?? []).map((mob) => {
+        if (mob.id !== msg.mobId) return mob
+        const slotValue = Number(mob.healthSlotValue ?? 1)
+        const effective = Math.max(0, msg.damage - (msg.dr ?? Number(mob.dr ?? 0)))
+        const slotsLost = slotValue > 0 ? Math.floor(effective / slotValue) : 0
+        if (typeof mob.markedSlots === 'number') {
+          const nextMarked = Math.min(Number(mob.healthSlots ?? 10), mob.markedSlots + slotsLost)
+          const totalSlots = Number(mob.healthSlots ?? 10)
+          return {
+            ...mob,
+            markedSlots: nextMarked,
+            hp: Math.max(0, (totalSlots - nextMarked) * slotValue),
+            maxHp: totalSlots * slotValue,
+          }
+        }
+        return { ...mob, hp: Math.max(0, Number(mob.hp ?? 0) - effective) }
+      })
+      await db.update(floorState).set({ activeMobs: mobs, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
+      break
+    }
+    case 'mob_heal': {
+      const [f] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
+      const mobs = ((f?.activeMobs as Array<Record<string, unknown>>) ?? []).map((mob) => {
+        if (mob.id !== msg.mobId) return mob
+        if (typeof mob.markedSlots === 'number') {
+          const nextMarked = Math.max(0, mob.markedSlots - Math.max(0, msg.slots))
+          const totalSlots = Number(mob.healthSlots ?? 10)
+          const slotValue = Number(mob.healthSlotValue ?? 1)
+          return {
+            ...mob,
+            markedSlots: nextMarked,
+            hp: Math.max(0, (totalSlots - nextMarked) * slotValue),
+            maxHp: totalSlots * slotValue,
+          }
+        }
+        return { ...mob, hp: Math.min(Number(mob.maxHp ?? 0), Number(mob.hp ?? 0) + msg.slots) }
+      })
+      await db.update(floorState).set({ activeMobs: mobs, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
+      break
+    }
+    case 'clock_update':
+      await db.update(floorState).set({
+        ...(msg.dungeonDay != null ? { dungeonDay: msg.dungeonDay } : {}),
+        ...(msg.dungeonHour != null ? { dungeonHour: msg.dungeonHour } : {}),
+        ...(msg.floorDurationHours != null ? { floorDurationHours: msg.floorDurationHours } : {}),
+        ...(msg.safeRoom != null ? { safeRoom: msg.safeRoom } : {}),
+        updatedAt: new Date(),
+      }).where(eq(floorState.campaignId, campaignId))
+      break
     default:
       break
   }

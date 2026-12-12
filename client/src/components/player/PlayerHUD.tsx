@@ -193,7 +193,11 @@ export function PlayerHUD({ character: rawCharacter, state, send, dmMessages, on
             </button>
             <DMPanel mode="player" myCharId={character.id} myName={character.crawlerName} messages={dmMessages} send={send} onRead={onDMRead} onEcho={onDMEcho} />
           </div>
-          <div className="font-bold tracking-widest text-hud-success">HP {character.hp}/{character.maxHp}</div>
+          <div className="font-bold tracking-widest text-hud-success">
+            {character.health?.length
+              ? `HB ${character.health.filter((slot) => !slot.marked).length}/${character.health.length}`
+              : `HP ${character.hp}/${character.maxHp}`}
+          </div>
         </div>
       </div>
 

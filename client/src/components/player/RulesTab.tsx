@@ -1,199 +1,114 @@
+import { BASIC_ACTIONS, COMBAT_ACTIONS, COMBAT_STEPS } from '@shared/data/actions'
+import { CONDITION_TEMPLATES } from '@shared/data/conditions'
 
 export function RulesTab() {
   return (
     <div className="flex flex-col h-full bg-hud-bg text-hud-text font-hud overflow-y-auto p-4 space-y-6">
-      
-      {/* 1. THE TARGET */}
       <section className="border-b border-hud-border pb-4">
-        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">The Target</h2>
+        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Official Core Mechanic</h2>
         <div className="text-sm space-y-2 bg-hud-panel p-3 border border-hud-border">
-          <p>Single number set by GM for the room.</p>
-          <p>Roll <span className="text-hud-accent">D20 + STAT</span>. Meet or beat to succeed.</p>
-          <div className="flex flex-col gap-1 mt-2 text-xs text-hud-muted">
-            <div className="flex justify-between"><span>EASY</span> <span>TARGET - 3</span></div>
-            <div className="flex justify-between"><span>HARD</span> <span>TARGET + 3</span></div>
+          <p>Roll <span className="text-hud-accent">1d20 + Stat Mod + Skill Rank</span> and meet or beat the Difficulty.</p>
+          <div className="grid grid-cols-1 gap-1 text-xs text-hud-muted mt-2">
+            <div className="flex justify-between"><span>Stat Check</span><span>10 + Floor</span></div>
+            <div className="flex justify-between"><span>Unopposed Skill</span><span>10 + (Floor × 2)</span></div>
+            <div className="flex justify-between"><span>Opposed Skill</span><span>10 + antagonist Mod + Floor</span></div>
+            <div className="flex justify-between"><span>Attack Target</span><span>Mob Evade (10 + Dex Mod + Floor)</span></div>
           </div>
         </div>
       </section>
 
-      {/* 2. STATS */}
       <section className="border-b border-hud-border pb-4">
-        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Stats</h2>
+        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Degrees of Success</h2>
         <div className="text-xs space-y-1 bg-hud-panel p-3 border border-hud-border">
-          <div className="flex justify-between">
-            <span className="text-hud-accent">STR</span>
-            <span className="text-hud-muted">Melee / Muscle</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-hud-accent">DEX</span>
-            <span className="text-hud-muted">Ranged / Nimble</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-hud-accent">CON</span>
-            <span className="text-hud-muted">Tough / Recover</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-hud-accent">INT</span>
-            <span className="text-hud-muted">Knowledge / Magic</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-hud-accent">WIS</span>
-            <span className="text-hud-muted">Perception / Healing</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-hud-accent">CHA</span>
-            <span className="text-hud-muted">Persuasion / Social</span>
-          </div>
-          <div className="mt-2 pt-2 border-t border-hud-border text-hud-muted text-[10px] text-center">
-            EACH ADDS TO D20 ROLLS
-          </div>
+          <div className="flex justify-between"><span className="text-hud-accent">Natural 20</span><span>Critical Hit — double base damage dice</span></div>
+          <div className="flex justify-between"><span className="text-hud-accent">Beat by 10+</span><span>Amazing Success — +Floor damage</span></div>
+          <div className="flex justify-between"><span className="text-hud-accent">Meet or beat</span><span>Standard Success</span></div>
+          <div className="flex justify-between"><span className="text-hud-muted">Miss by 1–2</span><span>Near Miss — ally may Intervene</span></div>
+          <div className="flex justify-between"><span className="text-hud-muted">Miss by 3–9</span><span>Standard Fail</span></div>
+          <div className="flex justify-between"><span className="text-red-400">Miss by 10+</span><span>Major Fail</span></div>
+          <div className="flex justify-between"><span className="text-red-400">Natural 1</span><span>Critical Fail</span></div>
         </div>
       </section>
 
-      {/* 3. EFFORT DICE */}
       <section className="border-b border-hud-border pb-4">
-        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Effort Dice</h2>
-        <div className="bg-hud-panel p-3 border border-hud-border">
-          <p className="text-[10px] text-hud-muted mb-3 border-b border-hud-border pb-2">ROLLED AFTER SUCCESSFUL ATTEMPT</p>
-          <div className="text-xs space-y-2">
-            <div className="flex items-center gap-3">
-              <span className="w-6 text-blue-400 font-bold">D4</span>
-              <div className="flex flex-col">
-                <span className="text-hud-accent">BASIC</span>
-                <span className="text-[10px] text-hud-muted">Bare hands / wits</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="w-6 text-green-400 font-bold">D6</span>
-              <div className="flex flex-col">
-                <span className="text-hud-accent">WEAPON & TOOLS</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="w-6 text-yellow-400 font-bold">D8</span>
-              <div className="flex flex-col">
-                <span className="text-hud-accent">GUNS</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="w-6 text-purple-400 font-bold">D10</span>
-              <div className="flex flex-col">
-                <span className="text-hud-accent">MAGIC & ENERGY</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 pt-2 border-t border-hud-border">
-              <span className="w-6 text-red-400 font-bold">D12</span>
-              <div className="flex flex-col">
-                <span className="text-hud-accent">ULTIMATE (NAT 20!)</span>
-                <span className="text-[10px] text-hud-muted">Roll type above + D12</span>
-              </div>
-            </div>
-          </div>
+        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Stat Mods</h2>
+        <div className="text-xs text-hud-muted bg-hud-panel p-3 border border-hud-border leading-relaxed">
+          1–2 +1 · 3–5 +2 · 6–9 +3 · 10–19 +4 · 20–49 +5 · 50–99 +6 · 100–149 +7 · 150–199 +8 · 200–299 +9 · 300+ +10.
         </div>
       </section>
 
-      {/* 4. HEARTS */}
       <section className="border-b border-hud-border pb-4">
-        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Hearts</h2>
-        <div className="bg-hud-panel p-3 border border-hud-border text-sm flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-red-500 text-lg">♥</span>
-            <span className="text-hud-accent">1 HEART</span>
-          </div>
-          <span className="text-hud-muted">= 10 HP / EFFORT</span>
+        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Health, Mana & Rest</h2>
+        <div className="text-xs text-hud-muted bg-hud-panel p-3 border border-hud-border space-y-1">
+          <p><span className="text-hud-text">Health Bar:</span> 10 slots, each worth your Con Mod. Damage below one slot is ignored.</p>
+          <p><span className="text-hud-text">Dying:</span> at 0 slots, you last a number of rounds equal to Con Mod.</p>
+          <p><span className="text-hud-text">Mana:</span> Max Mana = Int score. Heal costs 2 Mana and restores 2 slots.</p>
+          <p><span className="text-hud-text">Short Rest:</span> 5 slots and half Mana. <span className="text-hud-text">Long Rest:</span> full recovery. <span className="text-hud-text">Full Day:</span> also clears long-term injuries.</p>
         </div>
-        <p className="text-[10px] text-hud-muted mt-2 uppercase">Enemy HP shown in hearts.</p>
       </section>
 
-      {/* 5. MOVEMENT */}
       <section className="border-b border-hud-border pb-4">
-        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Movement</h2>
-        <div className="bg-hud-panel p-3 border border-hud-border text-xs space-y-2">
-          <div className="flex flex-col">
-            <span className="text-hud-accent">CLOSE</span>
-            <span className="text-hud-muted text-[10px]">Arm's reach (free)</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-hud-accent">NEAR</span>
-            <span className="text-hud-muted text-[10px]">Few steps (can act same turn)</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-hud-accent">FAR</span>
-            <span className="text-hud-muted text-[10px]">Full turn to move (no action)</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-hud-accent">OUT OF RANGE</span>
-            <span className="text-hud-muted text-[10px]">Can't reach</span>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. TIME */}
-      <section className="border-b border-hud-border pb-4">
-        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Time</h2>
-        <div className="bg-hud-panel p-3 border border-hud-border text-xs space-y-2">
-          <div className="flex justify-between items-center border-b border-hud-border pb-2">
-            <span className="text-hud-accent">TURN</span>
-            <span className="text-hud-muted text-[10px] text-right">10-20 sec<br/>Your moment to act</span>
-          </div>
-          <div className="flex justify-between items-center pt-1">
-            <span className="text-hud-accent">ROUND</span>
-            <span className="text-hud-muted text-[10px] text-right">~1 min<br/>Everyone has gone once</span>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. DEATH & RECOVERY */}
-      <section className="border-b border-hud-border pb-4">
-        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Death & Recovery</h2>
-        <div className="bg-hud-panel p-3 border border-hud-border text-xs space-y-3">
-          <div className="flex flex-col gap-1">
-            <span className="text-red-400">0 HP: UNCONSCIOUS</span>
-            <span className="text-[10px] text-hud-muted">Roll <span className="text-blue-400">D4</span> — die in that many ROUNDS.</span>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-hud-accent">DYING TURN</span>
-            <span className="text-[10px] text-hud-muted">Roll D20. Nat 20 = MIRACLE (back at 1 HP).</span>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-hud-accent">ALLY STABILISE</span>
-            <span className="text-[10px] text-hud-muted">Touch + INT/WIS vs TARGET = stops dying timer.</span>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-hud-accent">RECOVER ACTION</span>
-            <span className="text-[10px] text-hud-muted">Sacrifice turn. Roll D20+CON vs TARGET. Regain CON+1 HP.</span>
-          </div>
-          <div className="flex flex-col gap-1 pt-2 border-t border-hud-border">
-            <span className="text-red-500">-20 HP: BLOWN TO BITS</span>
-            <span className="text-[10px] text-hud-muted">Gone. Forever.</span>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. DCC SPECIFICS */}
-      <section className="pb-4">
-        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">DCC Mechanics</h2>
-        <div className="bg-hud-panel p-3 border border-hud-border text-xs space-y-4">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <span className="text-hud-accent">AI FAVOUR</span>
-              <span className="text-yellow-400">⚡</span>
+        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Actions</h2>
+        <div className="grid grid-cols-1 gap-1 text-xs">
+          {BASIC_ACTIONS.map((action) => (
+            <div key={action.name} className="bg-hud-panel border border-hud-border p-2">
+              <span className="text-hud-text">{action.name}</span>
+              <span className="text-hud-muted"> — {action.summary}</span>
             </div>
-            <span className="text-[10px] text-hud-muted">Granted by GM for creative play. Works like Hero Coin — spend to re-roll, OR add <span className="text-red-400">D12</span>. Give it to an ally. Max 1 at a time.</span>
-          </div>
-          
-          <div className="flex flex-col gap-1">
-            <span className="text-hud-accent">VIEWER COUNT</span>
-            <span className="text-[10px] text-hud-muted">Your fame. High viewers = better sponsor deals.</span>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <span className="text-hud-accent">SPONSORS</span>
-            <span className="text-[10px] text-hud-muted">Up to 3, unlocked Floor 4/5/6. Send messages via HUD Sponsorship tab.</span>
-          </div>
+          ))}
+          {COMBAT_ACTIONS.map((action) => (
+            <div key={action.name} className="bg-hud-panel border border-hud-border p-2">
+              <span className="text-hud-text">{action.name}{action.interrupt ? ' (Interrupt)' : ''}</span>
+              <span className="text-hud-muted"> — {action.summary}</span>
+            </div>
+          ))}
         </div>
       </section>
-      
+
+      <section className="border-b border-hud-border pb-4">
+        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Combat Round</h2>
+        <div className="text-xs text-hud-muted bg-hud-panel p-3 border border-hud-border space-y-1">
+          {COMBAT_STEPS.map((step, index) => (
+            <p key={index}><span className="text-hud-accent">Step {index + 1}:</span> {step}</p>
+          ))}
+          <p className="pt-2 border-t border-hud-border">Each crawler gets <span className="text-hud-text">2 Actions</span> per round. Move = 20 ft; every Action includes a 10 ft Step.</p>
+        </div>
+      </section>
+
+      <section className="border-b border-hud-border pb-4">
+        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Advancement</h2>
+        <div className="text-xs text-hud-muted bg-hud-panel p-3 border border-hud-border space-y-1">
+          <p>+1 Level at the end of every 2 hours of play. Third Floor or lower: +3 Stat points per Level.</p>
+          <p>Mark a Skill when used. Rank 4 or lower: advancement check every 2 hours. Rank 5+: end of each floor.</p>
+          <p>Quests grant at least 1 Level. Bosses grant 1–6 Levels by tier.</p>
+        </div>
+      </section>
+
+      <section className="border-b border-hud-border pb-4">
+        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Conditions</h2>
+        <div className="grid grid-cols-1 gap-1 text-xs">
+          {CONDITION_TEMPLATES.map((condition) => (
+            <div key={condition.name} className="bg-hud-panel border border-hud-border p-2">
+              <div className="flex justify-between">
+                <span className="text-hud-text">{condition.name}</span>
+                <span className={condition.kind === 'buff' ? 'text-green-400' : condition.kind === 'injury' ? 'text-amber-400' : 'text-red-400'}>
+                  {condition.kind.toUpperCase()}
+                </span>
+              </div>
+              <div className="text-hud-muted mt-0.5">{condition.description}</div>
+              <div className="text-hud-muted/70 mt-0.5">Duration: {condition.duration}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="font-hud text-[10px] text-hud-muted tracking-wider uppercase mb-2">Fame & Loot</h2>
+        <div className="text-xs text-hud-muted bg-hud-panel p-3 border border-hud-border space-y-1">
+          <p>Starting Popularity = Cha Mod × 2. Top ten and Sponsors begin on the Fourth Floor.</p>
+          <p>Loot tiers: Bronze → Silver → Gold → Platinum → Legendary → Celestial. Boxes open in safe rooms, all at once, in tier order.</p>
+        </div>
+      </section>
     </div>
-  );
+  )
 }

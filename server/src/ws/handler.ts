@@ -66,7 +66,21 @@ export function handleWsConnection(ws: WebSocket, req?: IncomingMessage) {
         message.type === 'loot_opened' || 
         message.type === 'bone_harvest_trigger' || 
         message.type === 'display_room_enter' || 
-        message.type === 'floor_update'
+        message.type === 'floor_update' ||
+        message.type === 'hb_damage' ||
+        message.type === 'hb_heal' ||
+        message.type === 'health_set' ||
+        message.type === 'condition_add' ||
+        message.type === 'condition_remove' ||
+        message.type === 'level_up' ||
+        message.type === 'skill_mark' ||
+        message.type === 'skill_advance' ||
+        message.type === 'rest' ||
+        message.type === 'check_roll' ||
+        message.type === 'encounter_update' ||
+        message.type === 'mob_damage' ||
+        message.type === 'mob_heal' ||
+        message.type === 'clock_update'
       ) {
         const freshState = await getFullState(campaignId)
         broadcast({ type: 'full_state_sync', state: freshState } as any, undefined, campaignId)

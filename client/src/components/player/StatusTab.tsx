@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import type { Character, FloorState, WSMessage } from '../../types'
 import { HPBar } from '../shared/HPBar'
+import { HealthSlots } from '../shared/HealthSlots'
 import { PartySidebar } from './PartySidebar'
 import { getCrawlerPortrait } from '../../utils/portraits'
 import { Hotlist } from './Hotlist'
+import { statMod } from '@shared/rules/stats'
 
 const STATS = ['STR','DEX','CON','INT','CHA'] as const
 
@@ -90,14 +92,34 @@ export function StatusTab({ character, floor, allCharacters, activeCharIds, onIn
           )}
           <div className="flex-1 md:bg-hud-panel md:border md:border-hud-border md:rounded-lg md:p-4">
             <div className="flex justify-between font-hud text-xs text-hud-muted mb-1 items-center">
-              <span>HEALTH</span>
+              <span>HEALTH BAR</span>
               <span className="flex items-center gap-1">
-                <span>{hp} / {maxHp} HP</span>
-                <span className="text-red-500">{'❤️'.repeat(Math.floor(hp / 10)) + (hp % 10 >= 5 ? '💔' : '')}</span>
-                <span className="text-hud-accent font-bold">({(hp / 10).toFixed(1)} ❤️)</span>
+                {character.health?.length ? (
+                  <>
+                    <span>{character.health.filter((slot) => !slot.marked).length} / {character.health.length} slots</span>
+                    <span className="text-hud-accent font-bold">{character.health[0]?.value ?? 0} per slot</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{hp} / {maxHp} HP</span>
+                    <span className="text-red-500">{'❤️'.repeat(Math.floor(hp / 10)) + (hp % 10 >= 5 ? '💔' : '')}</span>
+                    <span className="text-hud-accent font-bold">({(hp / 10).toFixed(1)} ❤️)</span>
+                  </>
+                )}
               </span>
             </div>
-            <HPBar current={hp} max={maxHp} className="h-5" />
+            {character.health?.length ? (
+              <HealthSlots health={character.health} showValues />
+            ) : (
+              <HPBar current={hp} max={maxHp} className="h-5" />
+            )}
+            {character.health?.length ? (
+              <div className="grid grid-cols-3 gap-1 mt-2 font-hud text-[10px] text-hud-muted">
+                <span>EVADE d20+{statMod((stats as any).DEX ?? 4)}</span>
+                <span>DR {character.dr ?? 0}</span>
+                <span>LVL {character.level ?? 10}</span>
+              </div>
+            ) : null}
             {maxMp > 0 && (
               <div className="mt-2">
                 <div className="flex justify-between font-hud text-xs text-hud-muted mb-1">

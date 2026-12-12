@@ -10,6 +10,7 @@ import { SoundboardPanel } from './SoundboardPanel'
 import { CharacterBar } from './CharacterBar'
 import { ItemDatabasePanel } from './ItemDatabasePanel'
 import { GMCampaignSettings } from './GMCampaignSettings'
+import { ContentBrowser } from './ContentBrowser'
 import type { DirectMessage } from '../../hooks/useWebSocket'
 
 interface GMDashboardProps {
@@ -87,6 +88,7 @@ export function GMDashboard({
 }: GMDashboardProps) {
   const [mobileTab, setMobileTab] = useState<SessionMobileTab>('map')
   const [sessionMgrOpen, setSessionMgrOpen] = useState(false)
+  const [showContent, setShowContent] = useState(false)
   const [gmMode, setGmMode] = useState<GmMode>('session')
   const [notesSize] = useState<NotesSize>('md')
   const [charBarExpanded, setCharBarExpanded] = useState(true)
@@ -131,6 +133,8 @@ export function GMDashboard({
       {sessionMgrOpen && (
         <SessionManager floorState={state.floor} send={send} campaign={state.campaign} onClose={() => setSessionMgrOpen(false)} />
       )}
+
+      {showContent && <ContentBrowser onClose={() => setShowContent(false)} send={send} />}
 
       {/* Header */}
       <div className="border-b border-hud-border px-4 py-4 flex items-center justify-between bg-hud-panel flex-shrink-0 gap-2">
@@ -182,6 +186,12 @@ export function GMDashboard({
             📖 RULES
           </button>
           <button
+            onClick={() => setShowContent(true)}
+            className="font-hud text-xs border px-2 py-1 transition-colors border-hud-border text-hud-muted hover:border-hud-accent hover:text-hud-accent"
+          >
+            🗺️ CONTENT
+          </button>
+          <button
             onClick={() => setGmMode('items')}
             className={`font-hud text-xs border px-2 py-1 transition-colors ${gmMode === 'items' ? 'border-hud-accent text-hud-accent' : 'border-hud-border text-hud-muted hover:border-hud-accent hover:text-hud-accent'}`}
           >
@@ -196,6 +206,13 @@ export function GMDashboard({
         </div>
 
         <div className="flex items-center gap-3 flex-shrink-0">
+          <button
+            onClick={() => setShowContent(true)}
+            title="Over City Content"
+            className="w-8 h-8 flex items-center justify-center border border-hud-border rounded text-hud-muted hover:border-hud-accent hover:text-hud-accent transition-colors"
+          >
+            🗺️
+          </button>
           <button
             onClick={() => setSessionMgrOpen(true)}
             title="Session Manager (Reset, Save/Load Snapshots)"
@@ -260,6 +277,7 @@ export function GMDashboard({
                     onDMEcho={onDMEcho}
                     activeCharIds={activeCharIds}
                     onCollapse={() => setCharBarExpanded(false)}
+                    campaignId={state.campaign?.id}
                   />
                 ) : (
                   <CollapsedCharStrip
@@ -301,6 +319,7 @@ export function GMDashboard({
                     onDMEcho={onDMEcho}
                     activeCharIds={activeCharIds}
                     onCollapse={() => setCharBarExpanded(false)}
+                    campaignId={state.campaign?.id}
                   />
                 ) : (
                   <CollapsedCharStrip

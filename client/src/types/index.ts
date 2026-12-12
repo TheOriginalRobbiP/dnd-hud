@@ -4,6 +4,7 @@
 // ============================================================
 
 export type EffortType = 'basic' | 'weapon' | 'magic' | 'ultimate'
+export type StatKey = 'STR' | 'DEX' | 'CON' | 'INT' | 'CHA'
 export type LootBoxTier = 'bronze' | 'silver' | 'gold' | 'platinum' | 'legendary' | 'celestial'
 export type LootBoxType =
   | 'adventurer' | 'assassin' | 'lucky_bitch' | 'asshole' | 'goblin'
@@ -131,21 +132,41 @@ export interface Character {
   id: string
   crawlerName: string
   playerName: string
+  crawlerNumber?: number
+  pronouns?: string
   class: string | null      // null until Floor 3 unlock
   race: string | null       // null until Floor 3 unlock
+  level?: number
+  floor?: number
   hp: number
   maxHp: number
   mp: number
   maxMp: number
   stats: CharacterStats
+  enhancedStats?: CharacterStats
+  health?: HealthSlot[]
+  dr?: number
+  move?: number
+  step?: number
+  size?: number
+  sizeName?: string
+  popularity?: number
+  statPointsBanked?: number
   skills: Skill[]
+  attacks?: Attack[]
   equipment: EquipmentSlots
+  gear?: Partial<Record<GearSlot, InventoryItem | null>>
+  hotlist?: Array<InventoryItem | null>
   inventory: InventoryItem[]
   achievements: Achievement[]
   viewerCount: number
   sponsors: Sponsor[]
   statusEffects: StatusEffect[]
+  conditions?: StatusEffect[]
   notes: string
+  pastTrauma?: string
+  looseEnds?: string
+  regrets?: string
   isAlive: boolean
   isActive: boolean
   playerNotes: string
@@ -154,6 +175,30 @@ export interface Character {
   portrait: string | null // path to portrait image
   tokenPosX: number
   tokenPosY: number
+  dyingRoundsRemaining?: number | null
+}
+
+// ── Official sheet types (shared) ────────────────────────────
+export interface HealthSlot {
+  value: number
+  marked: boolean
+}
+
+export type GearSlot = 'head' | 'torso' | 'arms' | 'legs' | 'feet' | 'hands' | 'accessories'
+
+export interface Attack {
+  id: string
+  name: string
+  skillName: string
+  stat: 'STR' | 'DEX' | 'CON' | 'INT' | 'CHA'
+  rank: number
+  baseDamageDice: string
+  damageType: string
+  range: string
+  notes?: string
+  manaCost?: number
+  rankDamageDie?: boolean
+  upgradeDice?: Partial<Record<5 | 10 | 15, string>>
 }
 
 // ── Mob ──────────────────────────────────────────────────────
@@ -166,6 +211,22 @@ export interface Mob {
   notes: string
   posX?: number
   posY?: number
+  kind?: 'Mob' | 'Elite' | 'Boss' | 'NPC'
+  type?: string
+  size?: number
+  sizeName?: string
+  level?: number
+  healthSlots?: number
+  healthSlotValue?: number
+  markedSlots?: number
+  surprise?: string
+  evade?: string
+  move?: string
+  dr?: number
+  stats?: CharacterStats
+  statMods?: Record<string, number>
+  attacks?: Array<{ name: string; toHit: string; damage: string; damageType: string; range: string; notes?: string }>
+  tags?: string[]
 }
 
 // ── Floor State ──────────────────────────────────────────────
@@ -185,6 +246,11 @@ export interface FloorState {
   displayViewMode: 'scene' | 'battlemap'
   bonePile: string[]
   preTutorialActive: boolean
+  dungeonDay?: number
+  dungeonHour?: number
+  floorDurationHours?: number
+  safeRoom?: boolean
+  encounter?: Record<string, unknown>
 }
 
 export interface Campaign {
@@ -261,3 +327,18 @@ export type WSMessage =
   | { type: 'display_view_mode_update'; mode: string }
   | { type: 'bone_harvest_trigger' }
   | { type: 'system_alert'; text: string }
+  // ── Official Royal Court rules ─────────────────────────────
+  | { type: 'hb_damage'; charId: string; damage: number; dr?: number; damageType?: string; bypassDR?: boolean }
+  | { type: 'hb_heal'; charId: string; slots?: number; percent?: number }
+  | { type: 'health_set'; charId: string; health: HealthSlot[]; dyingRoundsRemaining?: number | null }
+  | { type: 'condition_add'; charId: string; condition: StatusEffect }
+  | { type: 'condition_remove'; charId: string; conditionId: string }
+  | { type: 'level_up'; charId: string; levels?: number }
+  | { type: 'skill_mark'; charId: string; skillId: string }
+  | { type: 'skill_advance'; charId: string; skillId: string; roll: number }
+  | { type: 'rest'; charId: string; kind: 'short' | 'long' | 'fullDay' | 'hour' }
+  | { type: 'check_roll'; result: Record<string, unknown> }
+  | { type: 'encounter_update'; encounter: Record<string, unknown> }
+  | { type: 'mob_damage'; mobId: string; damage: number; dr?: number }
+  | { type: 'mob_heal'; mobId: string; slots: number }
+  | { type: 'clock_update'; dungeonDay?: number; dungeonHour?: number; floorDurationHours?: number; safeRoom?: boolean }

@@ -4,7 +4,7 @@ import type { DirectMessage } from '../../hooks/useWebSocket'
 import { CharacterCard } from './CharacterCard'
 import { LootAssignModal } from './LootAssignModal'
 import { StatusEffectModal } from './StatusEffectModal'
-import { CharacterCreateModal } from './CharacterCreateModal'
+import { CharacterWizard } from './CharacterWizard'
 import { CharacterEditModal } from './CharacterEditModal'
 import { InspectModal } from '../shared/InspectModal'
 import { DMPanel } from '../shared/DMPanel'
@@ -18,9 +18,10 @@ interface CharacterBarProps {
   onDMEcho: (dm: DirectMessage) => void
   activeCharIds: string[]
   onCollapse?: () => void
+  campaignId?: string
 }
 
-export function CharacterBar({ characters, lootQueue, send, dmMessages, onDMRead, onDMEcho, activeCharIds, onCollapse }: CharacterBarProps) {
+export function CharacterBar({ characters, lootQueue, send, dmMessages, onDMRead, onDMEcho, activeCharIds, onCollapse, campaignId }: CharacterBarProps) {
   const [lootModalCharId, setLootModalCharId] = useState<string | null>(null)
   const [statusModalCharId, setStatusModalCharId] = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
@@ -194,10 +195,13 @@ export function CharacterBar({ characters, lootQueue, send, dmMessages, onDMRead
       )}
 
       {showCreate && (
-        <CharacterCreateModal
+        <CharacterWizard
+          campaignId={campaignId}
           onClose={() => setShowCreate(false)}
-          onCreated={() => {}}
-          send={send}
+          onCreated={() => {
+            send({ type: 'full_state_sync_request' })
+            setShowCreate(false)
+          }}
         />
       )}
 
