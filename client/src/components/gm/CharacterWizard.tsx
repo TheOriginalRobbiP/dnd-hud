@@ -348,6 +348,7 @@ function buildSheet(draft: Draft) {
     slot: 'hotlist' as const,
     tier: 'bronze' as const,
     manaCost: 2,
+    healSlots: 2,
     consumable: false,
   }
 
@@ -359,6 +360,7 @@ function buildSheet(draft: Draft) {
     slot: 'hotlist' as const,
     tier: loot.consumable,
     consumable: true,
+    healSlots: 5,
     charges: 1,
     quantity: 1,
   }
@@ -394,7 +396,13 @@ function buildSheet(draft: Draft) {
   ].slice(0, 10)
 
   const popularity = startingPopularity(stats)
-  const maxHp = conMod * 10
+  const officialStats = {
+    STR: stats.STR,
+    DEX: stats.DEX,
+    CON: stats.CON,
+    INT: stats.INT,
+    CHA: stats.CHA,
+  }
 
   return {
     crawlerName: draft.crawlerName.trim().toUpperCase(),
@@ -404,34 +412,26 @@ function buildSheet(draft: Draft) {
     level: 10,
     floor: 3,
     race: draft.race,
-    class: draft.className || null,
+    className: draft.className || '',
     size: raceBonuses?.size ?? 4,
     sizeName: raceBonuses?.sizeName ?? 'Medium',
-    stats: { ...stats, WIS: 4 },
-    enhancedStats: { ...stats, WIS: 4 },
+    stats: officialStats,
+    enhancedStats: officialStats,
     health,
-    hp: maxHp,
-    maxHp,
-    mp: stats.INT,
-    maxMp: stats.INT,
+    maxMana: officialStats.INT,
+    currentMana: officialStats.INT,
     aiFavor: draft.aiFavor,
-    aiFavour: draft.aiFavor,
     dr,
     move: 20,
     step: 10,
     popularity,
-    statPointsBanked: 0,
-    skills: skills.map((skill) => ({
-      ...skill,
-      level: skill.rank,
-      effortType: skill.category === 'attack' ? 'weapon' : skill.category === 'spell' ? 'magic' : 'basic',
-    })),
+    skills,
     attacks: [attack],
     gear: {
       hands: weaponItem,
       torso: armorItem,
     },
-    hotlist,
+    hotlist: hotlist.slice(0, 6),
     inventory: [
       {
         ...item,
@@ -455,6 +455,7 @@ function buildSheet(draft: Draft) {
             name: 'Mana Potion',
             description: 'Fully restores Mana.',
             quantity: potionCount,
+            restoreMana: 10,
             fullMana: true,
             isEquipped: false,
             equippedSlot: null,
@@ -463,26 +464,9 @@ function buildSheet(draft: Draft) {
           }]
         : []),
     ],
-    equipment: {
-      head: null,
-      face: null,
-      neck: null,
-      chest: armorItem,
-      nipples: null,
-      arms: null,
-      hands: null,
-      fingers: null,
-      legs: null,
-      feet: null,
-      toes: null,
-      mainHand: weaponItem,
-      offHand: null,
-    },
-    achievements: [],
-    viewerCount: 1000 + popularity * 100,
-    sponsors: [],
-    statusEffects: [],
     conditions: [],
+    achievements: [],
+    sponsors: [],
     notes: `${draft.race} ${draft.className}. ${race?.description ?? ''}`.trim(),
     pastTrauma: draft.pastTrauma,
     looseEnds: draft.looseEnds,
@@ -555,7 +539,7 @@ export function CharacterWizard({ campaignId, slot, onClose, onCreated }: Charac
     try {
       const finalDraft = Object.keys(draft.boosts).length > 0 ? draft : { ...draft, boosts: rollBoosts(draft) }
       const payload = { ...buildSheet(finalDraft), campaignId, slot }
-      const res = await fetch('/api/characters', {
+      const res = await fetch('/api/crawlers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -865,7 +849,7 @@ export function CharacterWizard({ campaignId, slot, onClose, onCreated }: Charac
                 <div className="font-hud text-xs text-hud-muted tracking-widest">FINAL SHEET</div>
                 <div className="border border-hud-border p-3">
                   <div className="font-hud text-hud-accent text-lg">{preview.crawlerName || 'UNNAMED CRAWLER'}</div>
-                  <div className="font-hud text-xs text-hud-muted">{preview.race} · {preview.class || 'No class'} · Level 10 · Crawler #{preview.crawlerNumber}</div>
+                  <div className="font-hud text-xs text-hud-muted">{preview.race} · {preview.className || 'No class'} · Level 10 · Crawler #{preview.crawlerNumber}</div>
                   <div className="font-hud text-xs text-hud-muted mt-1">Player: {preview.playerName || '—'}</div>
                 </div>
                 <div className="grid grid-cols-5 gap-1">
@@ -878,12 +862,12 @@ export function CharacterWizard({ campaignId, slot, onClose, onCreated }: Charac
                   ))}
                 </div>
                 <div className="grid grid-cols-2 gap-2 font-hud text-xs">
-                  <StatLine label="HEALTH BAR" value={`${preview.health.length} slots × ${preview.health[0]?.value ?? 0} = ${preview.hp}`} />
-                  <StatLine label="MANA" value={`${preview.mp} / ${preview.maxMp}`} />
+                  <StatLine label="HEALTH BAR" value={`${preview.health.length} slots × ${preview.health[0]?.value ?? 0}`} />
+                  <StatLine label="MANA" value={`${preview.currentMana} / ${preview.maxMana}`} />
                   <StatLine label="EVADE" value={`d20 + ${previewMods.DEX}`} />
                   <StatLine label="DR" value={String(preview.dr)} />
                   <StatLine label="MOVE / STEP" value={`${preview.move} / ${preview.step}`} />
-                  <StatLine label="AI FAVOR" value={String(preview.aiFavour ?? preview.aiFavor)} />
+                  <StatLine label="AI FAVOR" value={String(preview.aiFavor)} />
                   <StatLine label="POPULARITY" value={String(preview.popularity)} />
                   <StatLine label="SIZE" value={`${preview.sizeName} (${preview.size})`} />
                 </div>

@@ -18,14 +18,14 @@ export function addClient(ws: WebSocket, campaignId: string = SANDBOX_CAMPAIGN_I
 }
 
 export function broadcastPresence(campaignId: string = SANDBOX_CAMPAIGN_ID) {
-  const activeCharIds = new Set<string>()
+  const activeCrawlerIds = new Set<string>()
   for (const [ws, role] of roleMap.entries()) {
     const wsCampaignId = campaignMap.get(ws) ?? SANDBOX_CAMPAIGN_ID
     if (wsCampaignId === campaignId && role.startsWith('player:')) {
-      activeCharIds.add(role.replace('player:', ''))
+      activeCrawlerIds.add(role.replace('player:', ''))
     }
   }
-  broadcast({ type: 'presence_sync', activeCharIds: Array.from(activeCharIds) }, undefined, campaignId)
+  broadcast({ type: 'presence_sync', activeCrawlerIds: Array.from(activeCrawlerIds) }, undefined, campaignId)
 }
 
 export function removeClient(ws: WebSocket) {

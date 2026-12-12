@@ -37,8 +37,8 @@ export function JournalEditor({ characterId, crawlerName, initialNotes, send }: 
       send({
         type: 'player_notes_update',
         charId: characterId,
-        notes: val,
-      } as any)
+        playerNotes: val,
+      })
       setSyncStatus('saved')
     }, 1000)
   };

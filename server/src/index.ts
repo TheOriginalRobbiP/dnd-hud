@@ -4,11 +4,7 @@ import { cors } from 'hono/cors'
 import * as dotenv from 'dotenv'
 import { WebSocketServer } from 'ws'
 import type { IncomingMessage } from 'http'
-import { charactersRouter } from './routes/characters.js'
-import { sessionRouter } from './routes/session.js'
-import { itemsRouter } from './routes/items.js'
-import { mobsRouter } from './routes/mobs.js'
-import { floorPlansRouter } from './routes/floor-plans.js'
+import { crawlersRouter } from './routes/crawlers.js'
 import { audioRouter } from './routes/audio.js'
 import { portraitRouter } from './routes/portrait.js'
 import { authRouter } from './routes/auth.js'
@@ -21,11 +17,7 @@ const app = new Hono()
 app.use('/*', cors())
 app.route('/api/auth', authRouter)
 app.route('/api/campaigns', campaignsRouter)
-app.route('/api/characters', charactersRouter)
-app.route('/api/session', sessionRouter)
-app.route('/api/items', itemsRouter)
-app.route('/api/mobs', mobsRouter)
-app.route('/api/floor-plans', floorPlansRouter)
+app.route('/api/crawlers', crawlersRouter)
 app.route('/api/audio', audioRouter)
 app.route('/api/portrait', portraitRouter)
 // ── GM PIN auth ──────────────────────────────────────────────

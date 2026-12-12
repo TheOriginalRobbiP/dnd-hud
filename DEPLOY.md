@@ -1,54 +1,80 @@
 # The HUD — Deployment
 
+Official Dungeon Crawler Carl RPG (Royal Court Edition) build. No homebrew content.
+
 ## Stack
 - Client: React + Vite → nginx static + WS proxy (port 3000)
 - Server: Hono + WebSockets on port 3001
-- DB: Postgres 16 (volume: hud_pgdata)
+- DB: Postgres 16 (volume: `hud_pgdata`)
 
 ## Deploy to VPS via Dokploy
 
 ### 1. Push to GitHub
 ```
-cd /mnt/e/Dnd-hud/the-hud
-git add -A
-git commit -m "Phase 5 polish — responsive layout, toasts, session log"
 git push origin main
 ```
 
-### 2. Create app in Dokploy
+### 2. Dokploy app
 - Type: Docker Compose
-- Source: GitHub → TheOriginalRobbiP/the-hud
-- Compose file: docker-compose.yml
-- Build path: / (root)
+- Source: GitHub → TheOriginalRobbiP/dnd-hud
+- Compose file: `docker-compose.yml`
+- Build path: `/` (root)
 
-### 3. Set environment variables in Dokploy
+### 3. Environment variables
+Set these in Dokploy → Environment:
 ```
 POSTGRES_PASSWORD=<strong-password>
+JWT_SECRET=<long-random-string>
+# optional
+GM_PIN=<4-digit-pin>
 ```
-DATABASE_URL is derived automatically from the compose file.
+`DATABASE_URL` is derived automatically by the compose file.
 
-### 4. Domains (Dokploy → Domains tab)
-- Add `dnd.rjp.digital` → container: the-hud-client, port: 80, HTTPS on
+### 4. Domains
+- Add `dnd.rjp.digital` → container: `dndhud-app-ml4rtv-client`, port: `80`, HTTPS on.
 
 ### 5. First deploy
-After first successful deploy, run DB migrations + seed:
-- Dokploy → Applications → the-hud-server → Terminal (or SSH to VPS)
-```
-docker exec <server-container-id> node server/dist/db/seed.js
-```
-Or from VPS:
-```
-docker exec $(docker ps -qf name=the-hud-server) node server/dist/db/seed.js
-```
+The startup script runs:
+1. `dist/db/reset.js` — one-time legacy cleanup. If the old `characters` table is
+   present, it drops the legacy tables and wipes campaigns/crawlers. GM accounts in
+   `users` are preserved.
+2. `drizzle-kit push` — creates the official schema:
+   `users`, `campaigns`, `crawlers`, `floor_state`, `loot_boxes`, `gm_log`,
+   `session_snapshots`.
+3. Starts the server.
+
+There is no automatic content seed. After the deploy:
+1. Log in as GM.
+2. Create a campaign (DCC preset).
+3. Open the campaign panel and press **START SESSION**.
+4. Use **+ ADD CRAWLER** to run the Level 10 intake.
+
+The **CLOCK** tab contains copyable player-lobby and display-feed links.
 
 ### 6. Verify
-- https://dnd.rjp.digital → Role Selector screen
-- Open in two tabs → pick GM in one, Player in other
-- GM edits HP → player sees change within 2-3s
+- `https://dnd.rjp.digital` → PIN join screen / GM login
+- GM → campaign → **START SESSION** → **+ ADD CRAWLER**
+- Player link → PLAYER slot → crawler → HUD
+- GM damage/heal → player Health Bar updates
+- **CONTENT** → spawn an Over City mob → **ROSTER** mob tracker updates
+- `/display?campaignId=<id>` → TV roster feed
 
 ## Local dev
 ```
-docker compose -f docker-compose.dev.yml up
+# terminal 1
+DATABASE_URL=postgresql://hud:hudpass@localhost:5432/the_hud npm run dev:server
+
+# terminal 2
+npm run dev:client
 ```
 - Client: http://localhost:5173
-- Server: http://localhost:3002
+- Server: http://localhost:3001
+
+## Shared rules
+`server/src/shared` is the canonical rules engine. The client uses a vendored copy
+in `client/src/shared` so the Docker client build is self-contained.
+
+```
+npm run sync:shared    # copy server/src/shared -> client/src/shared
+npm run check:shared   # fail if the two copies differ
+```

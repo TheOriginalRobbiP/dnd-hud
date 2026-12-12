@@ -116,7 +116,7 @@ function StatBlockCard({ block, send }: { block: OvercityStatBlock; send: (msg: 
             const mob = statBlockToMob(block, 3)
             send({
               type: 'mob_add',
-              mob: { ...mob, posX: 20 + Math.random() * 60, posY: 20 + Math.random() * 60 },
+              mob,
             })
             setSpawned(true)
             setTimeout(() => setSpawned(false), 1200)

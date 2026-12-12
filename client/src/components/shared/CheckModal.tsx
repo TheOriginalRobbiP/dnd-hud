@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import type { Character, StatKey, WSMessage } from '../../types'
+import type { Crawler, StatKey, WSMessage } from '../../types'
 import { statMod } from '../../shared/rules/stats'
 import { DEGREE_COLOURS, DEGREE_LABELS, difficulty, pickRoll, resolveCheck } from '../../shared/rules/checks'
 import type { CheckKind, RollMode } from '../../shared/rules/checks'
 
 interface CheckModalProps {
-  character: Character
+  crawler: Crawler
   label: string
   stat: StatKey
   rank?: number
@@ -17,7 +17,7 @@ interface CheckModalProps {
 }
 
 export function CheckModal({
-  character,
+  crawler,
   label,
   stat,
   rank = 0,
@@ -27,7 +27,7 @@ export function CheckModal({
   onClose,
   send,
 }: CheckModalProps) {
-  const floor = character.floor ?? 3
+  const floor = crawler.floor ?? 3
   const [opposedMod, setOpposedMod] = useState(0)
   const [target, setTarget] = useState(defaultTarget)
   const [mode, setMode] = useState<RollMode>('normal')
@@ -35,7 +35,7 @@ export function CheckModal({
   const [second, setSecond] = useState<number | null>(null)
   const [sent, setSent] = useState(false)
 
-  const modifier = statMod((character.stats as unknown as Record<string, number>)[stat] ?? 4)
+  const modifier = statMod(crawler.stats[stat] ?? 4)
   const targetNumber = useMemo(() => {
     if (kind === 'evade') return target
     return difficulty({ kind, floor, antagonistMod: opposedMod })
@@ -55,16 +55,16 @@ export function CheckModal({
     send({
       type: 'check_roll',
       result: {
-        actor: character.crawlerName,
+        id: crypto.randomUUID(),
+        at: Date.now(),
+        actor: crawler.crawlerName,
         label,
-        stat,
-        rank,
+        formula: `d20 ${modifier >= 0 ? '+' : ''}${modifier}${rank ? ` + ${rank}` : ''}`,
         natural: result.natural,
         total: result.total,
         difficulty: result.difficulty,
         degree: result.degree,
-        success: result.success,
-        margin: result.margin,
+        notes: `Stat ${stat}${rank ? ` · Rank ${rank}` : ''}`,
       },
     })
     setSent(true)
@@ -76,7 +76,7 @@ export function CheckModal({
         <div className="flex items-start justify-between">
           <div>
             <div className="font-hud text-hud-accent tracking-widest text-sm">{label}</div>
-            <div className="font-hud text-xs text-hud-muted">{character.crawlerName} · {stat} {modifier >= 0 ? '+' : ''}{modifier} · Rank {rank}</div>
+            <div className="font-hud text-xs text-hud-muted">{crawler.crawlerName} · {stat} {modifier >= 0 ? '+' : ''}{modifier} · Rank {rank}</div>
           </div>
           <button onClick={onClose} className="font-hud text-hud-muted hover:text-red-400">✕</button>
         </div>

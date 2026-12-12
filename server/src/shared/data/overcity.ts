@@ -1,29 +1,7 @@
 import raw from './overcity.generated.json'
+import type { MobStatBlock } from '../types.js'
 
-export interface SpawnedMob {
-  id: string
-  name: string
-  hp: number
-  maxHp: number
-  effortType: 'weapon'
-  notes: string
-  kind: 'Mob' | 'Elite' | 'Boss' | 'NPC'
-  type: string
-  size: number
-  sizeName: string
-  level: number
-  healthSlots: number
-  healthSlotValue: number
-  markedSlots: number
-  surprise: string
-  evade: string
-  move: string
-  dr: number
-  stats: { STR: number; DEX: number; CON: number; INT: number; CHA: number; WIS: number }
-  statMods: Record<string, number>
-  attacks: Array<{ name: string; toHit: string; damage: string; damageType: string; range: string; notes?: string }>
-  tags: string[]
-}
+export type SpawnedMob = MobStatBlock
 
 export interface OvercityAttack {
   name: string
@@ -93,15 +71,13 @@ export function statBlockToMob(block: OvercityStatBlock, floor = 3): SpawnedMob 
   return {
     id: crypto.randomUUID(),
     name: block.name,
-    hp: slots * slotValue,
-    maxHp: slots * slotValue,
-    effortType: 'weapon',
     notes: block.notes,
     kind: block.kind === 'Mob' ? 'Mob' : block.kind === 'Elite' ? 'Elite' : block.kind.includes('Boss') ? 'Boss' : block.kind === 'NPC' ? 'NPC' : 'Mob',
     type: block.type,
     size: block.size,
     sizeName: block.sizeName,
     level: block.level,
+    floor,
     healthSlots: slots,
     healthSlotValue: slotValue,
     markedSlots: 0,
@@ -115,16 +91,15 @@ export function statBlockToMob(block: OvercityStatBlock, floor = 3): SpawnedMob 
       CON: block.stats?.CON ?? 4,
       INT: block.stats?.INT ?? 4,
       CHA: block.stats?.CHA ?? 4,
-      WIS: 4,
     },
-    statMods: block.statMods,
+    statMods: block.statMods as any,
     attacks: (block.attacks ?? []).map((attack) => {
       const split = splitDamage(attack.damage)
       return {
         name: attack.name,
         toHit: attack.toHit,
         damage: split.dice,
-        damageType: split.type,
+        damageType: split.type as any,
         range: attack.range.replace(/\s*range$/i, ''),
         notes: attack.notes,
       }

@@ -140,6 +140,10 @@ export interface GearItem {
   range?: string
   manaCost?: number
   consumable?: boolean
+  /** Health Bar slots restored when used (official healing). */
+  healSlots?: number
+  /** Mana restored when used. */
+  restoreMana?: number
   charges?: number | null
   quantity?: number
   weight?: number

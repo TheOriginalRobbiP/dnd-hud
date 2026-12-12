@@ -1,8 +1,8 @@
-import { db } from './client.js'
-import { characters, floorState, lootBoxes, gmLog, sessionSnapshots, floorRooms, floorPlans, campaigns } from './schema.js'
-import { desc, eq, ne, and, inArray } from 'drizzle-orm'
-import type { AppState, WSMessage, Character, FloorState, LootBox } from '../types/index.js'
 import crypto from 'crypto'
+import { db } from './client.js'
+import { crawlers, floorState, lootBoxes, gmLog, sessionSnapshots, campaigns } from './schema.js'
+import { desc, eq, ne, and } from 'drizzle-orm'
+import type { AppState, WSMessage, Crawler, FloorState, LootBox, Campaign } from '../types/index.js'
 import {
   applyDamage,
   createHealthBar,
@@ -14,36 +14,109 @@ import {
   restHour,
   shortRest,
 } from '../shared/rules/health.js'
-import { statMod } from '../shared/rules/stats.js'
-import type { HealthSlot } from '../shared/types.js'
+import { statMod, statMods } from '../shared/rules/stats.js'
+import { skillAdvancementCheck } from '../shared/rules/advancement.js'
+import type { HealthSlot, Skill, GearItem, Condition, RollLogEntry, Stats } from '../shared/types.js'
 
 const SANDBOX_CAMPAIGN_ID = '00000000-0000-0000-0000-000000000000'
+const STAT_KEYS = ['STR', 'DEX', 'CON', 'INT', 'CHA'] as const
 
-const DEFAULT_FLOOR: FloorState = {
+const DEFAULT_FLOOR = {
   sessionActive: false,
-  floorNumber: 1,
-  neighbourhoodName: 'The Commons',
+  floorNumber: 3,
+  neighbourhoodName: 'The Over City',
   roomNumber: 1,
-  roomTarget: 10,
+  roomTarget: 12,
   roomDescription: '',
   collapseTimerSeconds: null,
   collapseTimerActive: false,
   collapseTimerStartedAt: null,
   activeMobs: [],
-  showRoomTarget: true,
-  displayViewMode: 'scene',
-  bonePile: [],
-  preTutorialActive: false,
+  dungeonDay: 1,
+  dungeonHour: 0,
+  floorDurationHours: 240,
+  safeRoom: false,
+  encounter: {},
+  rolls: [],
 }
 
-async function ensureFloorState(campaignId: string = SANDBOX_CAMPAIGN_ID) {
+function defaultStats(): Stats {
+  return { STR: 4, DEX: 4, CON: 4, INT: 4, CHA: 4 }
+}
+
+function coerceStats(value: unknown): Stats {
+  const raw = (value ?? {}) as Record<string, unknown>
+  return STAT_KEYS.reduce((acc, key) => {
+    acc[key] = Number(raw[key] ?? 4)
+    return acc
+  }, {} as Stats)
+}
+
+function normalizeCrawler(row: any): Crawler {
+  const stats = coerceStats(row.stats)
+  const enhancedStats = coerceStats(row.enhancedStats ?? row.enhanced_stats ?? stats)
+  return {
+    ...row,
+    stats,
+    enhancedStats,
+    statMods: row.statMods ?? row.stat_mods ?? statMods(enhancedStats),
+    health: Array.isArray(row.health) ? (row.health as HealthSlot[]) : [],
+    skills: Array.isArray(row.skills) ? (row.skills as Skill[]) : [],
+    attacks: Array.isArray(row.attacks) ? row.attacks : [],
+    gear: row.gear ?? {},
+    hotlist: Array.isArray(row.hotlist) ? row.hotlist : [],
+    inventory: Array.isArray(row.inventory) ? (row.inventory as GearItem[]) : [],
+    conditions: Array.isArray(row.conditions) ? (row.conditions as Condition[]) : [],
+    achievements: Array.isArray(row.achievements) ? row.achievements : [],
+    sponsors: Array.isArray(row.sponsors) ? row.sponsors : [],
+    isActive: row.isActive !== false,
+    slot: row.slot ?? null,
+    portrait: row.portrait ?? null,
+    playerNotes: row.playerNotes ?? '',
+    createdAt: row.createdAt instanceof Date ? row.createdAt.getTime() : Number(row.createdAt ?? Date.now()),
+    updatedAt: row.updatedAt instanceof Date ? row.updatedAt.getTime() : Number(row.updatedAt ?? Date.now()),
+  } as Crawler
+}
+
+function normalizeFloor(row: any): FloorState {
+  return {
+    sessionActive: row.sessionActive === true,
+    floorNumber: Number(row.floorNumber ?? 3),
+    neighbourhoodName: row.neighbourhoodName ?? 'The Over City',
+    roomNumber: Number(row.roomNumber ?? 1),
+    roomTarget: Number(row.roomTarget ?? 12),
+    roomDescription: row.roomDescription ?? '',
+    collapseTimerSeconds: row.collapseTimerSeconds ?? null,
+    collapseTimerActive: row.collapseTimerActive === true,
+    collapseTimerStartedAt:
+      row.collapseTimerStartedAt instanceof Date
+        ? row.collapseTimerStartedAt.getTime()
+        : row.collapseTimerStartedAt ?? null,
+    activeMobs: Array.isArray(row.activeMobs) ? row.activeMobs : [],
+    dungeonDay: Number(row.dungeonDay ?? 1),
+    dungeonHour: Number(row.dungeonHour ?? 0),
+    floorDurationHours: Number(row.floorDurationHours ?? 240),
+    safeRoom: row.safeRoom === true,
+    encounter: row.encounter ?? {},
+  }
+}
+
+function normalizeLootBox(row: any): LootBox {
+  return {
+    id: row.id,
+    tier: row.tier,
+    boxType: row.boxType ?? 'adventurer',
+    contents: Array.isArray(row.contents) ? row.contents : [],
+    state: row.state ?? 'pending',
+    assignedTo: row.assignedTo,
+    assignedAt: row.assignedAt instanceof Date ? row.assignedAt.getTime() : Number(row.assignedAt ?? Date.now()),
+  }
+}
+
+export async function ensureFloorState(campaignId: string = SANDBOX_CAMPAIGN_ID) {
   const existing = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
   if (existing.length === 0) {
-    await db.insert(floorState).values({
-      campaignId,
-      ...DEFAULT_FLOOR as any
-    })
-    console.log('[DB] Created default floor state for campaign:', campaignId)
+    await db.insert(floorState).values({ campaignId, ...(DEFAULT_FLOOR as any) })
     const created = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
     return created[0]
   }
@@ -51,628 +124,483 @@ async function ensureFloorState(campaignId: string = SANDBOX_CAMPAIGN_ID) {
 }
 
 export async function getFullState(campaignId: string = SANDBOX_CAMPAIGN_ID): Promise<AppState> {
-  const [chars, floor, loot, log, camp] = await Promise.all([
-    db.select().from(characters).where(eq(characters.campaignId, campaignId)),
+  // A stale campaign id (for example from a wiped database) must never take the
+  // WebSocket down. Return an empty state instead of trying to insert floor state
+  // against a campaign row that does not exist.
+  const [camp] = await db.select().from(campaigns).where(eq(campaigns.id, campaignId)).limit(1)
+  if (!camp) {
+    return {
+      crawlers: [],
+      floor: normalizeFloor(DEFAULT_FLOOR),
+      lootQueue: [],
+      gmLog: [],
+      campaign: null,
+      rolls: [],
+    }
+  }
+
+  const [rows, floor, loot, log] = await Promise.all([
+    db.select().from(crawlers).where(eq(crawlers.campaignId, campaignId)),
     ensureFloorState(campaignId),
     db.select().from(lootBoxes).where(and(eq(lootBoxes.campaignId, campaignId), ne(lootBoxes.state, 'opened'))),
-    db.select().from(gmLog).where(eq(gmLog.campaignId, campaignId)).orderBy(desc(gmLog.createdAt)).limit(20),
-    db.select().from(campaigns).where(eq(campaigns.id, campaignId)).limit(1),
+    db.select().from(gmLog).where(eq(gmLog.campaignId, campaignId)).orderBy(desc(gmLog.createdAt)).limit(30),
   ])
 
   return {
-    characters: chars as unknown as Character[],
-    floor: floor as unknown as FloorState,
-    lootQueue: loot as unknown as LootBox[],
-    gmLog: log.map((l) => l.message),
-    campaign: camp[0] as any || null,
+    crawlers: rows.map(normalizeCrawler),
+    floor: normalizeFloor(floor),
+    lootQueue: loot.map(normalizeLootBox),
+    gmLog: log.map((entry) => entry.message),
+    campaign: (camp as unknown as Campaign | undefined) ?? null,
+    rolls: Array.isArray((floor as any).rolls) ? ((floor as any).rolls as RollLogEntry[]) : [],
   }
 }
 
+async function getCrawler(campaignId: string, charId: string): Promise<Crawler | null> {
+  const [row] = await db
+    .select()
+    .from(crawlers)
+    .where(and(eq(crawlers.id, charId), eq(crawlers.campaignId, campaignId)))
+    .limit(1)
+  return row ? normalizeCrawler(row) : null
+}
+
+function ensureHealth(crawler: Crawler): HealthSlot[] {
+  if (crawler.health.length === 10) return crawler.health
+  return createHealthBar(statMod(crawler.enhancedStats.CON ?? crawler.stats.CON))
+}
+
+function conMod(crawler: Crawler): number {
+  return Math.max(1, statMod(crawler.enhancedStats.CON ?? crawler.stats.CON))
+}
+
+async function updateCrawler(id: string, values: Record<string, unknown>) {
+  await db.update(crawlers).set({ ...values, updatedAt: new Date() }).where(eq(crawlers.id, id))
+}
+
+async function log(campaignId: string, message: string) {
+  await db.insert(gmLog).values({ campaignId, message })
+}
+
+function findGearSlot(gear: Record<string, GearItem | null>, itemId: string): string | null {
+  for (const [slot, item] of Object.entries(gear)) {
+    if (item?.id === itemId) return slot
+  }
+  return null
+}
+
 export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_CAMPAIGN_ID): Promise<void> {
-  // Ensure floor state exists before any update
+  const [camp] = await db.select({ id: campaigns.id }).from(campaigns).where(eq(campaigns.id, campaignId)).limit(1)
+  if (!camp) return
   await ensureFloorState(campaignId)
 
   switch (msg.type) {
-    case 'hp_update':
-      await db.update(characters)
-        .set({ hp: msg.hp, updatedAt: new Date() })
-        .where(eq(characters.id, msg.charId))
+    case 'hb_damage': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const health = ensureHealth(crawler)
+      const dr = msg.bypassDR ? 0 : msg.dr ?? crawler.dr ?? 0
+      const result = applyDamage(health, msg.damage, dr)
+      const dying = isDying(result.slots)
+      await updateCrawler(crawler.id, {
+        health: result.slots,
+        isAlive: !dying || crawler.isAlive,
+        dyingRoundsRemaining: dying ? conMod(crawler) : null,
+      })
+      await log(
+        campaignId,
+        `[HB] ${crawler.crawlerName} took ${msg.damage} damage (DR ${dr}) — ${result.slotsLost} slot${result.slotsLost === 1 ? '' : 's'} lost.`,
+      )
       break
-    case 'mp_update':
-      await db.update(characters)
-        .set({ mp: msg.mp, updatedAt: new Date() })
-        .where(eq(characters.id, msg.charId))
+    }
+    case 'hb_heal': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const health = ensureHealth(crawler)
+      const healed = msg.percent != null ? healPercent(health, msg.percent) : healSlots(health, msg.slots ?? 1)
+      await updateCrawler(crawler.id, {
+        health: healed.slots,
+        isAlive: true,
+        dyingRoundsRemaining: null,
+      })
+      await log(campaignId, `[HB] ${crawler.crawlerName} healed ${healed.healed} slot${healed.healed === 1 ? '' : 's'}.`)
       break
-    case 'viewer_update':
-      await db.update(characters)
-        .set({ viewerCount: msg.viewerCount, updatedAt: new Date() })
-        .where(eq(characters.id, msg.charId))
+    }
+    case 'health_set': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      await updateCrawler(crawler.id, {
+        health: msg.health,
+        dyingRoundsRemaining: msg.dyingRoundsRemaining ?? null,
+      })
       break
-    case 'death':
-      await db.update(characters)
-        .set({ isAlive: false, updatedAt: new Date() })
-        .where(eq(characters.id, msg.charId))
+    }
+    case 'death': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      await updateCrawler(crawler.id, { isAlive: false, dyingRoundsRemaining: 0 })
+      await log(campaignId, `[DEATH] ${crawler.crawlerName} has died.`)
       break
-    case 'revive':
-      await db.update(characters)
-        .set({ isAlive: true, hp: msg.hp, updatedAt: new Date() })
-        .where(eq(characters.id, msg.charId))
+    }
+    case 'revive': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const health = ensureHealth(crawler).map((slot) => ({ ...slot, marked: false }))
+      await updateCrawler(crawler.id, { health, isAlive: true, dyingRoundsRemaining: null })
+      await log(campaignId, `[REVIVE] ${crawler.crawlerName} returns to the crawl.`)
       break
-    case 'room_target_update':
-      await db.update(floorState)
-        .set({ roomTarget: msg.target, updatedAt: new Date() })
+    }
+    case 'condition_add': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const conditions = [...crawler.conditions.filter((c) => c.id !== msg.condition.id), msg.condition]
+      await updateCrawler(crawler.id, { conditions })
+      await log(campaignId, `[CONDITION] ${crawler.crawlerName}: ${msg.condition.name}.`)
+      break
+    }
+    case 'condition_remove': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const conditions = crawler.conditions.filter((c) => c.id !== msg.conditionId)
+      await updateCrawler(crawler.id, { conditions })
+      break
+    }
+    case 'level_up': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const levels = Math.max(1, msg.levels ?? 1)
+      await updateCrawler(crawler.id, { level: crawler.level + levels })
+      await log(campaignId, `[LEVEL] ${crawler.crawlerName} reached Level ${crawler.level + levels}.`)
+      break
+    }
+    case 'skill_mark': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const skills = crawler.skills.map((skill) =>
+        skill.id === msg.skillId ? { ...skill, marked: !skill.marked } : skill,
+      )
+      await updateCrawler(crawler.id, { skills })
+      break
+    }
+    case 'skill_advance': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      let gained = false
+      let newRank = 0
+      const skills = crawler.skills.map((skill) => {
+        if (skill.id !== msg.skillId) return skill
+        const result = skillAdvancementCheck(msg.roll, skill.rank, skill.maxRank ?? 15)
+        gained = result.gained
+        newRank = result.newRank
+        return { ...skill, rank: result.newRank, marked: false }
+      })
+      await updateCrawler(crawler.id, { skills })
+      const skill = crawler.skills.find((s) => s.id === msg.skillId)
+      await log(
+        campaignId,
+        `[SKILL] ${crawler.crawlerName} — ${skill?.name ?? 'Skill'} advancement roll ${msg.roll}: ${gained ? `Rank ${newRank}` : 'no gain'}.`,
+      )
+      break
+    }
+    case 'rest': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const health = ensureHealth(crawler)
+      const maxMana = crawler.maxMana ?? 0
+      const result =
+        msg.kind === 'short'
+          ? shortRest(health, crawler.currentMana, maxMana)
+          : msg.kind === 'long'
+            ? longRest(health, maxMana)
+            : msg.kind === 'fullDay'
+              ? fullDayRest(health, maxMana)
+              : { ...restHour(health, crawler.currentMana, maxMana), removesFatigued: false, recoversLongTermInjuries: false }
+      await updateCrawler(crawler.id, {
+        health: result.health,
+        currentMana: result.mana,
+        conditions: result.removesFatigued
+          ? crawler.conditions.filter((c) => c.name.toLowerCase() !== 'fatigued')
+          : crawler.conditions,
+        isAlive: true,
+        dyingRoundsRemaining: null,
+      })
+      await log(campaignId, `[REST] ${crawler.crawlerName}: ${msg.kind} rest.`)
+      break
+    }
+    case 'popularity_update': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      await updateCrawler(crawler.id, { popularity: Math.max(0, crawler.popularity + msg.delta) })
+      break
+    }
+    case 'equip_item': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const item = crawler.inventory.find((entry) => entry.id === msg.itemId)
+      if (!item) break
+      const gear = { ...crawler.gear, [msg.slot]: item }
+      await updateCrawler(crawler.id, { gear })
+      break
+    }
+    case 'unequip_item': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const slot = findGearSlot(crawler.gear, msg.itemId)
+      if (!slot) break
+      const gear = { ...crawler.gear, [slot]: null }
+      await updateCrawler(crawler.id, { gear })
+      break
+    }
+    case 'use_item': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const item = crawler.inventory.find((entry) => entry.id === msg.itemId)
+      if (!item) break
+      const manaCost = item.manaCost ?? 0
+      if (manaCost > 0 && (crawler.currentMana ?? 0) < manaCost) break
+      const health = ensureHealth(crawler)
+      const healed = item.healSlots ? healSlots(health, item.healSlots) : { slots: health, healed: 0 }
+      const currentMana = Math.max(
+        0,
+        Math.min(
+          crawler.maxMana ?? 0,
+          (crawler.currentMana ?? 0) - manaCost + (item.restoreMana ?? 0),
+        ),
+      )
+      const charges = item.charges ?? null
+      const quantity = item.quantity ?? 1
+      let inventory = crawler.inventory
+      if (item.consumable) {
+        if (charges != null && charges > 1) {
+          inventory = inventory.map((entry) => (entry.id === item.id ? { ...entry, charges: charges - 1 } : entry))
+        } else if (quantity > 1) {
+          inventory = inventory.map((entry) => (entry.id === item.id ? { ...entry, quantity: quantity - 1 } : entry))
+        } else {
+          inventory = inventory.filter((entry) => entry.id !== item.id)
+        }
+      }
+      await updateCrawler(crawler.id, {
+        health: healed.slots,
+        currentMana,
+        inventory,
+        isAlive: true,
+        dyingRoundsRemaining: null,
+      })
+      await log(
+        campaignId,
+        `[ITEM] ${crawler.crawlerName} used ${item.name}${healed.healed ? ` — ${healed.healed} slot${healed.healed === 1 ? '' : 's'} healed` : ''}.`,
+      )
+      break
+    }
+    case 'hotlist_set': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const item = crawler.inventory.find((entry) => entry.id === msg.itemId) ?? null
+      const hotlist = [...crawler.hotlist]
+      while (hotlist.length < 6) hotlist.push(null)
+      hotlist[Math.max(0, Math.min(5, msg.index))] = item
+      await updateCrawler(crawler.id, { hotlist })
+      break
+    }
+    case 'notes_update': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      await updateCrawler(crawler.id, {
+        notes: msg.notes,
+        ...(msg.playerNotes != null ? { playerNotes: msg.playerNotes } : {}),
+      })
+      break
+    }
+    case 'player_notes_update': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      await updateCrawler(crawler.id, { playerNotes: msg.playerNotes })
+      break
+    }
+    case 'loot_assign': {
+      const box = msg.lootBox
+      await db
+        .insert(lootBoxes)
+        .values({
+          id: box.id || crypto.randomUUID(),
+          campaignId,
+          tier: box.tier,
+          boxType: box.boxType,
+          contents: box.contents as any,
+          state: box.state ?? 'pending',
+          assignedTo: box.assignedTo,
+        })
+        .onConflictDoNothing()
+      await log(campaignId, `[LOOT] ${box.tier} ${box.boxType} box assigned.`)
+      break
+    }
+    case 'loot_authorise': {
+      await db.update(lootBoxes).set({ state: 'authorised' }).where(eq(lootBoxes.id, msg.lootBoxId))
+      break
+    }
+    case 'loot_opened': {
+      const [box] = await db.select().from(lootBoxes).where(eq(lootBoxes.id, msg.lootBoxId)).limit(1)
+      if (!box) break
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (crawler) {
+        const contents = Array.isArray(box.contents) ? (box.contents as GearItem[]) : []
+        await updateCrawler(crawler.id, { inventory: [...crawler.inventory, ...contents] })
+      }
+      await db.update(lootBoxes).set({ state: 'opened', openedAt: new Date() }).where(eq(lootBoxes.id, box.id))
+      break
+    }
+    case 'mob_add': {
+      const [floor] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
+      const activeMobs = Array.isArray(floor?.activeMobs) ? (floor.activeMobs as any[]) : []
+      await db
+        .update(floorState)
+        .set({ activeMobs: [...activeMobs, msg.mob], updatedAt: new Date() })
         .where(eq(floorState.campaignId, campaignId))
       break
-    case 'floor_update':
-      await db.update(floorState)
-        .set({ ...(msg.floor as object), updatedAt: new Date() })
+    }
+    case 'mob_remove': {
+      const [floor] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
+      const activeMobs = Array.isArray(floor?.activeMobs) ? (floor.activeMobs as any[]) : []
+      await db
+        .update(floorState)
+        .set({ activeMobs: activeMobs.filter((mob) => mob.id !== msg.mobId), updatedAt: new Date() })
         .where(eq(floorState.campaignId, campaignId))
       break
-    case 'display_room_enter':
-      // Persist current room data so display can restore on reconnect
-      await db.update(floorState)
+    }
+    case 'mob_damage': {
+      const [floor] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
+      const activeMobs = Array.isArray(floor?.activeMobs) ? (floor.activeMobs as any[]) : []
+      const next = activeMobs.map((mob) => {
+        if (mob.id !== msg.mobId) return mob
+        const slotValue = Math.max(1, Number(mob.healthSlotValue ?? 1))
+        const total = Math.max(1, Number(mob.healthSlots ?? 10))
+        const effective = Math.max(0, msg.damage - Math.max(0, msg.dr ?? mob.dr ?? 0))
+        const lost = Math.floor(effective / slotValue)
+        return { ...mob, markedSlots: Math.min(total, Number(mob.markedSlots ?? 0) + lost) }
+      })
+      await db.update(floorState).set({ activeMobs: next, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
+      break
+    }
+    case 'mob_heal': {
+      const [floor] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
+      const activeMobs = Array.isArray(floor?.activeMobs) ? (floor.activeMobs as any[]) : []
+      const next = activeMobs.map((mob) =>
+        mob.id === msg.mobId
+          ? { ...mob, markedSlots: Math.max(0, Number(mob.markedSlots ?? 0) - Math.max(0, msg.slots)) }
+          : mob,
+      )
+      await db.update(floorState).set({ activeMobs: next, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
+      break
+    }
+    case 'clock_update': {
+      await db
+        .update(floorState)
         .set({
-          currentRoomData: {
-            roomId: msg.roomId,
-            roomName: msg.roomName,
-            flavourArt: msg.flavourArt,
-            sceneArt: msg.sceneArt,
-            battlemapArt: msg.battlemapArt,
-            roomTarget: msg.roomTarget,
-            theme: msg.theme,
-            themeColour: msg.themeColour,
-            tags: msg.tags,
-          } as any,
-          activeMobs: [], // Clear active mobs upon entering a new room!
-          displayViewMode: 'scene', // Automatically reset to scene view mode on room enter
+          ...(msg.dungeonDay != null ? { dungeonDay: msg.dungeonDay } : {}),
+          ...(msg.dungeonHour != null ? { dungeonHour: msg.dungeonHour } : {}),
+          ...(msg.floorDurationHours != null ? { floorDurationHours: msg.floorDurationHours } : {}),
+          ...(msg.safeRoom != null ? { safeRoom: msg.safeRoom } : {}),
+          ...(msg.roomTarget != null ? { roomTarget: msg.roomTarget } : {}),
+          ...(msg.roomDescription != null ? { roomDescription: msg.roomDescription } : {}),
           updatedAt: new Date(),
         })
         .where(eq(floorState.campaignId, campaignId))
       break
-    case 'display_view_mode_update':
-      await db.update(floorState)
-        .set({ displayViewMode: msg.mode, updatedAt: new Date() })
-        .where(eq(floorState.campaignId, campaignId))
+    }
+    case 'session_start':
+      await db.update(floorState).set({ sessionActive: true, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
       break
-    case 'bone_harvest_trigger': {
-      const [f] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
-      const bonePileList = (f?.bonePile as string[]) ?? []
-      if (bonePileList.length === 0) break
-
-      const activeMobsList = (f?.activeMobs as Array<{id:string; hp:number; maxHp:number; effortType:string; notes:string; posX?:number; posY?:number; name:string}>) ?? []
-      
-      // Find the Bone Collector or Centaminotaur as the spawn origin point
-      const boneCollector = activeMobsList.find(m => 
-        m.name.toUpperCase().includes('BONE COLLECTOR') || 
-        m.name.toUpperCase().includes('CENTAMINOTAUR')
-      )
-      const bX = boneCollector?.posX ?? 50
-      const bY = boneCollector?.posY ?? 50
-
-      const spawnedSkeletons = bonePileList.map((name, k) => {
-        const angle = (k * 2 * Math.PI) / bonePileList.length
-        const radius = 8.0 // percentage units
-        const posX = Math.round(Math.max(3, Math.min(97, bX + radius * Math.cos(angle))))
-        const posY = Math.round(Math.max(3, Math.min(97, bY + radius * Math.sin(angle))))
-
-        return {
-          id: crypto.randomUUID(),
-          name: `Skeletal ${name}`,
-          hp: 5,
-          maxHp: 5,
-          effortType: 'basic' as 'basic',
-          notes: 'A fragile, one-hit skeletal minion raised by the Bone Collector.',
-          posX,
-          posY,
-        }
-      })
-
-      const updatedMobs = [...activeMobsList, ...spawnedSkeletons]
-      
-      await db.update(floorState)
+    case 'session_stop':
+      await db.update(floorState).set({ sessionActive: false, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
+      break
+    case 'session_reset': {
+      const rows = await db.select().from(crawlers).where(eq(crawlers.campaignId, campaignId))
+      for (const row of rows) {
+        const crawler = normalizeCrawler(row)
+        await updateCrawler(crawler.id, {
+          health: ensureHealth(crawler).map((slot) => ({ ...slot, marked: false })),
+          currentMana: crawler.maxMana ?? 0,
+          conditions: [],
+          isAlive: true,
+          dyingRoundsRemaining: null,
+        })
+      }
+      await db
+        .update(floorState)
         .set({
-          activeMobs: updatedMobs,
-          bonePile: [], // Clear the bone pile
-          updatedAt: new Date()
+          sessionActive: false,
+          activeMobs: [],
+          collapseTimerActive: false,
+          collapseTimerSeconds: null,
+          collapseTimerStartedAt: null,
+          roomNumber: 1,
+          rolls: [],
+          updatedAt: new Date(),
         })
         .where(eq(floorState.campaignId, campaignId))
-
-      await db.insert(gmLog).values({
-        campaignId,
-        message: `[Bone Harvest] The Bone Collector raised ${spawnedSkeletons.length} skeletal minions onto the tracks!`
-      })
-      break
-    }
-    case 'display_clear':
-      await db.update(floorState)
-        .set({ currentRoomData: null, updatedAt: new Date() })
-        .where(eq(floorState.campaignId, campaignId))
-      break
-    case 'play_sound':
-    case 'system_alert':
-      // No DB state — just broadcast to all clients
-      break
-    case 'collapse_timer_start':
-      await db.update(floorState)
-        .set({ collapseTimerSeconds: msg.seconds, collapseTimerActive: true, collapseTimerStartedAt: new Date(), updatedAt: new Date() })
-        .where(eq(floorState.campaignId, campaignId))
-      break
-    case 'collapse_timer_stop':
-      await db.update(floorState)
-        .set({ collapseTimerSeconds: null, collapseTimerActive: false, collapseTimerStartedAt: null, updatedAt: new Date() })
-        .where(eq(floorState.campaignId, campaignId))
-      break
-    case 'loot_assign':
-      await db.insert(lootBoxes).values({
-        campaignId,
-        id: msg.lootBox.id,
-        tier: msg.lootBox.tier,
-        contents: msg.lootBox.contents,
-        state: 'pending',
-        assignedTo: msg.lootBox.assignedTo,
-      })
-      break
-    case 'loot_authorise':
-      await db.update(lootBoxes).set({ state: 'authorised' }).where(eq(lootBoxes.id, msg.lootBoxId))
-      break
-    case 'loot_opened': {
-      // 1. Retrieve the loot box details
-      const [box] = await db.select().from(lootBoxes).where(eq(lootBoxes.id, msg.lootBoxId))
-      if (box && box.state !== 'opened') {
-        // 2. Mark the lootbox as opened
-        await db.update(lootBoxes).set({ state: 'opened', openedAt: new Date() }).where(eq(lootBoxes.id, msg.lootBoxId))
-
-        // 3. Find the assigned character
-        const charId = box.assignedTo
-        const [char] = await db.select().from(characters).where(eq(characters.id, charId))
-        if (char) {
-          // 4. Append box contents to character's inventory
-          const boxContents = (box.contents as any[]) ?? []
-          const currentInv = (char.inventory as any[]) ?? []
-          
-          // Generate unique IDs for the new items if they don't have them
-          const newItems = boxContents.map(item => ({
-            id: item.id || crypto.randomUUID(),
-            ...item,
-            fromLootBox: true,
-            lootBoxTier: box.tier
-          }))
-
-          const updatedInv = [...currentInv, ...newItems]
-          await db.update(characters)
-            .set({ inventory: updatedInv, updatedAt: new Date() })
-            .where(eq(characters.id, charId))
-
-          // Log the event
-          const itemsList = newItems.map(i => i.name).join(', ')
-          await db.insert(gmLog).values({
-            campaignId,
-            message: `[Loot] ${char.crawlerName} opened a ${box.tier.toUpperCase()} box containing: ${itemsList}`
-          })
-        }
-      }
-      break
-    }
-    case 'announcement':
-      await db.insert(gmLog).values({
-        campaignId,
-        message: `[${msg.label}] ${msg.text}`
-      })
-      break
-    case 'mob_add': {
-      const [f] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
-      const mobs = [...((f?.activeMobs as object[]) ?? []), msg.mob]
-      await db.update(floorState).set({ activeMobs: mobs, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
-      break
-    }
-    case 'mob_remove': {
-      const [f] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
-      const activeMobsList = (f?.activeMobs as Array<{id:string; hp:number; name:string}>) ?? []
-      const originalMob = activeMobsList.find(m => m.id === msg.mobId)
-      
-      const mobs = activeMobsList.filter(m => m.id !== msg.mobId)
-      const updates: any = { activeMobs: mobs, updatedAt: new Date() }
-      
-      // If a mob was already defeated (hp <= 0) when removed, log its bones
-      if (originalMob && originalMob.hp <= 0) {
-        const currentBonePile = (f?.bonePile as string[]) ?? []
-        updates.bonePile = [...currentBonePile, originalMob.name]
-      }
-      
-      await db.update(floorState).set(updates).where(eq(floorState.campaignId, campaignId))
-      break
-    }
-    case 'mob_hp_update': {
-      const [f] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
-      const activeMobsList = (f?.activeMobs as Array<{id:string; hp:number; name:string}>) ?? []
-      const originalMob = activeMobsList.find(m => m.id === msg.mobId)
-      
-      const mobs = activeMobsList.map(m => m.id === msg.mobId ? {...m, hp: msg.hp} : m)
-      const updates: any = { activeMobs: mobs, updatedAt: new Date() }
-      
-      // Add to bone pile if the mob was alive and is now killed
-      if (originalMob && originalMob.hp > 0 && msg.hp <= 0) {
-        const currentBonePile = (f?.bonePile as string[]) ?? []
-        updates.bonePile = [...currentBonePile, originalMob.name]
-      }
-      
-      await db.update(floorState).set(updates).where(eq(floorState.campaignId, campaignId))
-      break
-    }
-    case 'achievement_unlock': {
-      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
-      if (char) {
-        const achievements = [...((char.achievements as object[]) ?? []), msg.achievement]
-        await db.update(characters).set({ achievements, updatedAt: new Date() }).where(eq(characters.id, msg.charId))
-      }
-      break
-    }
-    case 'status_effect_add': {
-      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
-      if (char) {
-        const effects = [...((char.statusEffects as object[]) ?? []), msg.effect]
-        await db.update(characters).set({ statusEffects: effects, updatedAt: new Date() }).where(eq(characters.id, msg.charId))
-      }
-      break
-    }
-    case 'status_effect_remove': {
-      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
-      if (char) {
-        const effects = ((char.statusEffects as Array<{id:string}>) ?? []).filter(e => e.id !== msg.effectId)
-        await db.update(characters).set({ statusEffects: effects, updatedAt: new Date() }).where(eq(characters.id, msg.charId))
-      }
-      break
-    }
-    case 'use_item': {
-      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
-      if (char) {
-        const inv = (char.inventory as Array<{id:string; charges?: number | null}>) ?? []
-        const item = inv.find(i => i.id === msg.itemId)
-        let newInv: typeof inv
-
-        if (item && item.charges != null && item.charges > 1) {
-          newInv = inv.map(i => i.id === msg.itemId ? { ...i, charges: (i.charges ?? 1) - 1 } : i)
-        } else {
-          newInv = inv.filter(i => i.id !== msg.itemId)
-        }
-
-        const updates: Record<string, unknown> = { inventory: newInv, updatedAt: new Date() }
-        if (msg.hpEffect) {
-          const newHp = Math.max(0, Math.min(char.maxHp, char.hp + msg.hpEffect))
-          updates.hp = newHp
-        }
-        if (msg.mpEffect) {
-          const newMp = Math.max(0, Math.min(char.maxMp, char.mp + msg.mpEffect))
-          updates.mp = newMp
-        }
-
-        await db.update(characters).set(updates).where(eq(characters.id, msg.charId))
-      }
-      break
-    }
-    case 'ai_favour_update': {
-      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
-      if (char) {
-        const newFavour = Math.max(0, ((char as any).aiFavour ?? 0) + msg.delta)
-        await db.update(characters)
-          .set({ aiFavour: newFavour, updatedAt: new Date() } as any)
-          .where(eq(characters.id, msg.charId))
-      }
-      break
-    }
-    case 'player_notes_update': {
-      await db.update(characters)
-        .set({ playerNotes: msg.notes, updatedAt: new Date() })
-        .where(eq(characters.id, msg.charId))
-      break
-    }
-    case 'session_start': {
-      await db.update(floorState)
-        .set({ sessionActive: true, updatedAt: new Date() })
-        .where(eq(floorState.campaignId, campaignId))
-      await db.insert(gmLog).values({
-        campaignId,
-        message: '[System] Session started — crawlers can now join.'
-      })
-      break
-    }
-    case 'session_stop': {
-      await db.update(characters).set({ isActive: false, updatedAt: new Date() }).where(eq(characters.campaignId, campaignId))
-      await db.update(floorState)
-        .set({ sessionActive: false, currentRoomData: null, updatedAt: new Date() })
-        .where(eq(floorState.campaignId, campaignId))
-      await db.insert(gmLog).values({
-        campaignId,
-        message: '[System] Session stopped — all crawlers deregistered.'
-      })
-      break
-    }
-    case 'session_reset': {
-      const allChars = await db.select().from(characters).where(eq(characters.campaignId, campaignId))
-      for (const char of allChars) {
-        await db.update(characters)
-          .set({ hp: char.maxHp, mp: char.maxMp, isAlive: true, statusEffects: [], updatedAt: new Date() })
-          .where(eq(characters.id, char.id))
-      }
-      await db.update(floorState)
-        .set({ activeMobs: [], collapseTimerActive: false, collapseTimerSeconds: null, collapseTimerStartedAt: null, roomNumber: 1, currentRoomData: null, bonePile: [], updatedAt: new Date() })
-        .where(eq(floorState.campaignId, campaignId))
-      await db.delete(lootBoxes).where(and(eq(lootBoxes.campaignId, campaignId), ne(lootBoxes.state, 'opened')))
-      
-      // Wipe the GM event log completely for this campaign
-      await db.delete(gmLog).where(eq(gmLog.campaignId, campaignId))
-      
-      // Reset visited and current room flags for all floor plan rooms of this campaign
-      const plans = await db.select().from(floorPlans).where(eq(floorPlans.campaignId, campaignId))
-      const planIds = plans.map(p => p.id)
-      if (planIds.length > 0) {
-        await db.update(floorRooms).set({ isVisited: false, isCurrentRoom: false }).where(inArray(floorRooms.floorPlanId, planIds))
-      }
-
-      // Seed the fresh reset event into the log
-      await db.insert(gmLog).values({
-        campaignId,
-        message: '[System] Session reset — HP/MP restored, status cleared, mobs removed, maps reset.'
-      })
+      await db.delete(lootBoxes).where(eq(lootBoxes.campaignId, campaignId))
+      await log(campaignId, '[SYSTEM] Session reset — Health Bars and Mana restored, conditions cleared.')
       break
     }
     case 'session_snapshot_save': {
       const state = await getFullState(campaignId)
-      await db.insert(sessionSnapshots).values({
-        campaignId,
-        name: msg.name,
-        snapshotData: state as any
-      })
-      await db.insert(gmLog).values({
-        campaignId,
-        message: `[System] Snapshot saved: "${msg.name}"`
-      })
+      await db.insert(sessionSnapshots).values({ campaignId, name: msg.name, snapshotData: state as any })
+      await log(campaignId, `[SNAPSHOT] Saved "${msg.name}".`)
       break
     }
     case 'session_snapshot_load': {
-      const [snap] = await db.select().from(sessionSnapshots).where(and(eq(sessionSnapshots.campaignId, campaignId), eq(sessionSnapshots.id, msg.snapshotId)))
-      if (!snap) break
-      const saved = snap.snapshotData as AppState
-      for (const char of saved.characters) {
-        await db.update(characters)
-          .set({ hp: char.hp, maxHp: char.maxHp, mp: char.mp, maxMp: char.maxMp,
-                 isAlive: char.isAlive, statusEffects: char.statusEffects as any,
-                 inventory: char.inventory as any, achievements: char.achievements as any,
-                 aiFavour: (char as any).aiFavour ?? 0, updatedAt: new Date() })
-          .where(eq(characters.id, char.id))
+      const [snapshot] = await db.select().from(sessionSnapshots).where(eq(sessionSnapshots.id, msg.snapshotId)).limit(1)
+      if (!snapshot) break
+      const state = snapshot.snapshotData as AppState
+      for (const crawler of state.crawlers ?? []) {
+        await updateCrawler(crawler.id, {
+          health: crawler.health,
+          currentMana: crawler.currentMana,
+          conditions: crawler.conditions,
+          isAlive: crawler.isAlive,
+          dyingRoundsRemaining: crawler.dyingRoundsRemaining,
+          level: crawler.level,
+          popularity: crawler.popularity,
+        })
       }
-      await db.update(floorState)
-        .set({ ...saved.floor as any, updatedAt: new Date() })
+      await db
+        .update(floorState)
+        .set({
+          ...normalizeFloor(state.floor),
+          updatedAt: new Date(),
+        } as any)
         .where(eq(floorState.campaignId, campaignId))
-      await db.insert(gmLog).values({
-        campaignId,
-        message: `[System] Snapshot restored: "${snap.name}"`
-      })
-      break
-    }
-    case 'token_move': {
-      if (msg.charId) {
-        await db.update(characters)
-          .set({ tokenPosX: msg.posX, tokenPosY: msg.posY, updatedAt: new Date() })
-          .where(eq(characters.id, msg.charId))
-      } else if (msg.mobId) {
-        const [f] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
-        const mobs = ((f?.activeMobs as Array<{id:string; posX?: number; posY?: number}>) ?? [])
-          .map(m => m.id === msg.mobId ? { ...m, posX: msg.posX, posY: msg.posY } : m)
-        await db.update(floorState).set({ activeMobs: mobs, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
-      }
-      break
-    }
-    case 'hb_damage': {
-      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
-      if (char) {
-        const conMod = statMod(Number((char.stats as Record<string, number>)?.CON ?? 4))
-        const health = ((char.health as HealthSlot[])?.length ? char.health as HealthSlot[] : createHealthBar(conMod))
-        const result = applyDamage(health, msg.damage, msg.bypassDR ? 0 : (msg.dr ?? char.dr ?? 0))
-        const dying = isDying(result.slots)
-        await db.update(characters).set({
-          health: result.slots,
-          dyingRoundsRemaining: dying ? conMod : null,
-          updatedAt: new Date(),
-        }).where(eq(characters.id, msg.charId))
-        await db.insert(gmLog).values({
-          campaignId,
-          message: `[DMG] ${char.crawlerName} took ${msg.damage}${msg.bypassDR ? ' (bypass DR)' : ` (DR ${msg.dr ?? char.dr ?? 0})`} — lost ${result.slotsLost} HB slot${result.slotsLost === 1 ? '' : 's'}`,
-        })
-      }
-      break
-    }
-    case 'hb_heal': {
-      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
-      if (char) {
-        const conMod = statMod(Number((char.stats as Record<string, number>)?.CON ?? 4))
-        const health = ((char.health as HealthSlot[])?.length ? char.health as HealthSlot[] : createHealthBar(conMod))
-        const healed = msg.percent != null ? healPercent(health, msg.percent) : healSlots(health, msg.slots ?? 1)
-        await db.update(characters).set({
-          health: healed.slots,
-          dyingRoundsRemaining: null,
-          isAlive: true,
-          updatedAt: new Date(),
-        }).where(eq(characters.id, msg.charId))
-        await db.insert(gmLog).values({
-          campaignId,
-          message: `[HEAL] ${char.crawlerName} recovered ${healed.healed} HB slot${healed.healed === 1 ? '' : 's'}`,
-        })
-      }
-      break
-    }
-    case 'health_set':
-      await db.update(characters).set({
-        health: msg.health,
-        dyingRoundsRemaining: msg.dyingRoundsRemaining ?? null,
-        updatedAt: new Date(),
-      }).where(eq(characters.id, msg.charId))
-      break
-    case 'condition_add': {
-      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
-      if (char) {
-        const conditions = [...((char.conditions as object[]) ?? []), msg.condition]
-        const statusEffects = [...((char.statusEffects as object[]) ?? []), msg.condition]
-        await db.update(characters).set({ conditions, statusEffects, updatedAt: new Date() }).where(eq(characters.id, msg.charId))
-        await db.insert(gmLog).values({ campaignId, message: `[CONDITION] ${char.crawlerName}: ${msg.condition.name}` })
-      }
-      break
-    }
-    case 'condition_remove': {
-      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
-      if (char) {
-        const conditions = ((char.conditions as Array<{ id: string }>) ?? []).filter((c) => c.id !== msg.conditionId)
-        const statusEffects = ((char.statusEffects as Array<{ id: string }>) ?? []).filter((c) => c.id !== msg.conditionId)
-        await db.update(characters).set({ conditions, statusEffects, updatedAt: new Date() }).where(eq(characters.id, msg.charId))
-      }
-      break
-    }
-    case 'level_up': {
-      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
-      if (char) {
-        const levels = msg.levels ?? 1
-        await db.update(characters).set({
-          level: (char.level ?? 10) + levels,
-          statPointsBanked: (char.statPointsBanked ?? 0) + levels * 3,
-          updatedAt: new Date(),
-        }).where(eq(characters.id, msg.charId))
-        await db.insert(gmLog).values({
-          campaignId,
-          message: `[LEVEL] ${char.crawlerName} reached Level ${(char.level ?? 10) + levels} (+${levels * 3} Stat points)`,
-        })
-      }
-      break
-    }
-    case 'skill_mark': {
-      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
-      if (char) {
-        const skills = ((char.skills as Array<Record<string, unknown>>) ?? []).map((skill) =>
-          skill.id === msg.skillId ? { ...skill, marked: !skill.marked } : skill
-        )
-        await db.update(characters).set({ skills, updatedAt: new Date() }).where(eq(characters.id, msg.charId))
-      }
-      break
-    }
-    case 'skill_advance': {
-      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
-      if (char) {
-        let advanced: string | null = null
-        const skills = ((char.skills as Array<Record<string, unknown>>) ?? []).map((skill) => {
-          if (skill.id !== msg.skillId) return skill
-          const rank = Number(skill.rank ?? skill.level ?? 0)
-          const maxRank = Number(skill.maxRank ?? 15)
-          if (msg.roll >= rank && rank < maxRank) {
-            advanced = String(skill.name)
-            return { ...skill, rank: rank + 1, level: rank + 1, marked: false }
-          }
-          return { ...skill, marked: false }
-        })
-        await db.update(characters).set({ skills, updatedAt: new Date() }).where(eq(characters.id, msg.charId))
-        await db.insert(gmLog).values({
-          campaignId,
-          message: advanced
-            ? `[SKILL] ${char.crawlerName}: ${advanced} advanced (rolled ${msg.roll})`
-            : `[SKILL] ${char.crawlerName}: advancement check failed (rolled ${msg.roll})`,
-        })
-      }
-      break
-    }
-    case 'rest': {
-      const [char] = await db.select().from(characters).where(eq(characters.id, msg.charId))
-      if (char) {
-        const conMod = statMod(Number((char.stats as Record<string, number>)?.CON ?? 4))
-        const health = ((char.health as HealthSlot[])?.length ? char.health as HealthSlot[] : createHealthBar(conMod))
-        const maxMana = char.maxMp || Number((char.stats as Record<string, number>)?.INT ?? 0)
-        let result
-        if (msg.kind === 'short') result = shortRest(health, char.mp, maxMana)
-        else if (msg.kind === 'long') result = longRest(health, maxMana)
-        else if (msg.kind === 'fullDay') result = fullDayRest(health, maxMana)
-        else {
-          const hour = restHour(health, char.mp, maxMana)
-          result = { health: hour.health, mana: hour.mana, removesFatigued: false, recoversLongTermInjuries: false }
-        }
-        let conditions = (char.conditions as Array<{ name?: string }>) ?? []
-        if (result.removesFatigued) conditions = conditions.filter((c) => c.name !== 'Fatigued')
-        if (msg.kind === 'short') conditions = conditions.filter((c) => c.name !== 'Minor Injury')
-        else if (msg.kind === 'long') conditions = conditions.filter((c) => !['Minor Injury', 'Major Injury', 'Long-Term Minor Injury'].includes(c.name ?? ''))
-        else if (msg.kind === 'fullDay') conditions = conditions.filter((c) => !(c.name ?? '').toLowerCase().includes('injury'))
-        await db.update(characters).set({
-          health: result.health,
-          mp: result.mana,
-          maxMp: maxMana,
-          conditions,
-          statusEffects: conditions,
-          updatedAt: new Date(),
-        }).where(eq(characters.id, msg.charId))
-        await db.insert(gmLog).values({
-          campaignId,
-          message: `[REST] ${char.crawlerName}: ${msg.kind} rest — ${result.health.filter((slot) => !slot.marked).length}/${result.health.length} HB, ${result.mana} MP`,
-        })
-      }
+      await log(campaignId, `[SNAPSHOT] Restored "${snapshot.name}".`)
       break
     }
     case 'check_roll': {
-      const payload = msg.result as Record<string, unknown>
-      await db.insert(gmLog).values({
+      const [floor] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
+      const rolls = Array.isArray(floor?.rolls) ? (floor.rolls as RollLogEntry[]) : []
+      const next = [...rolls, msg.result].slice(-50)
+      await db.update(floorState).set({ rolls: next, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
+      await log(
         campaignId,
-        message: `[ROLL] ${String(payload.actor ?? 'Crawler')} — ${String(payload.label ?? 'Check')}: ${String(payload.total ?? '?')} vs ${String(payload.difficulty ?? '?')} (${String(payload.degree ?? '')})`,
-      })
+        `[ROLL] ${msg.result.actor} — ${msg.result.label}: ${msg.result.total} vs ${msg.result.difficulty} (${msg.result.degree}).`,
+      )
       break
     }
-    case 'encounter_update':
-      await db.update(floorState).set({ encounter: msg.encounter, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
-      break
-    case 'mob_damage': {
-      const [f] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
-      const mobs = ((f?.activeMobs as Array<Record<string, unknown>>) ?? []).map((mob) => {
-        if (mob.id !== msg.mobId) return mob
-        const slotValue = Number(mob.healthSlotValue ?? 1)
-        const effective = Math.max(0, msg.damage - (msg.dr ?? Number(mob.dr ?? 0)))
-        const slotsLost = slotValue > 0 ? Math.floor(effective / slotValue) : 0
-        if (typeof mob.markedSlots === 'number') {
-          const nextMarked = Math.min(Number(mob.healthSlots ?? 10), mob.markedSlots + slotsLost)
-          const totalSlots = Number(mob.healthSlots ?? 10)
-          return {
-            ...mob,
-            markedSlots: nextMarked,
-            hp: Math.max(0, (totalSlots - nextMarked) * slotValue),
-            maxHp: totalSlots * slotValue,
-          }
-        }
-        return { ...mob, hp: Math.max(0, Number(mob.hp ?? 0) - effective) }
-      })
-      await db.update(floorState).set({ activeMobs: mobs, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
+    case 'achievement_unlock': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      await updateCrawler(crawler.id, { achievements: [...crawler.achievements, msg.achievement] })
       break
     }
-    case 'mob_heal': {
-      const [f] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
-      const mobs = ((f?.activeMobs as Array<Record<string, unknown>>) ?? []).map((mob) => {
-        if (mob.id !== msg.mobId) return mob
-        if (typeof mob.markedSlots === 'number') {
-          const nextMarked = Math.max(0, mob.markedSlots - Math.max(0, msg.slots))
-          const totalSlots = Number(mob.healthSlots ?? 10)
-          const slotValue = Number(mob.healthSlotValue ?? 1)
-          return {
-            ...mob,
-            markedSlots: nextMarked,
-            hp: Math.max(0, (totalSlots - nextMarked) * slotValue),
-            maxHp: totalSlots * slotValue,
-          }
-        }
-        return { ...mob, hp: Math.min(Number(mob.maxHp ?? 0), Number(mob.hp ?? 0) + msg.slots) }
-      })
-      await db.update(floorState).set({ activeMobs: mobs, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
+    case 'sponsor_set': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const sponsors = [...crawler.sponsors.filter((s) => s.id !== msg.sponsor.id), msg.sponsor]
+      await updateCrawler(crawler.id, { sponsors })
       break
     }
-    case 'clock_update':
-      await db.update(floorState).set({
-        ...(msg.dungeonDay != null ? { dungeonDay: msg.dungeonDay } : {}),
-        ...(msg.dungeonHour != null ? { dungeonHour: msg.dungeonHour } : {}),
-        ...(msg.floorDurationHours != null ? { floorDurationHours: msg.floorDurationHours } : {}),
-        ...(msg.safeRoom != null ? { safeRoom: msg.safeRoom } : {}),
-        updatedAt: new Date(),
-      }).where(eq(floorState.campaignId, campaignId))
+    case 'announcement': {
+      await log(campaignId, `[${msg.label}] ${msg.text}`)
       break
+    }
     default:
       break
   }

@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { db } from '../db/client.js'
-import { campaigns, floorState } from '../db/schema.js'
+import { campaigns, floorState, users } from '../db/schema.js'
 import { eq, and } from 'drizzle-orm'
 import { verify } from 'hono/jwt'
 
@@ -18,7 +18,11 @@ async function authenticateGM(c: any): Promise<string | null> {
   const token = authHeader.split(' ')[1]
   try {
     const payload = await verify(token, JWT_SECRET, 'HS256')
-    return payload.sub as string
+    const sub = payload.sub as string
+    // A valid signature is not enough: the account may have been removed when
+    // the database was reset. Treat that as an invalid session, not a 500.
+    const [user] = await db.select({ id: users.id }).from(users).where(eq(users.id, sub)).limit(1)
+    return user ? sub : null
   } catch (err) {
     return null
   }
@@ -169,7 +173,7 @@ campaignsRouter.post('/', async (c) => {
         floorNumber: rulesetPreset === 'classic-fantasy' ? 1 : 3,
         neighbourhoodName: rulesetPreset === 'classic-fantasy' ? 'The Dungeon Entrance' : 'The Over City',
         roomNumber: 1,
-        roomTarget: 10,
+        roomTarget: rulesetPreset === 'classic-fantasy' ? 10 : 12,
         roomDescription:
           rulesetPreset === 'classic-fantasy'
             ? 'Welcome to your brand new campaign!'
