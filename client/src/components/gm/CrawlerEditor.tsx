@@ -72,14 +72,46 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
   }
 
   const setGear = (slot: GearSlot, item: GearItem | null) => {
-    setDraft((current) => ({ ...current, gear: { ...current.gear, [slot]: item } }))
+    setDraft((current) => {
+      const previous = current.gear[slot] ?? null
+      const inventory =
+        previous && !current.inventory.some((entry) => entry.id === previous.id)
+          ? [...current.inventory, previous]
+          : current.inventory
+      return { ...current, inventory, gear: { ...current.gear, [slot]: item } }
+    })
+  }
+
+  const setHotlist = (index: number, item: GearItem | null) => {
+    setDraft((current) => {
+      const previous = current.hotlist[index] ?? null
+      const inventory =
+        previous && !current.inventory.some((entry) => entry.id === previous.id)
+          ? [...current.inventory, previous]
+          : current.inventory
+      const hotlist = [...current.hotlist]
+      while (hotlist.length < 6) hotlist.push(null)
+      hotlist[index] = item
+      return { ...current, inventory, hotlist }
+    })
   }
 
   const setItem = (id: string, values: Partial<GearItem>) => {
-    setDraft((current) => ({
-      ...current,
-      inventory: current.inventory.map((item) => (item.id === id ? { ...item, ...values } : item)),
-    }))
+    setDraft((current) => {
+      const updatedInventory = current.inventory.map((item) =>
+        item.id === id ? { ...item, ...values } : item,
+      )
+      const updatedGear = Object.fromEntries(
+        Object.entries(current.gear).map(([slot, item]) => [
+          slot,
+          item?.id === id ? { ...item, ...values } : item,
+        ]),
+      ) as Crawler['gear']
+      const updatedHotlist = current.hotlist.map((item) =>
+        item?.id === id ? { ...item, ...values } : item,
+      )
+      return { ...current, inventory: updatedInventory, gear: updatedGear, hotlist: updatedHotlist }
+    })
   }
 
   const save = async () => {
@@ -338,10 +370,7 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
                       value={draft.hotlist[index]?.id ?? ''}
                       onChange={(e) => {
                         const item = draft.inventory.find((entry) => entry.id === e.target.value) ?? null
-                        const hotlist = [...draft.hotlist]
-                        while (hotlist.length < 6) hotlist.push(null)
-                        hotlist[index] = item
-                        patch({ hotlist })
+                        setHotlist(index, item)
                       }}
                       className={inputClass}
                     >

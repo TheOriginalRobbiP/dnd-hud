@@ -364,6 +364,17 @@ function buildSheet(draft: Draft) {
     charges: 1,
     quantity: 1,
   }
+  const manaPotion = potionCount > 0
+    ? {
+        ...healingPotions,
+        id: crypto.randomUUID(),
+        name: 'Mana Potion',
+        description: 'Fully restores Mana.',
+        quantity: potionCount,
+        restoreMana: 10,
+        fullMana: true,
+      }
+    : null
 
   const item = {
     id: crypto.randomUUID(),
@@ -383,9 +394,7 @@ function buildSheet(draft: Draft) {
   const hotlist = [
     weaponItem,
     healItem,
-    ...(potionCount > 0
-      ? [{ ...healingPotions, id: crypto.randomUUID(), name: 'Mana Potion', description: 'Fully restores Mana.', quantity: potionCount }]
-      : []),
+    ...(manaPotion ? [manaPotion] : []),
     healingPotions,
     null,
     null,
@@ -393,7 +402,7 @@ function buildSheet(draft: Draft) {
     null,
     null,
     null,
-  ].slice(0, 10)
+  ].slice(0, 6)
 
   const popularity = startingPopularity(stats)
   const officialStats = {
@@ -431,38 +440,14 @@ function buildSheet(draft: Draft) {
       hands: weaponItem,
       torso: armorItem,
     },
-    hotlist: hotlist.slice(0, 6),
+    hotlist,
     inventory: [
-      {
-        ...item,
-        isEquipped: false,
-        equippedSlot: null,
-        fromLootBox: false,
-        lootBoxTier: null,
-      },
-      {
-        ...healingPotions,
-        id: crypto.randomUUID(),
-        isEquipped: false,
-        equippedSlot: null,
-        fromLootBox: false,
-        lootBoxTier: null,
-      },
-      ...(potionCount > 0
-        ? [{
-            ...healingPotions,
-            id: crypto.randomUUID(),
-            name: 'Mana Potion',
-            description: 'Fully restores Mana.',
-            quantity: potionCount,
-            restoreMana: 10,
-            fullMana: true,
-            isEquipped: false,
-            equippedSlot: null,
-            fromLootBox: false,
-            lootBoxTier: null,
-          }]
-        : []),
+      weaponItem,
+      armorItem,
+      healItem,
+      item,
+      healingPotions,
+      ...(manaPotion ? [manaPotion] : []),
     ],
     conditions: [],
     achievements: [],

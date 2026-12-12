@@ -16,7 +16,7 @@ import {
 } from '../shared/rules/health.js'
 import { statMod, statMods } from '../shared/rules/stats.js'
 import { skillAdvancementCheck } from '../shared/rules/advancement.js'
-import type { HealthSlot, Skill, GearItem, Condition, RollLogEntry, Stats } from '../shared/types.js'
+import type { HealthSlot, Skill, GearItem, GearSlot, Condition, RollLogEntry, Stats } from '../shared/types.js'
 
 const SANDBOX_CAMPAIGN_ID = '00000000-0000-0000-0000-000000000000'
 const STAT_KEYS = ['STR', 'DEX', 'CON', 'INT', 'CHA'] as const
@@ -182,11 +182,26 @@ async function log(campaignId: string, message: string) {
   await db.insert(gmLog).values({ campaignId, message })
 }
 
-function findGearSlot(gear: Record<string, GearItem | null>, itemId: string): string | null {
+function findGearSlot(gear: Partial<Record<GearSlot, GearItem | null>>, itemId: string): GearSlot | null {
   for (const [slot, item] of Object.entries(gear)) {
-    if (item?.id === itemId) return slot
+    if (item?.id === itemId) return slot as GearSlot
   }
   return null
+}
+
+/** Keep equipped/hotlisted items recoverable by ensuring they also live in inventory. */
+function withItemInInventory(inventory: GearItem[], item: GearItem | null | undefined): GearItem[] {
+  if (!item) return inventory
+  if (inventory.some((entry) => entry.id === item.id)) return inventory
+  return [...inventory, item]
+}
+
+function withoutItemReferences(crawler: Crawler, itemId: string) {
+  const hotlist = crawler.hotlist.map((entry) => (entry?.id === itemId ? null : entry))
+  const gear = Object.fromEntries(
+    Object.entries(crawler.gear).map(([slot, item]) => [slot, item?.id === itemId ? null : item]),
+  ) as Crawler['gear']
+  return { hotlist, gear }
 }
 
 export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_CAMPAIGN_ID): Promise<void> {
@@ -345,8 +360,12 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
       if (!crawler) break
       const item = crawler.inventory.find((entry) => entry.id === msg.itemId)
       if (!item) break
+      // Moving the previously equipped item back into inventory prevents it
+      // disappearing when the slot is overwritten.
+      const previous = crawler.gear[msg.slot] ?? null
+      const inventory = withItemInInventory(crawler.inventory, previous)
       const gear = { ...crawler.gear, [msg.slot]: item }
-      await updateCrawler(crawler.id, { gear })
+      await updateCrawler(crawler.id, { gear, inventory })
       break
     }
     case 'unequip_item': {
@@ -354,8 +373,10 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
       if (!crawler) break
       const slot = findGearSlot(crawler.gear, msg.itemId)
       if (!slot) break
+      const item = crawler.gear[slot] ?? null
+      const inventory = withItemInInventory(crawler.inventory, item)
       const gear = { ...crawler.gear, [slot]: null }
-      await updateCrawler(crawler.id, { gear })
+      await updateCrawler(crawler.id, { gear, inventory })
       break
     }
     case 'use_item': {
@@ -386,10 +407,12 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
           inventory = inventory.filter((entry) => entry.id !== item.id)
         }
       }
+      const stillOwned = inventory.some((entry) => entry.id === item.id)
       await updateCrawler(crawler.id, {
         health: healed.slots,
         currentMana,
         inventory,
+        ...(stillOwned ? {} : withoutItemReferences(crawler, item.id)),
         isAlive: true,
         dyingRoundsRemaining: null,
       })
@@ -402,11 +425,14 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
     case 'hotlist_set': {
       const crawler = await getCrawler(campaignId, msg.charId)
       if (!crawler) break
+      const index = Math.max(0, Math.min(5, msg.index))
       const item = crawler.inventory.find((entry) => entry.id === msg.itemId) ?? null
+      const previous = crawler.hotlist[index] ?? null
+      const inventory = withItemInInventory(crawler.inventory, previous)
       const hotlist = [...crawler.hotlist]
       while (hotlist.length < 6) hotlist.push(null)
-      hotlist[Math.max(0, Math.min(5, msg.index))] = item
-      await updateCrawler(crawler.id, { hotlist })
+      hotlist[index] = item
+      await updateCrawler(crawler.id, { hotlist, inventory })
       break
     }
     case 'notes_update': {
