@@ -388,6 +388,7 @@ function CrawlerCard({
       description: template.description,
       duration: template.duration,
       stackable: template.stackable,
+      tickDamage: template.tickDamage,
     }
     send({ type: 'condition_add', charId: crawler.id, condition })
   }

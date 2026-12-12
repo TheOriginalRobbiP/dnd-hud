@@ -1,4 +1,4 @@
-import type { ConditionKind } from '../types.js'
+import type { ConditionKind, ConditionTickDamage } from '../types.js'
 
 export interface ConditionTemplate {
   name: string
@@ -6,6 +6,7 @@ export interface ConditionTemplate {
   description: string
   duration: string
   stackable?: boolean
+  tickDamage?: ConditionTickDamage
 }
 
 /** Table 11: Debuffs (p. 97), plus the common Buffs and Injuries from p. 95–96. */
@@ -23,18 +24,21 @@ export const CONDITION_TEMPLATES: ConditionTemplate[] = [
     description: 'Take 1d6+F damage at the end of each round.',
     duration: 'Until cured with a bandage or a First Aid Skill Check',
     stackable: true,
+    tickDamage: { dice: '1d6', addFloor: true },
   },
   {
     name: 'Burned',
     kind: 'debuff',
     description: 'Take 1d10+F Fire damage at the end of each round. As an Action, make a Dex Stat Check to extinguish the flames.',
     duration: 'Until the end of combat or 5 minutes',
+    tickDamage: { dice: '1d10', type: 'Fire', addFloor: true },
   },
   {
     name: 'Drowning',
     kind: 'debuff',
     description: 'Take 1d6+F damage at the end of each round.',
     duration: 'Until your head is above water',
+    tickDamage: { dice: '1d6', addFloor: true },
   },
   {
     name: 'Dying',
@@ -97,6 +101,7 @@ export const CONDITION_TEMPLATES: ConditionTemplate[] = [
     description: 'Take 1d8+F Poison damage at the end of each round.',
     duration: 'Until treated with an antidote',
     stackable: true,
+    tickDamage: { dice: '1d8', type: 'Poison', addFloor: true },
   },
   {
     name: 'Paralyzed',
@@ -115,6 +120,7 @@ export const CONDITION_TEMPLATES: ConditionTemplate[] = [
     kind: 'debuff',
     description: 'You are Staggered and take 1d10+F Poison damage at the end of each round.',
     duration: 'As Staggered, and the damage continues until healed',
+    tickDamage: { dice: '1d10', type: 'Poison', addFloor: true },
   },
   {
     name: 'Shit-Faced',
@@ -246,4 +252,23 @@ export const CONDITION_BY_NAME: Record<string, ConditionTemplate> = Object.fromE
 
 export function findCondition(name: string): ConditionTemplate | undefined {
   return CONDITION_BY_NAME[name.toLowerCase()]
+}
+
+/** Structured tick damage for a stored condition, falling back to its template. */
+export function conditionTickDamage(condition: {
+  name: string
+  tickDamage?: ConditionTickDamage
+}): ConditionTickDamage | undefined {
+  return condition.tickDamage ?? CONDITION_BY_NAME[condition.name.toLowerCase()]?.tickDamage
+}
+
+/** Human-readable formula for the end-of-round tick, e.g. "1d6+3 Fire". */
+export function conditionTickLabel(
+  condition: { name: string; tickDamage?: ConditionTickDamage },
+  floor: number,
+): string | null {
+  const tick = conditionTickDamage(condition)
+  if (!tick) return null
+  const bonus = tick.addFloor ? `+${floor}` : ''
+  return `${tick.dice}${bonus}${tick.type ? ` ${tick.type}` : ''}`
 }

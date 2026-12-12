@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { AppState, CombatState, Condition, MobStatBlock, WSMessage } from '../../types'
 import { statMod } from '../../shared/rules/stats'
-import { CONDITION_TEMPLATES } from '../../shared/data/conditions'
+import { CONDITION_TEMPLATES, conditionTickDamage, conditionTickLabel } from '../../shared/data/conditions'
 import { HealthSlots } from '../shared/HealthSlots'
 import { AttackModal, type AttackTarget } from './AttackModal'
 
@@ -137,10 +137,23 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
       description: template.description,
       duration: template.duration,
       stackable: template.stackable,
+      tickDamage: template.tickDamage,
       rounds: Math.max(1, conditionRounds),
     }
     send({ type: 'condition_add', charId: currentCrawler.id, condition })
   }
+
+  const tickPreview = activeCrawlers
+    .map((crawler) => ({
+      crawler,
+      ticks: crawler.conditions
+        .map((condition) => ({
+          condition,
+          label: conditionTickLabel(condition, state.floor.floorNumber),
+        }))
+        .filter((entry): entry is { condition: Condition; label: string } => Boolean(entry.label)),
+    }))
+    .filter((entry) => entry.ticks.length > 0)
 
   if (!combat?.active) {
     return (
@@ -218,6 +231,25 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
         </div>
       </div>
 
+      {tickPreview.length > 0 && (
+        <div className="border border-amber-900 bg-amber-950/10 p-3">
+          <div className="font-hud text-xs text-amber-400 tracking-widest mb-1">
+            END-OF-ROUND CONDITION DAMAGE
+          </div>
+          <div className="flex flex-col gap-1">
+            {tickPreview.map(({ crawler, ticks }) => (
+              <div key={crawler.id} className="font-hud text-xs text-hud-muted">
+                <span className="text-hud-text">{crawler.crawlerName}</span>{' '}
+                {ticks.map(({ condition, label }) => `${condition.name} ${label}`).join(' · ')}
+              </div>
+            ))}
+          </div>
+          <div className="font-hud text-[0.6875rem] text-hud-muted mt-1">
+            Applied automatically when the round ends. DR applies unless the condition bypasses it.
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 xl:grid-cols-[320px_1fr] gap-4">
         <div className="border border-hud-border bg-hud-panel p-3">
           <div className="font-hud text-xs text-hud-muted tracking-widest mb-2">TURN ORDER</div>
@@ -274,9 +306,14 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
                     <button
                       key={condition.id}
                       onClick={() => send({ type: 'condition_remove', charId: currentCrawler.id, conditionId: condition.id })}
+                      title={
+                        conditionTickDamage(condition)
+                          ? `Ticks at end of round: ${conditionTickLabel(condition, state.floor.floorNumber)}`
+                          : 'Remove condition'
+                      }
                       className={`font-hud text-xs border px-2 py-0.5 ${condition.kind === 'buff' ? 'border-green-800 text-green-400' : 'border-red-900 text-red-400'}`}
                     >
-                      {condition.name}{condition.rounds != null ? ` (${condition.rounds}r)` : ''} ✕
+                      {condition.name}{condition.rounds != null ? ` (${condition.rounds}r)` : ''}{conditionTickDamage(condition) ? ' ↻' : ''} ✕
                     </button>
                   ))}
                 </div>

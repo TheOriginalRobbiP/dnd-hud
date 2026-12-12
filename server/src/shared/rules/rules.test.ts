@@ -19,6 +19,8 @@ import { skillAdvancementCheck, grindLevelProgress, crawlerKillLevels } from './
 import { cameraPlayOutcome } from './popularity.js'
 import { parseBenefitBonuses } from './creation.js'
 import { equippedDr, equippedStatBonuses, enhancedStatsFromGear, healthAtConMod, totalDr } from './gear.js'
+import { rollDice } from './dice.js'
+import { conditionTickDamage, conditionTickLabel } from '../data/conditions.js'
 import { orderBoxesForOpening } from './loot.js'
 import {
   CHILDHOOD_BACKGROUNDS,
@@ -313,5 +315,35 @@ describe('equipped gear bonuses', () => {
     expect(equippedDr({ torso, head: torso })).toBe(3)
     expect(totalDr(4, { torso, head: helm })).toBe(9)
     expect(totalDr(4, {})).toBe(4)
+  })
+})
+
+describe('condition ticks', () => {
+  it('rolls dice with a flat bonus', () => {
+    const roll = rollDice('1d6', 3)
+    expect(roll.rolls).toHaveLength(1)
+    expect(roll.rolls[0]).toBeGreaterThanOrEqual(1)
+    expect(roll.rolls[0]).toBeLessThanOrEqual(6)
+    expect(roll.total).toBe(roll.rolls[0] + 3)
+    expect(roll.modifier).toBe(3)
+  })
+
+  it('parses multi-dice formulas', () => {
+    const roll = rollDice('2d4+1')
+    expect(roll.rolls).toHaveLength(2)
+    expect(roll.total).toBe(roll.rolls[0] + roll.rolls[1] + 1)
+  })
+
+  it('finds tick metadata by template name and honours overrides', () => {
+    expect(conditionTickDamage({ name: 'Blood Trail' })).toEqual({ dice: '1d6', addFloor: true })
+    expect(conditionTickDamage({ name: 'Burned' })?.type).toBe('Fire')
+    expect(conditionTickDamage({ name: 'Blinded' })).toBeUndefined()
+    expect(conditionTickDamage({ name: 'Custom', tickDamage: { dice: '2d4' } })).toEqual({ dice: '2d4' })
+  })
+
+  it('labels the tick formula with the floor bonus', () => {
+    expect(conditionTickLabel({ name: 'Burned' }, 3)).toBe('1d10+3 Fire')
+    expect(conditionTickLabel({ name: 'Blood Trail' }, 3)).toBe('1d6+3')
+    expect(conditionTickLabel({ name: 'Blinded' }, 3)).toBeNull()
   })
 })

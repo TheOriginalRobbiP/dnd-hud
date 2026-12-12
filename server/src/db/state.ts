@@ -16,6 +16,8 @@ import {
 } from '../shared/rules/health.js'
 import { statMod, statMods } from '../shared/rules/stats.js'
 import { deriveEquippedStats, healthAtConMod, totalDr } from '../shared/rules/gear.js'
+import { rollDice } from '../shared/rules/dice.js'
+import { conditionTickDamage } from '../shared/data/conditions.js'
 import { skillAdvancementCadence, skillAdvancementCheck, twoHourLevelUp } from '../shared/rules/advancement.js'
 import type { HealthSlot, Skill, GearItem, GearSlot, Condition, RollLogEntry, Stats } from '../shared/types.js'
 
@@ -763,18 +765,54 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
       }
       await db.update(floorState).set({ encounter, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
 
-      // Tick numeric condition durations at the end of the round.
+      // Apply end-of-round condition damage, then tick durations.
       const rows = await db.select().from(crawlers).where(eq(crawlers.campaignId, campaignId))
+      const floorNumber = Number(floor?.floorNumber ?? 3)
       for (const row of rows) {
         const crawler = normalizeCrawler(row)
-        const hasTicking = crawler.conditions.some((condition) => condition.rounds != null)
-        if (!hasTicking) continue
-        const conditions = crawler.conditions
+        const ticking = crawler.conditions.filter((condition) => conditionTickDamage(condition))
+        const hasTimed = crawler.conditions.some((condition) => condition.rounds != null)
+        if (!hasTimed && ticking.length === 0) continue
+
+        let health = ensureHealth(crawler)
+        let isAlive = crawler.isAlive
+        let dyingRoundsRemaining = crawler.dyingRoundsRemaining
+
+        for (const condition of ticking) {
+          const tick = conditionTickDamage(condition)!
+          const roll = rollDice(tick.dice, tick.addFloor ? floorNumber : 0)
+          const dr = tick.bypassDR ? 0 : crawler.dr ?? 0
+          const result = applyDamage(health, roll.total, dr)
+          health = result.slots
+          const dying = isDying(health)
+          isAlive = !dying || isAlive
+          dyingRoundsRemaining = dying ? conMod(crawler) : null
+          const typeLabel = tick.type ? ` ${tick.type}` : ''
+          await log(
+            campaignId,
+            `[CONDITION] ${crawler.crawlerName} - ${condition.name}: ${roll.total}${typeLabel} damage` +
+              (dr > 0 ? ` (DR ${dr})` : '') +
+              ` - ${result.slotsLost} slot${result.slotsLost === 1 ? '' : 's'} lost.`,
+          )
+        }
+
+        const nextConditions = crawler.conditions
           .map((condition) =>
             condition.rounds != null ? { ...condition, rounds: condition.rounds - 1 } : condition,
           )
           .filter((condition) => condition.rounds == null || condition.rounds > 0)
-        await updateCrawler(crawler.id, { conditions })
+        const expired = crawler.conditions.filter(
+          (condition) => condition.rounds != null && condition.rounds - 1 <= 0,
+        )
+
+        await updateCrawler(crawler.id, {
+          conditions: nextConditions,
+          ...(ticking.length > 0 ? { health, isAlive, dyingRoundsRemaining } : {}),
+        })
+
+        for (const condition of expired) {
+          await log(campaignId, `[CONDITION] ${crawler.crawlerName} - ${condition.name} expired.`)
+        }
       }
       break
     }

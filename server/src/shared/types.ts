@@ -115,6 +115,16 @@ export interface HealthSlot {
   marked: boolean
 }
 
+export interface ConditionTickDamage {
+  /** Dice rolled at the end of each round, e.g. 1d6. */
+  dice: string
+  type?: DamageType
+  /** Add the dungeon floor number to the roll, as in 1d6+F. */
+  addFloor?: boolean
+  /** Ignore the crawler's DR for this tick. */
+  bypassDR?: boolean
+}
+
 export interface Condition {
   id: string
   name: string
@@ -126,6 +136,8 @@ export interface Condition {
   source?: string
   /** Optional numeric duration for automatic end-of-round ticking. */
   rounds?: number
+  /** Structured end-of-round damage, applied automatically in combat. */
+  tickDamage?: ConditionTickDamage
 }
 
 export interface GearItem {
