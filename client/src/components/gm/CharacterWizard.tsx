@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { Stats, Skill } from '../../../../server/src/shared/types'
+import type { Stats, Skill } from '../../shared/types'
 import {
   ADOLESCENCE_BACKGROUNDS,
   CAREER_BACKGROUNDS,
@@ -14,24 +14,24 @@ import {
   STARTING_LOOT,
   type BackgroundRow,
   type ExperienceRow,
-} from '../../../../server/src/shared/data/creation'
+} from '../../shared/data/creation'
 import {
   ATTACK_SPELLS,
   HAND_TO_HAND_EFFECTS,
   HAND_TO_HAND_SKILLS,
   WEAPON_SKILLS,
   skillMeta,
-} from '../../../../server/src/shared/data/skill-meta'
-import { CLASSES, RACES } from '../../../../server/src/shared/data/catalogue'
-import { statMod, statMods, startingPopularity, STANDARD_ARRAY } from '../../../../server/src/shared/rules/stats'
-import { createHealthBar } from '../../../../server/src/shared/rules/health'
+} from '../../shared/data/skill-meta'
+import { CLASSES, RACES } from '../../shared/data/catalogue'
+import { statMod, statMods, startingPopularity, STANDARD_ARRAY } from '../../shared/rules/stats'
+import { createHealthBar } from '../../shared/rules/health'
 import {
   applyStatBonuses,
   d2,
   d4,
   parseBenefitBonuses,
   rollExperienceRanks,
-} from '../../../../server/src/shared/rules/creation'
+} from '../../shared/rules/creation'
 
 type Step = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
 

@@ -47,7 +47,6 @@ services:
       - ./client/tailwind.config.js:/app/client/tailwind.config.js
       - ./client/postcss.config.js:/app/client/postcss.config.js
       - ./client/vite.config.ts:/app/client/vite.config.ts
-      - ./server/src/shared:/app/server/src/shared
     ports:
       - "5173:5173"
     depends_on:

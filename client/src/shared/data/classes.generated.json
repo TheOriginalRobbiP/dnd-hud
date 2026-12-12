@@ -1,0 +1,812 @@
+[
+  {
+    "name": "Boring Ol' Arcanist",
+    "classType": "Arcanist",
+    "description": "their crafting recipes and are often willing to pay handsomely for new recipes in their particular fields of expertise.",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Intelligence",
+      "+2 Dexterity",
+      "+5 Arcane Skill",
+      "+3 Salvage Skill",
+      "+2 in a crafting Skill of your choice",
+      "+1 in a crafting Skill of your choice",
+      "Tier 1 Arcanist table",
+      "Arcane and one crafting Skill can be raised to Rank 20 Alchemist"
+    ]
+  },
+  {
+    "name": "Alchemist",
+    "classType": "Arcanist",
+    "description": "• +1 in a crafting Skill of your choice • Tier 1 Arcanist table • Arcane and one crafting Skill can be raised to Rank 20",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Constitution and Intelligence",
+      "+5 Alchemy Skill",
+      "+3 Infusion Skill",
+      "Immunity to Poison",
+      "Tier 1 Alchemy table",
+      "At the end of each floor, add 1 to your Skill Advancement Checks for Alchemy and Infusion",
+      "Alchemy Skill can be raised to Rank 20 Douchy Wizard School Wand-Maker"
+    ]
+  },
+  {
+    "name": "Douchy Wizard School Wand-Maker",
+    "classType": "Arcanist",
+    "description": "• At the end of each floor, add 1 to your Skill • Alchemy Skill can be raised to Rank 20",
+    "prerequisites": "",
+    "benefits": [
+      "+5 Intelligence",
+      "+1 Strength and Dexterity",
+      "−2 Charisma",
+      "+5 Arcane Skill",
+      "+2 Lore, Negotiation, and Salvage Skills",
+      "Tier-1 crafting table of your choice",
+      "Arcanist Skill can be raised to Rank 20",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Infernocrafter"
+    ]
+  },
+  {
+    "name": "Infernocrafter",
+    "classType": "Arcanist",
+    "description": "• Tier-1 crafting table of your choice • Arcanist Skill can be raised to Rank 20 • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Strength and Constitution",
+      "+1 Dexterity",
+      "+5 Arcane Skill",
+      "+3 Smithing Skill",
+      "Resistance to Fire damage",
+      "Tier 1 Arcanist table",
+      "Tier 1 Smithing table",
+      "Arcane Skill can be raised to Rank 20 Prison Tattoo Artist"
+    ]
+  },
+  {
+    "name": "Prison Tattoo Artist",
+    "classType": "Arcanist",
+    "description": "• Tier 1 Arcanist table • Tier 1 Smithing table • Arcane Skill can be raised to Rank 20",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Constitution and Dexterity",
+      "+2 Intelligence",
+      "+5 Tattoo Artistry Skill",
+      "+3 Calligraphy Skill",
+      "+2 Dagger Skill",
+      "Tier 1 Tattoo chair (table)",
+      "Tattoo Artistry Skill can be raised to Rank 20",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Barbarians are lightly-armored, rage-filled warriors. Many can harness that rage to gain special abilities. Others are just pretty good at smashing things. Many have thick, incomprehensible accents and are just better off shouting at you instead of trying to hold a civil conversation. Talking generally isn't their strong suit anyway - just give them something to smash. 3CHAPTER 3: CHARACTER CREATIONCHAPTER 3: CHARACTER CREATION Boring Ol' Barbarian"
+    ]
+  },
+  {
+    "name": "Boring Ol' Barbarian",
+    "classType": "Barbarian",
+    "description": "civil conversation. Talking generally isn't their strong suit anyway - just give them something to smash. 3CHAPTER 3: CHARACTER CREATIONCHAPTER 3: CHARACTER CREATION",
+    "prerequisites": "",
+    "benefits": [
+      "+6 Strength",
+      "+5 Constitution",
+      "+3 in a Weapon Skill of your choice",
+      "+2 Endurance Skill",
+      "+1 Intimidate Skill",
+      "Rage (Benefit): Your melee attacks deal +1 damage for each Health Bar slot you have lost",
+      "+2 DR Buff Gladiator"
+    ]
+  },
+  {
+    "name": "Gladiator",
+    "classType": "Barbarian, Bard",
+    "description": "• Rage (Benefit): Your melee attacks deal +1 damage for each Health Bar slot you have lost • +2 DR Buff",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Strength, Constitution, and Charisma",
+      "+2 in a Weapon Skill of your choice",
+      "+2 Performance and Intimidation Skills",
+      "+1 Attack of Opportunity Skill",
+      "Rage (Benefit): Your melee attacks deal +1 damage for each Health Bar slot you have lost",
+      "+1 DR Buff",
+      "Once per combat, after you kill an enemy, you can make an Unopposed Performance Skill Check. On an Amazing Success or better, gain +1 Popularity",
+      "One Weapon Skill can be raised to Rank 20 Harii"
+    ]
+  },
+  {
+    "name": "Harii",
+    "classType": "Barbarian, Rogue",
+    "description": "make an Unopposed Performance Skill Check. On an Amazing Success or better, gain +1 Popularity • One Weapon Skill can be raised to Rank 20",
+    "prerequisites": "",
+    "benefits": [
+      "+1 Strength, Dexterity, and Intelligence",
+      "+4 Ambush and Stealth Skills",
+      "+2 in one Weapon Skill of your choice",
+      "Rage (Benefit): Your melee attacks deal +1 damage for each Health Bar slot you have lost",
+      "+1 DR Buff",
+      "Can see in total darkness",
+      "Access to the Desperado Club",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Feral Cat Berserker"
+    ]
+  },
+  {
+    "name": "Feral Cat Berserker",
+    "classType": "Barbarian",
+    "description": "• Can see in total darkness • Access to the Desperado Club • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Dexterity, Strength, and Charisma",
+      "+3 Slice Attack and Unarmed Combat Skills",
+      "+2 Dodge Skill",
+      "+1 Ambush Skill",
+      "Rage (Benefit): Your melee attacks deal +1 damage for each Health Bar slot you have lost",
+      "+1 DR Buff",
+      "Can see in total darkness",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Shieldmaiden"
+    ]
+  },
+  {
+    "name": "Shieldmaiden",
+    "classType": "This limited Class is only available to cat-based Races, such as Cat, Cat Girl, and Tigran • +2 Dexterity, Strength, and Charisma • +3 Slice Attack and Unarmed Combat Skills • +2 Dodge Skill • +1 Ambush Skill • Rage (Benefit): Your melee attacks deal +1 damage for each Health Bar slot you have lost • +1 DR Buff • Can see in total darkness • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "description": "• +1 DR Buff • Can see in total darkness • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "prerequisites": "This limited Class is only available to cat-based Races, such as Cat, Cat Girl, and Tigran • +2 Dexterity, Strength, and Charisma • +3 Slice Attack and Unarmed Combat Skills • +2 Dodge Skill • +1 Ambush Skill • Rage (Benefit): Your melee attacks deal +1 damage for each Health Bar slot you have lost • +1 DR Buff • Can see in total darkness • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "benefits": [
+      "+3 Strength, Dexterity, and Charisma",
+      "−2 Intelligence",
+      "+5 Shield Block Skill",
+      "+2 in one Weapon Skill of your choice",
+      "Rage (Benefit): Your melee attacks deal +1 damage for each Health Bar slot you have lost",
+      "+1 DR Buff",
+      "One Weapon Skill can be raised to Rank 20",
+      "Add your Str Mod a second time to your melee attack damage against males",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion BARD Bards are storytellers, musicians, and poets. They are the custodians of the oral tradition, keeping track of historic people and events and sharing that information in a creative and entertaining way. Some just happen to be more entertaining than others (lookin' at you, Jeff Hays). Some Bard-type Classes are eligible for Patrons, but you'll have to find someone willing and able to serve as your Patron. It's fun, like a Quest to find one. The GM has information on the process and some characters who might fill this role (see Bard Patronage, p. 315). Boring Ol' Bard"
+    ]
+  },
+  {
+    "name": "Boring Ol' Bard",
+    "classType": "Bard",
+    "description": "your Patron. It's fun, like a Quest to find one. The GM has information on the process and some characters who might fill this role (see Bard Patronage, p. 315).",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Charisma",
+      "+3 Performance Skill",
+      "+1 in a Weapon Skill of your choice",
+      "+2 in a Spell of your choice",
+      "+2 Diplomacy Skill",
+      "+1 Good First Impression and Lore Skills",
+      "Access to all membership-based clubs, regardless of current memberships",
+      "Membership in the Dungeon Book of the Floor Club (all Spells)",
+      "Free room at all saferooms",
+      "You may gain access to a Patron",
+      "You pay +1 Mana to cast Spells that are not \"Favored: Bard\" Artist Alley Mogul"
+    ]
+  },
+  {
+    "name": "Artist Alley Mogul",
+    "classType": "Bard, Merchant",
+    "description": "• You may gain access to a Patron • You pay +1 Mana to cast Spells that are not \"Favored: Bard\"",
+    "prerequisites": "",
+    "benefits": [
+      "+5 Dexterity",
+      "+5 Charisma",
+      "+2 Dodge, Negotiation, and Pathfinder Skills",
+      "+2 Shield Spell",
+      "A 25% discount at all stores plus a 15% bonus to money earned from sales",
+      "10% interest earned on all coins upon descent to the next floor",
+      "Dodge Skill can be raised to Rank 20",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Former Child Actor"
+    ]
+  },
+  {
+    "name": "Former Child Actor",
+    "classType": "Bard",
+    "description": "• Dodge Skill can be raised to Rank 20 • Silver Earth Box, with guaranteed Earth Hobby",
+    "prerequisites": "",
+    "benefits": [
+      "+10 Charisma",
+      "+3 Character Actor Skill",
+      "+2 Cockroach Skill",
+      "Add 1 to your Skill Advancement Checks for Charisma-based Skills",
+      "Immunity to Poison and all diseases",
+      "The Manager Benefit",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion NecroBard"
+    ]
+  },
+  {
+    "name": "NecroBard",
+    "classType": "Must have Popularity 3+, receiving the Cut! achievement, to take this Class • +10 Charisma • +3 Character Actor Skill • +2 Cockroach Skill • Add 1 to your Skill Advancement Checks for Charisma-based Skills • Immunity to Poison and all diseases • The Manager Benefit • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "description": "• Immunity to Poison and all diseases • The Manager Benefit • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "prerequisites": "Must have Popularity 3+, receiving the Cut! achievement, to take this Class • +10 Charisma • +3 Character Actor Skill • +2 Cockroach Skill • Add 1 to your Skill Advancement Checks for Charisma-based Skills • Immunity to Poison and all diseases • The Manager Benefit • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "benefits": [
+      "+3 to Intelligence, Constitution, and Charisma",
+      "−2 Strength",
+      "+4 Performance Skill",
+      "+3 Turn Undead and Panty Dropper Spells",
+      "Access to all membership-based clubs, regardless of current memberships",
+      "Free room at all saferooms",
+      "You pay +1 Mana to cast Spells that are not \"Favored: Bard\" or that don't deal Necrotic damage Poet Laureate"
+    ]
+  },
+  {
+    "name": "Poet Laureate",
+    "classType": "Bard",
+    "description": "• Free room at all saferooms • You pay +1 Mana to cast Spells that are not \"Favored: Bard\" or that don't deal Necrotic damage",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Intelligence",
+      "+2 Charisma",
+      "+5 Performance Skill with the written word specialty",
+      "+2 Earworm (as spoken word poetry), Heal Others, and Shield Spells",
+      "Access to all membership-based clubs, regardless of current memberships",
+      "You pay +1 Mana to cast Spells that are not \"Favored: Bard\"",
+      "Performance Skill can be raised to 20",
+      "You must choose a Patron. The GM will give you a choice of at least two options when you select this class.",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Professional Roadie"
+    ]
+  },
+  {
+    "name": "Professional Roadie",
+    "classType": "Bard, Rogue",
+    "description": "this class. • Silver Earth Box, with guaranteed Earth Hobby",
+    "prerequisites": "",
+    "benefits": [
+      "+8 split between Strength, Constitution, and Charisma",
+      "+4 Performance Skill, with a guitar specialty",
+      "+3 Negotiation Skill",
+      "+1 Iron Stomach and Repair Skills",
+      "Advantage on Checks against Poison or effects that give the Shit-Faced Debuff",
+      "At the start of each combat, you may declare that all the damage you deal is Sonic damage",
+      "Roll with Advantage when making a Repair Skill Check",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Spellbinder"
+    ]
+  },
+  {
+    "name": "Spellbinder",
+    "classType": "Bard",
+    "description": "• Roll with Advantage when making a Repair Skill • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Charisma and Intelligence",
+      "+2 Good First Impression, Lore, and Performance Skills",
+      "+2 in Hot Stuff Aura and Panty Dropper Spells",
+      "Add your Cha Mod a second time when making a Cha Skill Check during a potentially hostile situation",
+      "Access to the Spellbook of the Floor club (\"Favored: Bard\" Spells only)",
+      "Once per day, you can draw the attention of everyone on the battlefield for a round, preventing them from attacking (this includes party members, Mobs, and minions, but not Bosses) 3CHAPTER 3: CHARACTER CREATIONCHAPTER 3: CHARACTER CREATION CLERIC Clerics cozy up to a deity and hope for a measure of its power. They're not necessarily true believers, but they do need to keep their god's rules and regulations. And the gods are fickle bastards. Boring Ol' Cleric"
+    ]
+  },
+  {
+    "name": "Boring Ol' Cleric",
+    "classType": "Cleric",
+    "description": "of its power. They're not necessarily true believers, but they do need to keep their god's rules and regulations. And the gods are fickle bastards.",
+    "prerequisites": "",
+    "benefits": [
+      "+4 Charisma",
+      "+3 Intelligence",
+      "+2 in a Weapon Skill of your choice",
+      "+3 Religion Skill",
+      "+2 Heal Others, Shield, and Turn Undead Spells",
+      "Access to the Spell Book of the Level club (\"Favored: Cleric\" Spells only)",
+      "Access to Club Vanquisher",
+      "Must worship a deity (see Deities & Worship, p. 163)",
+      "You cannot choose a Cleric-type Class if you have access to the Desperado Club Black Inquisitor General Class Types: Cleric, Mage, Paladin You are a true believer who seeks out and kills those who have betrayed the faith… and you might enjoy this sacred duty a little too much. Yeah, who are we kidding? You're a psychopath who's out to inflict pain on others, and you're using your deity as a convenient excuse.",
+      "+3 Strength and Intelligence",
+      "+1 Charisma",
+      "−2 Constitution",
+      "+3 Find Trap Skill",
+      "+3 in a Weapon Skill of your choice",
+      "+2 Trap Engineer Skill"
+    ]
+  },
+  {
+    "name": "Santero",
+    "classType": "Cleric",
+    "description": "• Must worship a deity (see Deities & Worship, p. 163) • Access to all membership-based clubs, regardless of current memberships",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Strength and Charisma",
+      "+2 Constitution",
+      "−2 Intelligence",
+      "+2 Heal Others, Shield, and Soul Collector Spells",
+      "+2 in a Weapon Skill of your choice",
+      "+2 Religion Skill",
+      "+1 Endurance Skill",
+      "Access to the Dungeon Book of the Floor club (\"Favored: Cleric\" Spells only)",
+      "Access to Club Vanquisher",
+      "Must worship a deity (see Deities & Worship, p. 163)",
+      "You cannot choose this Class if you have access to the Desperado Club DRUID Druids practice magic focused on the natural world, typically as defenders of the wild. Their magic grants them Spells that harm, heal, and manipulate the environment. Boring Ol' Druid"
+    ]
+  },
+  {
+    "name": "Boring Ol' Druid",
+    "classType": "Druid",
+    "description": "typically as defenders of the wild. Their magic grants them Spells that harm, heal, and manipulate the environment.",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Intelligence, Constitution, and Dexterity",
+      "+3 Nature's Breath Spell",
+      "+3 in a Spell of your choice",
+      "+2 in a Spell of your choice",
+      "+2 Survival Skill",
+      "Your Mana recovers at twice the normal rate in a natural environment",
+      "Access to the Dungeon Book of the Floor club (\"Favored: Druid\" Spells only) Herbalist"
+    ]
+  },
+  {
+    "name": "Herbalist",
+    "classType": "Arcanist, Druid",
+    "description": "natural environment • Access to the Dungeon Book of the Floor club (\"Favored: Druid\" Spells only)",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Constitution and Intelligence",
+      "+2 Alchemy, Cooking, First Aid, and Survival Skills",
+      "+2 Nature's Breath and Dirt Clod Spells",
+      "Your Mana recovers at twice the normal rate in a natural environment Lifebringer"
+    ]
+  },
+  {
+    "name": "Lifebringer",
+    "classType": "Druid",
+    "description": "• +2 Nature's Breath and Dirt Clod Spells • Your Mana recovers at twice the normal rate in a natural environment",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Constitution",
+      "+1 Intelligence",
+      "+2 First Aid, Pathfinder, Regeneration, and Survival Skills",
+      "+2 Nature's Breath Spell",
+      "+1 Rank in all Spells with the Heal keyword",
+      "Once per day, you can grant Regeneration at your Skill Rank to all party members within 30 feet for 10 minutes PHysicker"
+    ]
+  },
+  {
+    "name": "Physicker",
+    "classType": "Druid",
+    "description": "• Once per day, you can grant Regeneration at your Skill Rank to all party members within 30 feet for 10 minutes",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Constitution and Intelligence",
+      "+3 Nature's Breath and Oakhide Spells",
+      "+2 Rootfoot and Solsplash Spells",
+      "Double Mana regeneration when outdoors",
+      "Able to grant +1 DR to your party for 1 scene, once per day Shepherd"
+    ]
+  },
+  {
+    "name": "Shepherd",
+    "classType": "Druid",
+    "description": "• Double Mana regeneration when outdoors • Able to grant +1 DR to your party for 1 scene, once per day",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Intelligence, Charisma, and Constitution",
+      "+3 Animal Handling Skill",
+      "+2 Pathfinder Skill",
+      "+2 Nature's Breath and Drain Life Spells",
+      "You can see twice as far as most creatures",
+      "Your Mana recovers at twice the normal rate in a natural environment",
+      "The Shepherd may not use melee weapons other than Herding Weapons (see p. 182)",
+      "Gain a friendly Pet",
+      "Pets in your Herd gain +2 DR",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion FIGHTER Fighters are versatile combatants trained in all manner of martial weapons. They are durable damage-dealing frontliners, generally with good armor and lots of Hit Points. Boring Ol' Fighter"
+    ]
+  },
+  {
+    "name": "Boring Ol' Fighter",
+    "classType": "Fighter",
+    "description": "manner of martial weapons. They are durable damage-dealing frontliners, generally with good armor and lots of Hit Points.",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Strength and Constitution",
+      "+5 in a Weapon Skill of your choice",
+      "+3 Dodge Skill",
+      "+2 to your choice of two of the following Skills: Aiming, Attack of Opportunity, Catcher, Shield Block, or Zone of Control Skills",
+      "Can access any Weapon Training Guild. Upon arriv- al on each floor, you receive a coupon good for one free training at a Weapon Training Guild Pit Fighter"
+    ]
+  },
+  {
+    "name": "Pit Fighter",
+    "classType": "Fighter",
+    "description": "• Can access any Weapon Training Guild. Upon arriv- al on each floor, you receive a coupon good for one free training at a Weapon Training Guild",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Dexterity",
+      "+2 Intelligence",
+      "+1 Strength",
+      "+3 Attack of Opportunity and Dirty Fighting Skills",
+      "+2 Dodge and Improvised Weapons Skills",
+      "+2 DR Buff",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Shotgun Messenger"
+    ]
+  },
+  {
+    "name": "Shotgun Messenger",
+    "classType": "Fighter",
+    "description": "• +2 Dodge and Improvised Weapons Skills • +2 DR Buff • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Strength, Constitution, and Dexterity",
+      "−2 Charisma",
+      "+5 in a Ranged Weapon Skill",
+      "+2 Aiming and Intimidate Skills",
+      "+1 in all muscle-powered movement-related Skills",
+      "Can access any Weapon Training Guild. Each floor, you receive a coupon good for one free training at a Weapon Training Guild",
+      "Access to the Desperado Club",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Straight-to-DVD Action Hero"
+    ]
+  },
+  {
+    "name": "Straight-to-DVD Action Hero",
+    "classType": "Fighter",
+    "description": "a Weapon Training Guild • Access to the Desperado Club • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Strength, Constitution, Dexterity, and Charisma",
+      "−2 Intelligence",
+      "+2 Unarmed Combat Skill",
+      "+1 Driving, Running, and Performance Skills",
+      "Take no damage from falling",
+      "+1 DR",
+      "The Manager Benefit",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Sword and Boarder"
+    ]
+  },
+  {
+    "name": "Sword and Boarder",
+    "classType": "Fighter",
+    "description": "• +1 DR • The Manager Benefit • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Strength, Constitution, and Dexterity",
+      "−2 Intelligence",
+      "+5 Shield Block Skill",
+      "+3 in an Edged Weapon Skill of your choice",
+      "+2 Attack of Opportunity and Catcher Skills",
+      "Access to the Desperado Club 3CHAPTER 3: CHARACTER CREATIONCHAPTER 3: CHARACTER CREATION Monster Truck Driver"
+    ]
+  },
+  {
+    "name": "Monster Truck Driver",
+    "classType": "Fighter",
+    "description": "• +2 Attack of Opportunity and Catcher Skills • Access to the Desperado Club 3CHAPTER 3: CHARACTER CREATIONCHAPTER 3: CHARACTER CREATION",
+    "prerequisites": "",
+    "benefits": [
+      "+4 Constitution",
+      "+2 Dexterity",
+      "−2 Strength",
+      "−2 Intelligence",
+      "+3 Gear Head, Driving, and Pathfinder Skills",
+      "While moving in combat, you have a Con Mod bonus in your Health Bar slots (only) equal to 1/10th of the Move value of your means of conveyance. If on foot, you must have spent a Move Action during the previous round to gain this bonus",
+      "You bolt across the room and slam through each entity in the way. [Rank = Floor Number] + Dex to hit, 1d12 Bludgeoning, 2d10+3ft Line, then you gain the Fatigued Debuff. Critical Fail on a Natural 4 or less. Cooldown: 30 hours. Add 1d at Rank 5, 10, and 15. Rank only increases by Floor",
+      "Once per combat, roll 1d2 when you lose 2+ Health Bar slots. On a 1, the attacker loses 1 Health Bar slot",
+      "Resistance to Force damage",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Zulu Warrior"
+    ]
+  },
+  {
+    "name": "Zulu Warrior",
+    "classType": "Fighter",
+    "description": "• Resistance to Force damage • Silver Earth Box, with guaranteed Earth Hobby",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Strength, Constitution, and Dexterity",
+      "+3 in one Melee Weapon Skill of your choice",
+      "+2 Attack of Opportunity, Endurance, and Running Skills",
+      "+1 DR",
+      "One Weapon Skill can be raised to Rank 20",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion MAGE In the World Dungeon, magic is common, but mastery of magic is rare. Most who practice magic maintain some form of martial or spiritual traditions, so they can access a wider range of tools. There is an order, however, which based much of its training on mastering only the metaphysical, for they believe that by perfecting their craft, they can transcend reality and escape into the source of all magic. Yeah, it's weird and cult-y at times, but whatever gets you through to the next Floor, amiright? Boring Ol' Mage"
+    ]
+  },
+  {
+    "name": "Boring Ol' Mage",
+    "classType": "Mage",
+    "description": "and escape into the source of all magic. Yeah, it's weird and cult-y at times, but whatever gets you through to the next Floor, amiright?",
+    "prerequisites": "",
+    "benefits": [
+      "+5 Intelligence and Charisma",
+      "−2 Strength and Dexterity",
+      "+3 in a Fire Spell",
+      "+2 in one Force Spell and one Sonic Spell",
+      "+2 in two different Passive Spells",
+      "+2 Lore Skill",
+      "+1 Arcane Skill",
+      "−3 Ranks in all Dexterity Skills (to a minimum of 1 Rank if you have any Ranks)",
+      "−3 Ranks in all Strength Skills (to a minimum of 1 Rank if you have any Ranks) Blizzardmancer"
+    ]
+  },
+  {
+    "name": "Blizzardmancer",
+    "classType": "Mage",
+    "description": "• −3 Ranks in all Strength Skills (to a minimum of 1",
+    "prerequisites": "",
+    "benefits": [
+      "+4 Intelligence",
+      "+3 Dexterity",
+      "−2 Strength",
+      "+4 Ice Blast and Frost Scar Spells",
+      "+2 Aiming Skill",
+      "Resistance to Ice damage",
+      "You can use the Aiming Skill for single-target Ice Spells Crisper"
+    ]
+  },
+  {
+    "name": "Crisper",
+    "classType": "Mage",
+    "description": "• Resistance to Ice damage • You can use the Aiming Skill for single-target Ice",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Intelligence",
+      "+2 Dexterity",
+      "−2 Constitution",
+      "+3 Wall of Fire and Fire Fingers Spells",
+      "+2 Fireball and Wilbur's Slow-Build Fireblast Spells",
+      "+2 Lore Skill",
+      "Resistance to Fire damage",
+      "No DR against Ice or water-based damage Fire Spiritualist"
+    ]
+  },
+  {
+    "name": "Fire Spiritualist",
+    "classType": "Bard, Mage",
+    "description": "• Resistance to Fire damage • No DR against Ice or water-based damage",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Intelligence and Charisma",
+      "+2 Holy Aura and Hot Stuff Aura Spells",
+      "+2 Heal Others and Intimate Touches Spells",
+      "Heal Others Spell can be raised to 20",
+      "Ethereal Hug: Once per day for one scene, you can grant your party +1 DR, Rank 4 Regeneration (as per the Skill), +1 to hit on Weapon and Spell Skill Checks, and add 1d4 bonus when they deal damage",
+      "Vulnerable to Ice damage Forsaken Aerialist"
+    ]
+  },
+  {
+    "name": "Forsaken Aerialist",
+    "classType": "Mage",
+    "description": "the Skill), +1 to hit on Weapon and Spell Skill Checks, and add 1d4 bonus when they deal damage • Vulnerable to Ice damage",
+    "prerequisites": "",
+    "benefits": [
+      "+5 Intelligence",
+      "−2 Charisma",
+      "+3 Drain Life and Soul Collector Spells",
+      "+1 Alchemy, Infusion, and Tactics Skills",
+      "Double the duration of your Rank 5 and lower Spells that have a duration",
+      "Your Spells can be applied to a creature without it realizing it is under a Spell effect Necromancer"
+    ]
+  },
+  {
+    "name": "Necromancer",
+    "classType": "Mage, Necromancer",
+    "description": "• Your Spells can be applied to a creature without it realizing it is under a Spell effect",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Intelligence and Dexterity",
+      "−2 Constitution and Charisma",
+      "+4 Soul Collector and Rise, Dead Minion! Spells",
+      "+2 Drain Life and Second Chance Spells",
+      "Once per rest, you can ask the corpse of a dead creature a number of questions equal to your Int. The creature answers as truthfully as it can based on what it knew in life",
+      "Whenever you kill an undead Mob, you heal 1 Health Bar, up to 5 Health Bar per combat MONK While Fighters focus on their weaponry and Mages focus on spells, Monks seek harmony and natural balance within themselves and the world around them. And they kick a lot of ass doing it - turns out it's pretty meditative to slam your fists, elbows, knees, and feet into your enemies! Boring Ol' Monk"
+    ]
+  },
+  {
+    "name": "Boring Ol' Monk",
+    "classType": "Monk",
+    "description": "them. And they kick a lot of ass doing it - turns out it's pretty meditative to slam your fists, elbows, knees, and feet into your enemies!",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Constitution and Dexterity",
+      "+1 Strength",
+      "+3 Unarmed Combat Skill",
+      "+1 Foot Soldier, Iron Punch, Powerful Strike, Pugilism, and Smush Skills",
+      "+1 in Dexterity-based Weapon Skills",
+      "Unarmed Combat Skill can be raised to Rank 20 Elemental Monk"
+    ]
+  },
+  {
+    "name": "Elemental Monk",
+    "classType": "Mage, Monk",
+    "description": "• +1 in Dexterity-based Weapon Skills • Unarmed Combat Skill can be raised to Rank 20",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Intelligence and Dexterity",
+      "+3 Unarmed Combat Skill",
+      "+1 Dirt Clod, Fire Fingers, and Frost Scar Spells",
+      "+1 in all Spells with the Electric, Fire, and Ice damage types",
+      "Advantage when attacking elemental creatures",
+      "The ability to breathe underwater",
+      "The ability to burrow",
+      "The ability to fly Prizefighter"
+    ]
+  },
+  {
+    "name": "Prizefighter",
+    "classType": "Bard, Monk",
+    "description": "• The ability to breathe underwater • The ability to burrow • The ability to fly",
+    "prerequisites": "",
+    "benefits": [
+      "+5 Constitution",
+      "+2 Strength",
+      "−2 Intelligence and Charisma",
+      "+5 Pugilism and Iron Punch Skills",
+      "1 × Floor Number gold for every Mob you kill with a Pugilism or Unarmed Combat Skill attack",
+      "When you kill a foe with a Pugilism or Unarmed Combat Skill attack, +1 Popularity",
+      "Pugilism Skill can be raised to Rank 20",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Spirit Healer"
+    ]
+  },
+  {
+    "name": "Spirit Healer",
+    "classType": "Druid, Monk",
+    "description": "• Pugilism Skill can be raised to Rank 20 • Silver Earth Box, with guaranteed Earth Hobby",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Strength and Constitution",
+      "+1 Dexterity",
+      "+3 Drain Life Spell",
+      "+3 Smush Skill",
+      "+2 Heal Others and Heal Self Spells",
+      "Your healing Skills and Spells heal 1 additional Health Bar slot when targeting a single individual",
+      "Heal Others Spell can be raised to Rank 20",
+      "Access to Club Vanquisher",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Street Monk"
+    ]
+  },
+  {
+    "name": "Street Monk",
+    "classType": "Fighter, Monk",
+    "description": "• Access to Club Vanquisher • Silver Earth Box, with guaranteed",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Dexterity",
+      "+1 Strength and Charisma",
+      "+2 Dirty Fighting Skill",
+      "+2 Streetwise and Unarmed Combat Skills",
+      "+1 Pugilism Skill",
+      "+1 in Dexterity-based Weapon Skills",
+      "+3 DR Buff",
+      "Silver Earth Box, with guaranteed Earth Hobby Skill Potion PALADIN Paladins are holy warriors - a mix of Cleric and Fighter - who often do battle in the name of their god. While this does spice up Fighters by granting access to magic, Paladins draw much of their power from their god, which means they're subject to the same divine rules and regulations as Clerics. Boring Ol' Paladin"
+    ]
+  },
+  {
+    "name": "Boring Ol' Paladin",
+    "classType": "Paladin",
+    "description": "power from their god, which means they're subject to the same divine rules and regulations as Clerics.",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Charisma",
+      "+1 Charisma",
+      "+3 Protective Shell, Heal Others, and Holy Aura Spells",
+      "+3 in a Weapon Skill of your choice",
+      "+2 Catcher or Shield Block Skills",
+      "Access to Club Vanquisher",
+      "Must worship a deity",
+      "You cannot choose this Class if you have access to the Desperado Club 3CHAPTER 3: CHARACTER CREATIONCHAPTER 3: CHARACTER CREATION Cavalier"
+    ]
+  },
+  {
+    "name": "Cavalier",
+    "classType": "Fighter, Paladin",
+    "description": "to the Desperado 3CHAPTER 3: CHARACTER CREATIONCHAPTER 3: CHARACTER CREATION",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Strength and Constitution",
+      "+2 Catcher, Riding, and Lance Skills",
+      "+2 Shield and Smite Spells",
+      "When protecting someone under your code by using Catcher, gain the benefit of Playing to the Cameras (no Disadvantage, as this is a Passive Skill). This counts as your \"once per session\" usage",
+      "Gain a bonded Mount one size bigger than you with Move 40, barding with DR 10, a Trample attack, and a pet carrier for it",
+      "When you or your Mount is the target of an Attack, your fancy riding allows you to redirect an attack at your Mount to yourself or vice versa",
+      "Access to Club Vanquisher",
+      "Must worship a deity Sacred Paladin"
+    ]
+  },
+  {
+    "name": "Sacred Paladin",
+    "classType": "Paladin",
+    "description": "your Mount to yourself or vice versa • Access to Club Vanquisher • Must worship a deity",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Strength",
+      "+2 Charisma",
+      "+2 Catcher Skill",
+      "+2 in a Weapon Skill of your choice",
+      "+2 Heal Others, Smite, and Turn Undead Spells",
+      "Access to the Dungeon Book of the Floor club (Favored: Cleric or Paladin Spells only)",
+      "+2 DR Buff",
+      "Access to Club Vanquisher",
+      "Must worship a deity",
+      "You cannot choose this Class if you have access to the Desperado Club ROGUE The cloaked figure moving through the shadows, the knife in the dark, and the nimble hands disarming a trap before it blows your head into a fine red paste. These are all the hallmarks of a Rogue, one of the most useful teammates to have in the World Dungeon - as long as they don't get too greedy and decide you're worth more dead than alive. Boring Ol' Rogue"
+    ]
+  },
+  {
+    "name": "Boring Ol' Rogue",
+    "classType": "Rogue",
+    "description": "of the most useful teammates to have in the World Dungeon - as long as they don't get too greedy and decide you're worth more dead than alive.",
+    "prerequisites": "",
+    "benefits": [
+      "+1 Intelligence, Dexterity, and Charisma",
+      "+3 Stealth Skill",
+      "+2 Dagger, Detect Trap, Dodge, and Lockpicking Skills",
+      "+1 Ambush Skill",
+      "Can see in total darkness",
+      "1 x Floor Number gold for every Mob killed with a melee weapon",
+      "Access to the Desperado Club",
+      "Cannot choose this Class if you have access to Club Vanquisher Bomb Squad Tech"
+    ]
+  },
+  {
+    "name": "Bomb Squad Tech",
+    "classType": "Rogue",
+    "description": "• Access to the Desperado Club • Cannot choose this Class if you have access to Club",
+    "prerequisites": "",
+    "benefits": [
+      "+2 Dexterity",
+      "+1 Constitution",
+      "−2 Intelligence (After all, only dumbasses would choose to do this for a living.)",
+      "+3 Bomb Surgeon and Find Trap Skills",
+      "+2 in all Explosive-based Skills",
+      "+1 DR Buff",
+      "Limb Regeneration Benefit: In 12 days minus your Con Mod, one limb fully regrows",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Compensated Anarchist"
+    ]
+  },
+  {
+    "name": "Compensated Anarchist",
+    "classType": "This limited Class is only available to crawlers who've earned the Boom! Achievement • +2 Dexterity • +1 Constitution • −2 Intelligence (After all, only dumbasses would choose to do this for a living.) • +3 Bomb Surgeon and Find Trap Skills • +2 in all Explosive-based Skills • +1 DR Buff • Limb Regeneration Benefit: In 12 days minus your Con Mod, one limb fully regrows • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "description": "• Limb Regeneration Benefit: In 12 days minus your • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "prerequisites": "This limited Class is only available to crawlers who've earned the Boom! Achievement • +2 Dexterity • +1 Constitution • −2 Intelligence (After all, only dumbasses would choose to do this for a living.) • +3 Bomb Surgeon and Find Trap Skills • +2 in all Explosive-based Skills • +1 DR Buff • Limb Regeneration Benefit: In 12 days minus your Con Mod, one limb fully regrows • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "benefits": [
+      "+ 5 Charisma",
+      "+1 Intelligence",
+      "+2 Backfire, Escape Plan, and Find Trap Skills",
+      "+1 Bomb Surgeon, Hide in Shadows, Trap Engineer, and Unarmed Combat Skills",
+      "+1 Fear Spell",
+      "Add no Stat Mod bonus damage when using Edged Weapons",
+      "You pay +3 Mana to cast damage-dealing Spells",
+      "At the end of each floor, add 1 to one of your trap-related Skill Advancement Checks",
+      "At the end of each floor, add 1 to one of your bomb-related Skill Advancement Checks",
+      "Access to the Desperado Club",
+      "Access to the Naughty Boys Employment Agency",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion High Rise Grifter"
+    ]
+  },
+  {
+    "name": "High Rise Grifter",
+    "classType": "Rogue",
+    "description": "• Access to the Desperado Club • Access to the Naughty Boys Employment Agency • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "prerequisites": "",
+    "benefits": [
+      "+1 Intelligence and Charisma",
+      "+4 Deception and Stealth Skills",
+      "+2 Dagger and Escape Plan Skills",
+      "+1 Determine Value and Negotiation Skills",
+      "Access to the Desperado Club",
+      "Cannot choose this Class if you have access to Club Vanquisher",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Identity Thief"
+    ]
+  },
+  {
+    "name": "Identity Thief",
+    "classType": "Rogue",
+    "description": "• Cannot choose this Class if you have access to Club • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "prerequisites": "",
+    "benefits": [
+      "+4 Charisma",
+      "+3 Dexterity",
+      "+5 Deception Skill",
+      "+3 Dagger Skill",
+      "+2 Investigation Skill 3CHAPTER 3: CHARACTER CREATIONCHAPTER 3: CHARACTER CREATION",
+      "Tier 3 Makeup Table",
+      "Access to the Desperado Club",
+      "Cannot choose this Class if you have access to Club Vanquisher",
+      "Silver Earth Box, with guaranteed Earth Hobby Potion Swashbuckler"
+    ]
+  },
+  {
+    "name": "Swashbuckler",
+    "classType": "Bard, Fighter, Rogue",
+    "description": "• Cannot choose this Class if you have access to Club • Silver Earth Box, with guaranteed Earth Hobby Potion",
+    "prerequisites": "",
+    "benefits": [
+      "+3 Dexterity and Charisma",
+      "+3 Rapier or Longsword Skill",
+      "+2 Balance and Dodge Skills",
+      "+1 Performance Skill",
+      "+1 Light on Your Feet Skill",
+      "Rapier or Longsword Skill can be raised to Rank 20",
+      "You have Advantage when using a melee attack from a higher position than your opponent",
+      "Once per combat, after you kill an enemy, you can make an Unopposed Performance Skill Check. On an Amazing Success or better, gain +1 Popularity"
+    ]
+  }
+]

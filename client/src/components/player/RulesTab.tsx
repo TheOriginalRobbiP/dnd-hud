@@ -1,5 +1,5 @@
-import { BASIC_ACTIONS, COMBAT_ACTIONS, COMBAT_STEPS } from '../../../../server/src/shared/data/actions'
-import { CONDITION_TEMPLATES } from '../../../../server/src/shared/data/conditions'
+import { BASIC_ACTIONS, COMBAT_ACTIONS, COMBAT_STEPS } from '../../shared/data/actions'
+import { CONDITION_TEMPLATES } from '../../shared/data/conditions'
 
 export function RulesTab() {
   return (
