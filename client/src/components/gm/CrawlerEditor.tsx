@@ -233,6 +233,7 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
                 <Field label="CURRENT MANA"><input type="number" value={draft.currentMana} onChange={(e) => patch({ currentMana: Number(e.target.value) })} className={inputClass} /></Field>
                 <Field label="AI FAVOR"><input type="number" value={draft.aiFavor} onChange={(e) => patch({ aiFavor: Number(e.target.value) })} className={inputClass} /></Field>
                 <Field label="POPULARITY"><input type="number" value={draft.popularity} onChange={(e) => patch({ popularity: Number(e.target.value) })} className={inputClass} /></Field>
+                <Field label="STAT POINTS"><input type="number" value={draft.statPoints} onChange={(e) => patch({ statPoints: Number(e.target.value) })} className={inputClass} /></Field>
                 <Field label="DYING ROUNDS"><input type="number" value={draft.dyingRoundsRemaining ?? 0} onChange={(e) => patch({ dyingRoundsRemaining: Number(e.target.value) || null })} className={inputClass} /></Field>
               </div>
               <label className="flex items-center gap-2 font-hud text-xs text-hud-muted">

@@ -34,6 +34,9 @@ const GM_ONLY = new Set<WSMessage['type']>([
   'revive',
   'condition_add',
   'level_up',
+  'two_hours_pass',
+  'end_of_floor',
+  'party_rest',
   'popularity_update',
   'notes_update',
   'loot_assign',
@@ -150,6 +153,14 @@ export function handleWsConnection(ws: WebSocket, req?: IncomingMessage) {
       }
 
       await applyMessage(message, campaignId)
+
+      if (message.type === 'two_hours_pass') {
+        broadcast({ type: 'announcement', label: 'SYSTEM', text: 'Two hours pass. The dungeon clock advances, and every active crawler gains a Level.' }, undefined, campaignId)
+      } else if (message.type === 'end_of_floor') {
+        broadcast({ type: 'announcement', label: 'SYSTEM', text: 'End of floor. Skill advancement checks are complete.' }, undefined, campaignId)
+      } else if (message.type === 'party_rest') {
+        broadcast({ type: 'announcement', label: 'SYSTEM', text: 'The party rests. Health Bars and Mana are restored.' }, undefined, campaignId)
+      }
 
       const freshState = await getFullState(campaignId)
       broadcastState(freshState, campaignId)

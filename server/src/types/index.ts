@@ -51,6 +51,7 @@ export interface Crawler extends CharacterSheet {
   slot: number | null
   portrait: string | null
   playerNotes: string
+  statPoints: number
 }
 
 export interface CampaignThemeConfig {
@@ -173,6 +174,10 @@ export type WSMessage =
   | { type: 'condition_remove'; charId: string; conditionId: string }
   | { type: 'mana_update'; charId: string; mana: number }
   | { type: 'level_up'; charId: string; levels?: number }
+  | { type: 'spend_stat_point'; charId: string; stat: StatKey }
+  | { type: 'two_hours_pass' }
+  | { type: 'end_of_floor' }
+  | { type: 'party_rest'; kind: 'short' | 'long' | 'fullDay' }
   | { type: 'skill_mark'; charId: string; skillId: string }
   | { type: 'skill_advance'; charId: string; skillId: string; roll: number }
   | { type: 'rest'; charId: string; kind: 'short' | 'long' | 'fullDay' | 'hour' }

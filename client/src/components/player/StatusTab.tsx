@@ -67,6 +67,29 @@ export function StatusTab({ crawler, send, onCheck }: StatusTabProps) {
         </div>
       </section>
 
+      {crawler.statPoints > 0 && (
+        <section className="border border-hud-accent bg-hud-accent/5 p-4">
+          <div className="flex items-center justify-between mb-1">
+            <div className="font-hud text-xs text-hud-accent tracking-widest">LEVEL UP — UNSPENT STAT POINTS</div>
+            <div className="font-hud text-lg text-hud-accent font-bold">{crawler.statPoints}</div>
+          </div>
+          <div className="font-hud text-[10px] text-hud-muted mb-2">
+            Spend your points to increase a stat. Each point raises the stat and its modifier by 1.
+          </div>
+          <div className="grid grid-cols-5 gap-1">
+            {STATS.map((stat) => (
+              <button
+                key={stat}
+                onClick={() => send({ type: 'spend_stat_point', charId: crawler.id, stat })}
+                className="border border-hud-border py-2 font-hud text-xs text-hud-muted hover:border-hud-accent hover:text-hud-accent transition-colors"
+              >
+                +1 {stat}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="border border-hud-border bg-hud-panel p-4">
         <div className="font-hud text-xs text-hud-muted tracking-widest mb-2">CONDITIONS</div>
         {crawler.conditions.length === 0 ? (

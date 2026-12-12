@@ -15,7 +15,7 @@ import {
   shortRest,
 } from '../shared/rules/health.js'
 import { statMod, statMods } from '../shared/rules/stats.js'
-import { skillAdvancementCheck } from '../shared/rules/advancement.js'
+import { skillAdvancementCadence, skillAdvancementCheck, twoHourLevelUp } from '../shared/rules/advancement.js'
 import type { HealthSlot, Skill, GearItem, GearSlot, Condition, RollLogEntry, Stats } from '../shared/types.js'
 
 const SANDBOX_CAMPAIGN_ID = '00000000-0000-0000-0000-000000000000'
@@ -73,6 +73,7 @@ function normalizeCrawler(row: any): Crawler {
     slot: row.slot ?? null,
     portrait: row.portrait ?? null,
     playerNotes: row.playerNotes ?? '',
+    statPoints: Number(row.statPoints ?? 0),
     createdAt: row.createdAt instanceof Date ? row.createdAt.getTime() : Number(row.createdAt ?? Date.now()),
     updatedAt: row.updatedAt instanceof Date ? row.updatedAt.getTime() : Number(row.updatedAt ?? Date.now()),
   } as Crawler
@@ -291,8 +292,39 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
       const crawler = await getCrawler(campaignId, msg.charId)
       if (!crawler) break
       const levels = Math.max(1, msg.levels ?? 1)
-      await updateCrawler(crawler.id, { level: crawler.level + levels })
-      await log(campaignId, `[LEVEL] ${crawler.crawlerName} reached Level ${crawler.level + levels}.`)
+      const statPoints = (crawler.statPoints ?? 0) + levels * 3
+      await updateCrawler(crawler.id, { level: crawler.level + levels, statPoints })
+      await log(campaignId, `[LEVEL] ${crawler.crawlerName} reached Level ${crawler.level + levels} (+${levels * 3} Stat Points).`)
+      break
+    }
+    case 'spend_stat_point': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      if ((crawler.statPoints ?? 0) <= 0) break
+      if (!STAT_KEYS.includes(msg.stat)) break
+
+      const stats = { ...crawler.stats, [msg.stat]: crawler.stats[msg.stat] + 1 }
+      const enhancedStats = { ...crawler.enhancedStats, [msg.stat]: crawler.enhancedStats[msg.stat] + 1 }
+      let health = crawler.health
+
+      // A Constitution increase changes the value of every Health Bar slot.
+      // Keep the same number of remaining slots, then rebuild from the new Con Mod.
+      if (msg.stat === 'CON') {
+        const remaining = health.filter((slot) => !slot.marked).length
+        health = createHealthBar(statMod(enhancedStats.CON)).map((slot, index) => ({
+          ...slot,
+          marked: index >= remaining,
+        }))
+      }
+
+      await updateCrawler(crawler.id, {
+        stats,
+        enhancedStats,
+        statMods: statMods(enhancedStats),
+        health,
+        statPoints: crawler.statPoints - 1,
+      })
+      await log(campaignId, `[LEVEL] ${crawler.crawlerName} spent a Stat Point on ${msg.stat}.`)
       break
     }
     case 'skill_mark': {
@@ -347,6 +379,113 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
         dyingRoundsRemaining: null,
       })
       await log(campaignId, `[REST] ${crawler.crawlerName}: ${msg.kind} rest.`)
+      break
+    }
+    case 'two_hours_pass': {
+      const [floor] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
+      const day = Number(floor?.dungeonDay ?? 1)
+      const hour = Number(floor?.dungeonHour ?? 0) + 2
+      const nextDay = day + Math.floor(hour / 24)
+      const nextHour = hour % 24
+      await db
+        .update(floorState)
+        .set({ dungeonDay: nextDay, dungeonHour: nextHour, updatedAt: new Date() })
+        .where(eq(floorState.campaignId, campaignId))
+
+      const rows = await db.select().from(crawlers).where(eq(crawlers.campaignId, campaignId))
+      const results: string[] = []
+
+      for (const row of rows) {
+        const crawler = normalizeCrawler(row)
+        if (crawler.isActive === false) continue
+
+        const { level, statPointsGained } = twoHourLevelUp(crawler.level)
+        const statPoints = (crawler.statPoints ?? 0) + statPointsGained
+
+        const skills = crawler.skills.map((skill) => {
+          if (!skill.marked) return skill
+          if (skillAdvancementCadence(skill.rank) !== 'every2Hours') return skill
+          const roll = 1 + Math.floor(Math.random() * 20)
+          const result = skillAdvancementCheck(roll, skill.rank, skill.maxRank ?? 15)
+          results.push(
+            `${crawler.crawlerName} — ${skill.name}: ${result.gained ? `Rank ${skill.rank}→${result.newRank}` : 'no gain'} (d20 ${roll})`,
+          )
+          return { ...skill, rank: result.newRank, marked: false }
+        })
+
+        await updateCrawler(crawler.id, { level, statPoints, skills })
+      }
+
+      const shown = results.slice(0, 8).join('; ')
+      const extra = results.length > 8 ? `; +${results.length - 8} more` : ''
+      await log(
+        campaignId,
+        `[ADVANCE] Two hours pass — Day ${nextDay}, ${String(nextHour).padStart(2, '0')}:00. Every active crawler gains 1 Level and ${3} Stat Points.${results.length ? ` ${shown}${extra}` : ' No Rank 1–4 skills were marked.'}`,
+      )
+      break
+    }
+    case 'end_of_floor': {
+      const rows = await db.select().from(crawlers).where(eq(crawlers.campaignId, campaignId))
+      const results: string[] = []
+
+      for (const row of rows) {
+        const crawler = normalizeCrawler(row)
+        if (crawler.isActive === false) continue
+
+        const skills = crawler.skills.map((skill) => {
+          if (!skill.marked) return skill
+          if (skillAdvancementCadence(skill.rank) !== 'endOfFloor') return skill
+          const roll = 1 + Math.floor(Math.random() * 20)
+          const result = skillAdvancementCheck(roll, skill.rank, skill.maxRank ?? 15)
+          results.push(
+            `${crawler.crawlerName} — ${skill.name}: ${result.gained ? `Rank ${skill.rank}→${result.newRank}` : 'no gain'} (d20 ${roll})`,
+          )
+          return { ...skill, rank: result.newRank, marked: false }
+        })
+
+        await updateCrawler(crawler.id, { skills })
+      }
+
+      const shown = results.slice(0, 10).join('; ')
+      const extra = results.length > 10 ? `; +${results.length - 10} more` : ''
+      await log(
+        campaignId,
+        `[ADVANCE] End of floor checks.${results.length ? ` ${shown}${extra}` : ' No Rank 5+ skills were marked.'}`,
+      )
+      break
+    }
+    case 'party_rest': {
+      const rows = await db.select().from(crawlers).where(eq(crawlers.campaignId, campaignId))
+
+      for (const row of rows) {
+        const crawler = normalizeCrawler(row)
+        if (crawler.isActive === false) continue
+
+        const health = ensureHealth(crawler)
+        const maxMana = crawler.maxMana ?? 0
+        const result =
+          msg.kind === 'short'
+            ? shortRest(health, crawler.currentMana, maxMana)
+            : msg.kind === 'long'
+              ? longRest(health, maxMana)
+              : fullDayRest(health, maxMana)
+
+        const conditions = msg.kind === 'fullDay'
+          ? crawler.conditions.filter((condition) => condition.kind !== 'injury' && condition.name.toLowerCase() !== 'fatigued')
+          : result.removesFatigued
+            ? crawler.conditions.filter((condition) => condition.name.toLowerCase() !== 'fatigued')
+            : crawler.conditions
+
+        await updateCrawler(crawler.id, {
+          health: result.health,
+          currentMana: result.mana,
+          conditions,
+          isAlive: true,
+          dyingRoundsRemaining: null,
+        })
+      }
+
+      await log(campaignId, `[REST] Party ${msg.kind} rest — Health Bars and Mana restored.`)
       break
     }
     case 'popularity_update': {

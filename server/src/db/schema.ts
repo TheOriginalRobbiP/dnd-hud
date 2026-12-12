@@ -54,6 +54,7 @@ export const crawlers = pgTable('crawlers', {
   move: integer('move').notNull().default(20),
   step: integer('step').notNull().default(10),
   popularity: integer('popularity').notNull().default(0),
+  statPoints: integer('stat_points').notNull().default(0),
 
   skills: jsonb('skills').notNull().default([]),
   attacks: jsonb('attacks').notNull().default([]),
