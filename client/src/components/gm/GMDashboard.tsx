@@ -452,6 +452,18 @@ function CrawlerCard({
         >
           SPONSOR
         </button>
+        <button
+          onClick={() => send({ type: 'popularity_update', charId: crawler.id, delta: -1 })}
+          className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-yellow-700 hover:text-yellow-400"
+        >
+          ★ −1
+        </button>
+        <button
+          onClick={() => send({ type: 'popularity_update', charId: crawler.id, delta: 1 })}
+          className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-yellow-700 hover:text-yellow-400"
+        >
+          ★ +1
+        </button>
       </div>
     </div>
   )
