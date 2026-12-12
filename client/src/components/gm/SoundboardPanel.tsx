@@ -28,8 +28,8 @@ const INITIAL_LINES: SoundLine[] = [
   { id: 'loot_legendary',      label: 'Legendary Drop',   category: 'Loot' },
   { id: 'timer_30s',           label: '30s Warning',      category: 'Timer' },
   { id: 'timer_expired',       label: 'Timer Expired',    category: 'Timer' },
-  { id: 'ai_favour',           label: 'Favour Granted',   category: 'AI Favour' },
-  { id: 'ai_favour_spent',     label: 'Favour Spent',     category: 'AI Favour' },
+  { id: 'ai_favour',           label: 'Favour Granted',   category: 'AI Favor' },
+  { id: 'ai_favour_spent',     label: 'Favour Spent',     category: 'AI Favor' },
 ]
 
 const CATEGORY_COLOURS: Record<string, string> = {
@@ -39,7 +39,7 @@ const CATEGORY_COLOURS: Record<string, string> = {
   'Achievement':   'border-yellow-400 text-yellow-400',
   'Loot':          'border-green-400 text-green-400',
   'Timer':         'border-red-400 text-red-400',
-  'AI Favour':     'border-purple-400 text-purple-400',
+  'AI Favor':     'border-purple-400 text-purple-400',
   'Dynamic AI':    'border-amber-400 text-amber-400',
 }
 

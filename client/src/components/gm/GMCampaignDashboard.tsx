@@ -215,7 +215,7 @@ export function GMCampaignDashboard({ token, onSelectCampaign, onLogout }: GMCam
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="bg-hud-bg border border-hud-border focus:border-hud-accent font-hud text-xs text-hud-accent px-3 py-2 outline-none"
-                    placeholder="BOPCA Season 2"
+                    placeholder="The Over City Campaign"
                     required
                   />
                 </div>
@@ -227,7 +227,7 @@ export function GMCampaignDashboard({ token, onSelectCampaign, onLogout }: GMCam
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
                     className="bg-hud-bg border border-hud-border focus:border-hud-accent font-hud text-xs text-hud-accent px-3 py-2 outline-none"
-                    placeholder="bopca-2"
+                    placeholder="over-city"
                     required
                   />
                 </div>
