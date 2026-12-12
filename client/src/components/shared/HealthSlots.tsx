@@ -10,6 +10,9 @@ interface HealthSlotsProps {
 export function HealthSlots({ health, compact = false, showValues = false, onSlotClick }: HealthSlotsProps) {
   const slots = health.length ? health : []
   const remaining = slots.filter((slot) => !slot.marked).length
+  const slotValues = [...new Set(slots.map((slot) => slot.value))]
+  const perSlot = slotValues.length === 1 ? `${slotValues[0]} each` : 'mixed'
+  const hpRemaining = slots.reduce((sum, slot) => (slot.marked ? sum : sum + slot.value), 0)
 
   return (
     <div className="flex flex-col gap-1">
@@ -22,7 +25,7 @@ export function HealthSlots({ health, compact = false, showValues = false, onSlo
               type="button"
               onClick={() => onSlotClick?.(index)}
               title={`Slot ${index + 1}: ${slot.value} damage${marked ? ' — lost' : ''}`}
-              aria-label={`Health slot ${index + 1} of ${slots.length}, value ${slot.value}${marked ? ', lost' : ', available'}`}
+              aria-label={`Health slot ${index + 1} of ${slots.length}, worth ${slot.value} damage${marked ? ', lost' : ', available'}`}
               className={`health-slot flex-1 border transition-colors ${
                 marked
                   ? 'health-lost bg-red-950 border-red-900'
@@ -32,18 +35,17 @@ export function HealthSlots({ health, compact = false, showValues = false, onSlo
                       ? 'bg-amber-600 border-amber-500'
                       : 'bg-green-700 border-green-500'
               } ${onSlotClick ? 'cursor-pointer hover:opacity-80' : 'cursor-default'}`}
-            >
-              {showValues && !compact && (
-                <span className="font-hud text-[0.6875rem] font-bold text-black/80">{slot.value}</span>
-              )}
-            </button>
+            />
           )
         })}
       </div>
       {!compact && (
-        <div className="flex justify-between font-hud text-sm text-hud-muted">
-          <span>{remaining} / {slots.length} slots</span>
-          <span>{slots.reduce((sum, slot) => (slot.marked ? sum : sum + slot.value), 0)} HP remaining</span>
+        <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 font-hud text-sm text-hud-muted">
+          <span>
+            {remaining} / {slots.length} slots
+            {showValues ? ` · ${perSlot}` : ''}
+          </span>
+          <span>{hpRemaining} HP remaining</span>
         </div>
       )}
     </div>
