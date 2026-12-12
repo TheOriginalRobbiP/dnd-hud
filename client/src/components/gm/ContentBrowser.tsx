@@ -25,14 +25,16 @@ export function ContentBrowser({ onClose, send }: ContentBrowserProps) {
   }, [filter, search])
 
   return (
-    <div className="fixed inset-0 bg-hud-bg/95 z-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-6xl max-h-[92vh] bg-hud-panel border border-hud-border flex flex-col">
+    <div className="flex flex-col w-full min-h-[560px] h-[calc(100vh-220px)]">
+      <div className="w-full flex-1 min-h-0 bg-hud-panel border border-hud-border flex flex-col">
         <div className="flex items-center justify-between border-b border-hud-border px-4 py-3">
           <div>
             <div className="font-hud text-hud-accent tracking-widest text-sm">OVER CITY CONTENT</div>
             <div className="font-hud text-xs text-hud-muted">Floor 3 · neighbourhoods, quests, mobs, bosses</div>
           </div>
-          <button onClick={onClose} className="font-hud text-hud-muted hover:text-red-400 px-2">✕</button>
+          <button onClick={onClose} className="font-hud text-xs text-hud-muted hover:text-hud-accent px-2 py-1 border border-hud-border hover:border-hud-accent">
+            ← BACK
+          </button>
         </div>
 
         <div className="flex border-b border-hud-border">
