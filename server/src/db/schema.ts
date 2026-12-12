@@ -50,6 +50,7 @@ export const crawlers = pgTable('crawlers', {
   maxMana: integer('max_mana').notNull().default(0),
   currentMana: integer('current_mana').notNull().default(0),
   aiFavor: integer('ai_favor').notNull().default(0),
+  baseDr: integer('base_dr'),
   dr: integer('dr').notNull().default(0),
   move: integer('move').notNull().default(20),
   step: integer('step').notNull().default(10),

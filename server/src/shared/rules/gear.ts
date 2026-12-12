@@ -28,6 +28,28 @@ export function hasEquippedStatBonuses(
   return STAT_KEYS.some((key) => (equippedStatBonuses(gear)[key] ?? 0) !== 0)
 }
 
+/** Sum the DR of every equipped item, counting each physical item once. */
+export function equippedDr(
+  gear: Partial<Record<GearSlot, GearItem | null | undefined>>,
+): number {
+  const seen = new Set<string>()
+  let total = 0
+  for (const item of Object.values(gear ?? {})) {
+    if (!item?.dr || seen.has(item.id)) continue
+    seen.add(item.id)
+    total += item.dr
+  }
+  return total
+}
+
+/** Base DR plus equipped gear DR. */
+export function totalDr(
+  baseDr: number,
+  gear: Partial<Record<GearSlot, GearItem | null | undefined>>,
+): number {
+  return Math.max(0, Number(baseDr) || 0) + equippedDr(gear)
+}
+
 /** Base stats plus equipped gear. This is the authoritative Enhanced Stats source. */
 export function enhancedStatsFromGear(
   baseStats: Stats,

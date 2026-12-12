@@ -15,7 +15,7 @@ import {
   shortRest,
 } from '../shared/rules/health.js'
 import { statMod, statMods } from '../shared/rules/stats.js'
-import { deriveEquippedStats, healthAtConMod } from '../shared/rules/gear.js'
+import { deriveEquippedStats, healthAtConMod, totalDr } from '../shared/rules/gear.js'
 import { skillAdvancementCadence, skillAdvancementCheck, twoHourLevelUp } from '../shared/rules/advancement.js'
 import type { HealthSlot, Skill, GearItem, GearSlot, Condition, RollLogEntry, Stats } from '../shared/types.js'
 
@@ -56,6 +56,10 @@ function coerceStats(value: unknown): Stats {
 function normalizeCrawler(row: any): Crawler {
   const stats = coerceStats(row.stats)
   const enhancedStats = coerceStats(row.enhancedStats ?? row.enhanced_stats ?? stats)
+  const gear = (row.gear ?? {}) as Crawler['gear']
+  // Older rows have no baseDr: treat the stored DR as the base, since gear DR
+  // was not applied automatically before this field existed.
+  const baseDr = Math.max(0, Number(row.baseDr ?? row.base_dr ?? row.dr ?? 0) || 0)
   return {
     ...row,
     stats,
@@ -64,7 +68,9 @@ function normalizeCrawler(row: any): Crawler {
     health: Array.isArray(row.health) ? (row.health as HealthSlot[]) : [],
     skills: Array.isArray(row.skills) ? (row.skills as Skill[]) : [],
     attacks: Array.isArray(row.attacks) ? row.attacks : [],
-    gear: row.gear ?? {},
+    gear,
+    baseDr,
+    dr: totalDr(baseDr, gear),
     hotlist: Array.isArray(row.hotlist) ? row.hotlist : [],
     inventory: Array.isArray(row.inventory) ? (row.inventory as GearItem[]) : [],
     conditions: Array.isArray(row.conditions) ? (row.conditions as Condition[]) : [],
@@ -220,10 +226,13 @@ function gearDerivedUpdate(crawler: Crawler, gear: Crawler['gear']) {
     ? crawler.maxMana ?? 0
     : Math.max(0, (crawler.maxMana ?? 0) + intDelta)
   const currentMana = Math.max(0, Math.min(crawler.currentMana ?? 0, maxMana))
+  const baseDr = Math.max(0, Number(crawler.baseDr ?? crawler.dr ?? 0) || 0)
 
   return {
     enhancedStats: derived.enhancedStats,
     statMods: derived.statMods,
+    baseDr,
+    dr: totalDr(baseDr, gear),
     ...(conChanged ? { health: healthAtConMod(crawler.health, derived.conMod) } : {}),
     ...(intDelta !== 0 ? { maxMana, currentMana } : {}),
   }

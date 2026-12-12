@@ -18,7 +18,7 @@ import { rankDamageDie, doubleDice, resolveAttack, resolveEvade, attackDamageFor
 import { skillAdvancementCheck, grindLevelProgress, crawlerKillLevels } from './advancement.js'
 import { cameraPlayOutcome } from './popularity.js'
 import { parseBenefitBonuses } from './creation.js'
-import { equippedStatBonuses, enhancedStatsFromGear, healthAtConMod } from './gear.js'
+import { equippedDr, equippedStatBonuses, enhancedStatsFromGear, healthAtConMod, totalDr } from './gear.js'
 import { orderBoxesForOpening } from './loot.js'
 import {
   CHILDHOOD_BACKGROUNDS,
@@ -304,5 +304,14 @@ describe('equipped gear bonuses', () => {
     const next = healthAtConMod(health, 4)
     expect(next.every((slot) => slot.value === 4)).toBe(true)
     expect(next.filter((slot) => slot.marked)).toHaveLength(2)
+  })
+
+  it('sums equipped DR without double-counting an item', () => {
+    const torso = { ...ring, id: 'torso', dr: 3 }
+    const helm = { ...ring, id: 'helm', dr: 2 }
+    expect(equippedDr({ torso, head: helm })).toBe(5)
+    expect(equippedDr({ torso, head: torso })).toBe(3)
+    expect(totalDr(4, { torso, head: helm })).toBe(9)
+    expect(totalDr(4, {})).toBe(4)
   })
 })

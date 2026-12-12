@@ -1,5 +1,5 @@
 import type { Crawler, GearItem, GearSlot, StatKey, WSMessage } from '../../types'
-import { equippedStatBonuses } from '../../shared/rules/gear'
+import { equippedDr, equippedStatBonuses } from '../../shared/rules/gear'
 import { statMod } from '../../shared/rules/stats'
 
 const GEAR_SLOTS: GearSlot[] = ['head', 'torso', 'arms', 'legs', 'feet', 'hands', 'accessories']
@@ -32,6 +32,8 @@ interface GearTabProps {
 export function GearTab({ crawler, send }: GearTabProps) {
   const bonuses = equippedStatBonuses(crawler.gear)
   const hasBonuses = STAT_KEYS.some((stat) => (bonuses[stat] ?? 0) !== 0)
+  const gearDr = equippedDr(crawler.gear)
+  const baseDr = Math.max(0, Number(crawler.baseDr ?? crawler.dr ?? 0) || 0)
 
   return (
     <div className="flex flex-col gap-4 max-w-4xl">
@@ -61,6 +63,10 @@ export function GearTab({ crawler, send }: GearTabProps) {
         {!hasBonuses && (
           <div className="font-hud text-[9px] text-hud-muted italic mt-2">No equipped stat bonuses.</div>
         )}
+        <div className="font-hud text-[10px] text-hud-muted mt-2">
+          DR <span className="text-hud-text">{crawler.dr}</span>
+          {gearDr > 0 && <span className="text-cyan-400"> · base {baseDr} + gear {gearDr}</span>}
+        </div>
       </section>
 
       <section className="border border-hud-border bg-hud-panel p-4">

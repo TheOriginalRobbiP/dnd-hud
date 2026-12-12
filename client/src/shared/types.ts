@@ -176,6 +176,8 @@ export interface CharacterSheet {
   maxMana: number
   currentMana: number
   aiFavor: number
+  /** DR from sources other than equipped gear (background, size, GM). */
+  baseDr?: number
   dr: number
   move: number
   step: number

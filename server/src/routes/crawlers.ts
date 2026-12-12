@@ -4,7 +4,7 @@ import { campaigns, crawlers } from '../db/schema.js'
 import { eq } from 'drizzle-orm'
 import { createHealthBar } from '../shared/rules/health.js'
 import { statMod, statMods } from '../shared/rules/stats.js'
-import { enhancedStatsFromGear } from '../shared/rules/gear.js'
+import { enhancedStatsFromGear, totalDr } from '../shared/rules/gear.js'
 import { authenticateGM } from '../utils/auth.js'
 import type { Stats } from '../shared/types.js'
 
@@ -81,8 +81,11 @@ crawlersRouter.post('/', async (c) => {
   if (!isOwner && !pinOk) return c.json({ error: 'Forbidden' }, 403)
 
   const stats = coerceStats(body.stats)
-  const enhancedStats = enhancedStatsFromGear(stats, body.gear ?? {})
+  const gear = (body.gear ?? {}) as any
+  const enhancedStats = enhancedStatsFromGear(stats, gear)
   const conMod = statMod(enhancedStats.CON)
+  const baseDr = Math.max(0, Number(body.baseDr ?? body.dr ?? 0) || 0)
+  const dr = totalDr(baseDr, gear)
 
   // Auto-assign the next free player slot (1-4) when none is supplied.
   let slot = body.slot ?? null
@@ -125,14 +128,15 @@ crawlersRouter.post('/', async (c) => {
       maxMana: body.maxMana ?? body.maxMp ?? enhancedStats.INT,
       currentMana: body.currentMana ?? body.mp ?? enhancedStats.INT,
       aiFavor: body.aiFavor ?? body.aiFavour ?? 0,
-      dr: body.dr ?? 0,
+      baseDr,
+      dr,
       move: body.move ?? 20,
       step: body.step ?? 10,
       popularity: body.popularity ?? 0,
       statPoints: body.statPoints ?? 0,
       skills: body.skills ?? [],
       attacks: body.attacks ?? [],
-      gear: body.gear ?? {},
+      gear,
       hotlist: body.hotlist ?? [],
       inventory: body.inventory ?? [],
       conditions: body.conditions ?? [],
@@ -174,10 +178,13 @@ crawlersRouter.patch('/:id', async (c) => {
   // Whitelist mutable columns. The client sends the full sheet (including
   // createdAt/updatedAt), and Drizzle would otherwise try to write those
   // read-only timestamps back as numbers.
+  const [existing] = await db.select().from(crawlers).where(eq(crawlers.id, id)).limit(1)
+  if (!existing) return c.json({ error: 'Not found' }, 404)
+
   const allowed = new Set([
     'crawlerName', 'playerName', 'crawlerNumber', 'pronouns', 'level', 'floor',
     'race', 'className', 'size', 'sizeName', 'stats', 'enhancedStats', 'statMods',
-    'health', 'maxMana', 'currentMana', 'aiFavor', 'dr', 'move', 'step', 'popularity',
+    'health', 'maxMana', 'currentMana', 'aiFavor', 'baseDr', 'dr', 'move', 'step', 'popularity',
     'statPoints',
     'skills', 'attacks', 'gear', 'hotlist', 'inventory', 'conditions', 'achievements',
     'sponsors', 'notes', 'playerNotes', 'pastTrauma', 'looseEnds', 'regrets',
@@ -189,15 +196,20 @@ crawlersRouter.patch('/:id', async (c) => {
   }
   if (body.stats) values.stats = coerceStats(body.stats)
   if (body.stats || body.gear) {
-    const [existing] = await db.select().from(crawlers).where(eq(crawlers.id, id)).limit(1)
-    const baseStats = coerceStats(body.stats ?? existing?.stats)
-    const gear = (body.gear ?? existing?.gear ?? {}) as any
+    const baseStats = coerceStats(body.stats ?? existing.stats)
+    const gear = (body.gear ?? existing.gear ?? {}) as any
     const enhancedStats = enhancedStatsFromGear(baseStats, gear)
     values.enhancedStats = enhancedStats
     values.statMods = statMods(enhancedStats)
   } else if (body.enhancedStats) {
     values.enhancedStats = coerceStats(body.enhancedStats)
     values.statMods = statMods(values.enhancedStats as Stats)
+  }
+  if (body.baseDr != null || body.dr != null || body.gear) {
+    const baseDr = Math.max(0, Number(body.baseDr ?? body.dr ?? existing.baseDr ?? existing.dr ?? 0) || 0)
+    const gear = (body.gear ?? existing.gear ?? {}) as any
+    values.baseDr = baseDr
+    values.dr = totalDr(baseDr, gear)
   }
 
   const [updated] = await db.update(crawlers).set(values).where(eq(crawlers.id, id)).returning()

@@ -4,6 +4,7 @@ import type { Attack, Crawler, GearItem, GearSlot, Skill, StatKey, WSMessage } f
 import { HealthSlots } from '../shared/HealthSlots'
 import { createHealthBar } from '../../shared/rules/health'
 import { statMod, statMods } from '../../shared/rules/stats'
+import { equippedDr } from '../../shared/rules/gear'
 
 type Tab = 'identity' | 'combat' | 'skills' | 'attacks' | 'gear' | 'notes'
 
@@ -46,6 +47,8 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
   const [tab, setTab] = useState<Tab>('identity')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const baseDr = Math.max(0, Number(draft.baseDr ?? draft.dr ?? 0) || 0)
+  const gearDr = equippedDr(draft.gear)
 
   const patch = (values: Partial<Crawler>) => setDraft((current) => ({ ...current, ...values }))
 
@@ -203,7 +206,7 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
                 <div className="flex items-center justify-between mb-2">
                   <div className="font-hud text-xs text-hud-muted tracking-widest">HEALTH BAR</div>
                   <button
-                    onClick={() => patch({ health: createHealthBar(statMod(draft.stats.CON)) })}
+                    onClick={() => patch({ health: createHealthBar(statMod(draft.enhancedStats.CON ?? draft.stats.CON)) })}
                     className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
                   >
                     REBUILD FROM CON
@@ -224,7 +227,7 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
           {tab === 'combat' && (
             <>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <Field label="DR"><input type="number" value={draft.dr} onChange={(e) => patch({ dr: Number(e.target.value) })} className={inputClass} /></Field>
+                <Field label="BASE DR"><input type="number" value={baseDr} onChange={(e) => patch({ baseDr: Number(e.target.value) })} className={inputClass} /></Field>
                 <Field label="MOVE"><input type="number" value={draft.move} onChange={(e) => patch({ move: Number(e.target.value) })} className={inputClass} /></Field>
                 <Field label="STEP"><input type="number" value={draft.step} onChange={(e) => patch({ step: Number(e.target.value) })} className={inputClass} /></Field>
                 <Field label="SIZE"><input type="number" value={draft.size} onChange={(e) => patch({ size: Number(e.target.value) })} className={inputClass} /></Field>
@@ -235,6 +238,10 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
                 <Field label="POPULARITY"><input type="number" value={draft.popularity} onChange={(e) => patch({ popularity: Number(e.target.value) })} className={inputClass} /></Field>
                 <Field label="STAT POINTS"><input type="number" value={draft.statPoints} onChange={(e) => patch({ statPoints: Number(e.target.value) })} className={inputClass} /></Field>
                 <Field label="DYING ROUNDS"><input type="number" value={draft.dyingRoundsRemaining ?? 0} onChange={(e) => patch({ dyingRoundsRemaining: Number(e.target.value) || null })} className={inputClass} /></Field>
+              </div>
+              <div className="font-hud text-[10px] text-hud-muted">
+                Gear DR <span className="text-cyan-400">{gearDr}</span> · Total DR{' '}
+                <span className="text-hud-text">{baseDr + gearDr}</span> (base {baseDr} + equipped gear)
               </div>
               <label className="flex items-center gap-2 font-hud text-xs text-hud-muted">
                 <input type="checkbox" checked={draft.isAlive} onChange={(e) => patch({ isAlive: e.target.checked })} />
