@@ -124,6 +124,8 @@ export interface Condition {
   duration: string
   stackable?: boolean
   source?: string
+  /** Optional numeric duration for automatic end-of-round ticking. */
+  rounds?: number
 }
 
 export interface GearItem {

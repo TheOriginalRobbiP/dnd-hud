@@ -119,6 +119,21 @@ export interface LootBox {
   assignedAt: number
 }
 
+export interface Combatant {
+  id: string
+  kind: 'crawler' | 'mob'
+  name: string
+  initiative: number
+  actionsUsed: number
+}
+
+export interface CombatState {
+  active: boolean
+  round: number
+  turnIndex: number
+  combatants: Combatant[]
+}
+
 export interface AppState {
   crawlers: Crawler[]
   floor: FloorState
@@ -156,6 +171,7 @@ export type WSMessage =
   // conditions / progression
   | { type: 'condition_add'; charId: string; condition: Condition }
   | { type: 'condition_remove'; charId: string; conditionId: string }
+  | { type: 'mana_update'; charId: string; mana: number }
   | { type: 'level_up'; charId: string; levels?: number }
   | { type: 'skill_mark'; charId: string; skillId: string }
   | { type: 'skill_advance'; charId: string; skillId: string; roll: number }
@@ -174,9 +190,12 @@ export type WSMessage =
   | { type: 'loot_opened'; lootBoxId: string; charId: string }
   // mobs
   | { type: 'mob_add'; mob: MobStatBlock }
+  | { type: 'mobs_add'; mobs: MobStatBlock[] }
   | { type: 'mob_remove'; mobId: string }
   | { type: 'mob_damage'; mobId: string; damage: number; dr?: number }
   | { type: 'mob_heal'; mobId: string; slots: number }
+  | { type: 'combat_update'; combat: CombatState | null }
+  | { type: 'combat_end_round' }
   // clock / session
   | { type: 'clock_update'; dungeonDay?: number; dungeonHour?: number; floorDurationHours?: number; safeRoom?: boolean; roomTarget?: number; roomDescription?: string; neighbourhoodName?: string; floorNumber?: number; roomNumber?: number; encounter?: Record<string, unknown> }
   | { type: 'session_start' }

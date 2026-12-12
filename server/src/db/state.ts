@@ -2,7 +2,7 @@ import crypto from 'crypto'
 import { db } from './client.js'
 import { crawlers, floorState, lootBoxes, gmLog, sessionSnapshots, campaigns } from './schema.js'
 import { desc, eq, ne, and } from 'drizzle-orm'
-import type { AppState, WSMessage, Crawler, FloorState, LootBox, Campaign } from '../types/index.js'
+import type { AppState, WSMessage, Crawler, FloorState, LootBox, Campaign, CombatState } from '../types/index.js'
 import {
   applyDamage,
   createHealthBar,
@@ -265,6 +265,13 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
       await updateCrawler(crawler.id, { conditions })
       break
     }
+    case 'mana_update': {
+      const crawler = await getCrawler(campaignId, msg.charId)
+      if (!crawler) break
+      const mana = Math.max(0, Math.min(crawler.maxMana ?? 0, msg.mana))
+      await updateCrawler(crawler.id, { currentMana: mana })
+      break
+    }
     case 'level_up': {
       const crawler = await getCrawler(campaignId, msg.charId)
       if (!crawler) break
@@ -458,6 +465,15 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
         .where(eq(floorState.campaignId, campaignId))
       break
     }
+    case 'mobs_add': {
+      const [floor] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
+      const activeMobs = Array.isArray(floor?.activeMobs) ? (floor.activeMobs as any[]) : []
+      await db
+        .update(floorState)
+        .set({ activeMobs: [...activeMobs, ...msg.mobs], updatedAt: new Date() })
+        .where(eq(floorState.campaignId, campaignId))
+      break
+    }
     case 'mob_remove': {
       const [floor] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
       const activeMobs = Array.isArray(floor?.activeMobs) ? (floor.activeMobs as any[]) : []
@@ -490,6 +506,41 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
           : mob,
       )
       await db.update(floorState).set({ activeMobs: next, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
+      break
+    }
+    case 'combat_update': {
+      const [floor] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
+      const encounter = { ...((floor?.encounter as Record<string, unknown>) ?? {}), combat: msg.combat }
+      await db.update(floorState).set({ encounter, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
+      break
+    }
+    case 'combat_end_round': {
+      const [floor] = await db.select().from(floorState).where(eq(floorState.campaignId, campaignId)).limit(1)
+      const encounter = { ...((floor?.encounter as Record<string, unknown>) ?? {}) }
+      const combat = encounter.combat as CombatState | undefined
+      if (combat?.active) {
+        encounter.combat = {
+          ...combat,
+          round: combat.round + 1,
+          turnIndex: 0,
+          combatants: combat.combatants.map((combatant) => ({ ...combatant, actionsUsed: 0 })),
+        }
+      }
+      await db.update(floorState).set({ encounter, updatedAt: new Date() }).where(eq(floorState.campaignId, campaignId))
+
+      // Tick numeric condition durations at the end of the round.
+      const rows = await db.select().from(crawlers).where(eq(crawlers.campaignId, campaignId))
+      for (const row of rows) {
+        const crawler = normalizeCrawler(row)
+        const hasTicking = crawler.conditions.some((condition) => condition.rounds != null)
+        if (!hasTicking) continue
+        const conditions = crawler.conditions
+          .map((condition) =>
+            condition.rounds != null ? { ...condition, rounds: condition.rounds - 1 } : condition,
+          )
+          .filter((condition) => condition.rounds == null || condition.rounds > 0)
+        await updateCrawler(crawler.id, { conditions })
+      }
       break
     }
     case 'clock_update': {

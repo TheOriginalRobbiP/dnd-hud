@@ -5,6 +5,8 @@ import { CheckModal } from '../shared/CheckModal'
 import { CharacterWizard } from './CharacterWizard'
 import { CrawlerEditor } from './CrawlerEditor'
 import { LocationPanel } from './LocationPanel'
+import { MissionPanel } from './MissionPanel'
+import { CombatCockpit } from './CombatCockpit'
 import { ContentBrowser } from './ContentBrowser'
 import { GMCampaignSettings } from './GMCampaignSettings'
 import { SoundboardPanel } from './SoundboardPanel'
@@ -13,7 +15,7 @@ import { BOX_TYPE_LABELS, LOOT_TIERS, LOOT_TIER_LABELS } from '../../shared/rule
 import { statMod } from '../../shared/rules/stats'
 import { generateLoot } from '../../data/officialLoot'
 
-type Tab = 'roster' | 'location' | 'checks' | 'loot' | 'clock' | 'content' | 'sound' | 'settings' | 'log'
+type Tab = 'roster' | 'mission' | 'location' | 'combat' | 'checks' | 'loot' | 'clock' | 'content' | 'sound' | 'settings' | 'log'
 
 interface GMDashboardProps {
   state: AppState
@@ -31,7 +33,9 @@ interface CheckTarget {
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'roster', label: 'ROSTER' },
+  { id: 'mission', label: 'MISSION' },
   { id: 'location', label: 'LOCATION' },
+  { id: 'combat', label: 'COMBAT' },
   { id: 'checks', label: 'CHECKS' },
   { id: 'loot', label: 'LOOT' },
   { id: 'clock', label: 'CLOCK' },
@@ -178,6 +182,8 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
 
         {tab === 'checks' && <ChecksPanel state={state} onCheck={setCheckTarget} />}
         {tab === 'location' && <LocationPanel state={state} send={send} />}
+        {tab === 'mission' && <MissionPanel state={state} send={send} />}
+        {tab === 'combat' && <CombatCockpit state={state} send={send} />}
         {tab === 'loot' && <LootPanel state={state} send={send} />}
         {tab === 'clock' && <ClockPanel state={state} send={send} />}
         {tab === 'content' && <ContentBrowser send={send} onClose={() => setTab('roster')} />}
