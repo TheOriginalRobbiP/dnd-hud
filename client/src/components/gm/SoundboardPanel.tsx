@@ -95,9 +95,12 @@ export function SoundboardPanel({ send }: SoundboardPanelProps) {
     const safeFilename = `dynamic_${safeLabel.toLowerCase().replace(/[^a-z0-9_]/g, '_')}`
 
     try {
+      const token = localStorage.getItem('hud:gm_token')
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      if (token) headers.Authorization = `Bearer ${token}`
       const response = await fetch('/api/audio/generate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           text: ttsText,
           speaker,

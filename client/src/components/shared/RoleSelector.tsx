@@ -24,6 +24,13 @@ export function RoleSelector({ crawlers, sessionActive, onSelect, onCrawlerCreat
   const [stage, setStage] = useState<Stage>({ type: 'home' })
   const [saving, setSaving] = useState(false)
 
+  // Player-side crawler actions are gated by the campaign PIN, not the GM token.
+  const pinHeaders = (): Record<string, string> => {
+    const pin = (campaignId ? localStorage.getItem(`hud:campaign_pin:${campaignId}`) : null)
+      ?? localStorage.getItem('hud:campaign_pin')
+    return pin ? { 'X-Campaign-Pin': pin } : {}
+  }
+
   if (stage.type === 'wizard') {
     return (
       <CharacterWizard
@@ -49,7 +56,7 @@ export function RoleSelector({ crawlers, sessionActive, onSelect, onCrawlerCreat
       try {
         const res = await fetch(`/api/crawlers/${crawler.id}`, {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...pinHeaders() },
           body: JSON.stringify({ slot: stage.slot, isActive: true }),
         })
         if (!res.ok) throw new Error('Failed to update slot')
@@ -81,7 +88,7 @@ export function RoleSelector({ crawlers, sessionActive, onSelect, onCrawlerCreat
       try {
         const res = await fetch(`/api/crawlers/${crawler.id}`, {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...pinHeaders() },
           body: JSON.stringify({ slot: null, isActive: false }),
         })
         if (!res.ok) throw new Error('Failed to retire')
@@ -98,7 +105,7 @@ export function RoleSelector({ crawlers, sessionActive, onSelect, onCrawlerCreat
       if (!window.confirm(`Are you absolutely sure you want to VAPORIZE ${crawler.crawlerName}? This permanently deletes them from the Borant database!`)) return
       setSaving(true)
       try {
-        const res = await fetch(`/api/crawlers/${crawler.id}`, { method: 'DELETE' })
+        const res = await fetch(`/api/crawlers/${crawler.id}`, { method: 'DELETE', headers: pinHeaders() })
         if (!res.ok) throw new Error('Failed to delete')
         onCrawlerCreated?.()
         setSaving(false)

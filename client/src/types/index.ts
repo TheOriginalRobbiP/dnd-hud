@@ -144,7 +144,7 @@ export interface AppState {
 }
 
 export type WSMessage =
-  | { type: 'register'; role: UserRole }
+  | { type: 'register'; role: UserRole; token?: string }
   | { type: 'ping' }
   | { type: 'pong' }
   | { type: 'full_state_sync'; state: AppState }

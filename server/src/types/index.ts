@@ -146,7 +146,7 @@ export interface AppState {
 // ── WebSocket protocol ───────────────────────────────────────
 export type WSMessage =
   // connection / presence
-  | { type: 'register'; role: UserRole }
+  | { type: 'register'; role: UserRole; token?: string }
   | { type: 'ping' }
   | { type: 'pong' }
   | { type: 'full_state_sync'; state: AppState }

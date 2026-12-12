@@ -524,9 +524,15 @@ export function CharacterWizard({ campaignId, slot, onClose, onCreated }: Charac
     try {
       const finalDraft = Object.keys(draft.boosts).length > 0 ? draft : { ...draft, boosts: rollBoosts(draft) }
       const payload = { ...buildSheet(finalDraft), campaignId, slot }
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      const gmToken = localStorage.getItem('hud:gm_token')
+      const pin = (campaignId ? localStorage.getItem(`hud:campaign_pin:${campaignId}`) : null)
+        ?? localStorage.getItem('hud:campaign_pin')
+      if (gmToken) headers.Authorization = `Bearer ${gmToken}`
+      if (pin) headers['X-Campaign-Pin'] = pin
       const res = await fetch('/api/crawlers', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload),
       })
       if (!res.ok) throw new Error(await res.text())

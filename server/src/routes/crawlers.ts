@@ -1,9 +1,10 @@
 import { Hono } from 'hono'
 import { db } from '../db/client.js'
-import { crawlers } from '../db/schema.js'
+import { campaigns, crawlers } from '../db/schema.js'
 import { eq } from 'drizzle-orm'
 import { createHealthBar } from '../shared/rules/health.js'
 import { statMod, statMods } from '../shared/rules/stats.js'
+import { authenticateGM } from '../utils/auth.js'
 import type { Stats } from '../shared/types.js'
 
 export const crawlersRouter = new Hono()
@@ -18,35 +19,73 @@ function coerceStats(value: unknown): Stats {
   }, {} as Stats)
 }
 
-// GET /api/crawlers — list all, optionally scoped to a campaign
+async function campaignForCrawler(id: string) {
+  const [row] = await db
+    .select({ campaignId: crawlers.campaignId })
+    .from(crawlers)
+    .where(eq(crawlers.id, id))
+    .limit(1)
+  if (!row?.campaignId) return null
+  const [campaign] = await db.select().from(campaigns).where(eq(campaigns.id, row.campaignId)).limit(1)
+  return campaign ?? null
+}
+
+function campaignPin(c: any): string | null {
+  return c.req.header('X-Campaign-Pin')?.trim() || null
+}
+
+// GET /api/crawlers?campaignId=... — GM only
 crawlersRouter.get('/', async (c) => {
+  const gmId = await authenticateGM(c)
+  if (!gmId) return c.json({ error: 'Unauthorized' }, 401)
+
   const campaignId = c.req.query('campaignId')
-  const query = db.select().from(crawlers)
-  const rows = campaignId
-    ? await query.where(eq(crawlers.campaignId, campaignId))
-    : await query
+  if (!campaignId) return c.json({ error: 'campaignId is required' }, 400)
+
+  const [campaign] = await db.select().from(campaigns).where(eq(campaigns.id, campaignId)).limit(1)
+  if (!campaign || campaign.gmId !== gmId) return c.json({ error: 'Forbidden' }, 403)
+
+  const rows = await db.select().from(crawlers).where(eq(crawlers.campaignId, campaignId))
   return c.json(rows)
 })
 
-// GET /api/crawlers/:id
+// GET /api/crawlers/:id — GM only
 crawlersRouter.get('/:id', async (c) => {
+  const gmId = await authenticateGM(c)
+  if (!gmId) return c.json({ error: 'Unauthorized' }, 401)
+
   const id = c.req.param('id')
+  const campaign = await campaignForCrawler(id)
+  if (!campaign) return c.json({ error: 'Not found' }, 404)
+  if (campaign.gmId !== gmId) return c.json({ error: 'Forbidden' }, 403)
+
   const [row] = await db.select().from(crawlers).where(eq(crawlers.id, id))
   if (!row) return c.json({ error: 'Not found' }, 404)
   return c.json(row)
 })
 
-// POST /api/crawlers — create an official crawler
+// POST /api/crawlers — GM token or the campaign PIN
 crawlersRouter.post('/', async (c) => {
   const body = await c.req.json()
   const campaignId = body.campaignId ?? null
+  if (!campaignId) return c.json({ error: 'campaignId is required' }, 400)
+
+  const [campaign] = await db.select().from(campaigns).where(eq(campaigns.id, campaignId)).limit(1)
+  if (!campaign) return c.json({ error: 'Campaign not found' }, 404)
+
+  const gmId = await authenticateGM(c)
+  const pin = campaignPin(c)
+  const isOwner = Boolean(gmId && campaign.gmId === gmId)
+  const pinOk = Boolean(pin && campaign.roomCode === pin)
+  if (!isOwner && !pinOk) return c.json({ error: 'Forbidden' }, 403)
+
   const stats = coerceStats(body.stats)
   const enhancedStats = coerceStats(body.enhancedStats ?? body.stats)
   const conMod = statMod(enhancedStats.CON)
 
   // Auto-assign the next free player slot (1-4) when none is supplied.
   let slot = body.slot ?? null
-  if (slot == null && campaignId) {
+  if (slot == null) {
     const existing = await db
       .select({ slot: crawlers.slot })
       .from(crawlers)
@@ -110,10 +149,25 @@ crawlersRouter.post('/', async (c) => {
   return c.json(created, 201)
 })
 
-// PATCH /api/crawlers/:id — update crawler data
+// PATCH /api/crawlers/:id
+// - GM token: full sheet edit
+// - Campaign PIN: only slot / isActive (claim, retire, hide)
 crawlersRouter.patch('/:id', async (c) => {
   const id = c.req.param('id')
   const body = await c.req.json()
+  const campaign = await campaignForCrawler(id)
+  if (!campaign) return c.json({ error: 'Not found' }, 404)
+
+  const gmId = await authenticateGM(c)
+  const pin = campaignPin(c)
+  const isOwner = Boolean(gmId && campaign.gmId === gmId)
+  const pinOk = Boolean(pin && campaign.roomCode === pin)
+  const keys = Object.keys(body)
+  const playerFields = keys.length > 0 && keys.every((key) => key === 'slot' || key === 'isActive')
+
+  if (!isOwner && !(pinOk && playerFields)) {
+    return c.json({ error: 'Forbidden' }, 403)
+  }
 
   // Whitelist mutable columns. The client sends the full sheet (including
   // createdAt/updatedAt), and Drizzle would otherwise try to write those
@@ -143,9 +197,18 @@ crawlersRouter.patch('/:id', async (c) => {
   return c.json(updated)
 })
 
-// DELETE /api/crawlers/:id
+// DELETE /api/crawlers/:id — GM token or the campaign PIN (player vaporize)
 crawlersRouter.delete('/:id', async (c) => {
   const id = c.req.param('id')
+  const campaign = await campaignForCrawler(id)
+  if (!campaign) return c.json({ error: 'Not found' }, 404)
+
+  const gmId = await authenticateGM(c)
+  const pin = campaignPin(c)
+  const isOwner = Boolean(gmId && campaign.gmId === gmId)
+  const pinOk = Boolean(pin && campaign.roomCode === pin)
+  if (!isOwner && !pinOk) return c.json({ error: 'Forbidden' }, 403)
+
   await db.delete(crawlers).where(eq(crawlers.id, id))
   return c.json({ ok: true })
 })

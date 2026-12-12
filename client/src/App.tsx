@@ -102,6 +102,7 @@ function App() {
   const { state, connected, send, activeCrawlerIds } = useWebSocket({
     role: role ?? undefined,
     campaignId: activeCampaignId ?? undefined,
+    token: token ?? undefined,
     onAnnouncement,
     onDirectMessage: onDM,
     onSystemAlert,

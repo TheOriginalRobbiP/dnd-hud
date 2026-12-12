@@ -1,10 +1,65 @@
 import { WebSocket } from 'ws'
 import type { IncomingMessage } from 'http'
+import { and, eq } from 'drizzle-orm'
 import type { WSMessage } from '../types/index.js'
-import { addClient, removeClient, broadcast, registerRole, sendToRole, sendToGM } from './broadcast.js'
+import {
+  addClient,
+  removeClient,
+  broadcast,
+  broadcastState,
+  registerRole,
+  sendToRole,
+  sendToGM,
+  getRole,
+  sendState,
+} from './broadcast.js'
 import { getFullState, applyMessage } from '../db/state.js'
+import { authenticateToken } from '../utils/auth.js'
+import { db } from '../db/client.js'
+import { crawlers } from '../db/schema.js'
 
 const SANDBOX_CAMPAIGN_ID = '00000000-0000-0000-0000-000000000000'
+
+/**
+ * Messages that only an authenticated GM may send. Player self-service
+ * messages (items, gear, rests, skill marks, checks) are intentionally absent.
+ */
+const GM_ONLY = new Set<WSMessage['type']>([
+  'announcement',
+  'play_sound',
+  'hb_damage',
+  'hb_heal',
+  'health_set',
+  'death',
+  'revive',
+  'condition_add',
+  'level_up',
+  'popularity_update',
+  'notes_update',
+  'loot_assign',
+  'loot_authorise',
+  'mob_add',
+  'mobs_add',
+  'mob_remove',
+  'mob_damage',
+  'mob_heal',
+  'combat_update',
+  'combat_end_round',
+  'clock_update',
+  'session_start',
+  'session_stop',
+  'session_reset',
+  'session_snapshot_save',
+  'session_snapshot_load',
+  'achievement_unlock',
+  'sponsor_set',
+])
+
+function reject(ws: WebSocket, text: string) {
+  if (ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify({ type: 'system_alert', text }))
+  }
+}
 
 export function handleWsConnection(ws: WebSocket, req?: IncomingMessage) {
   const url = new URL(req?.url ?? '', 'http://localhost')
@@ -12,13 +67,9 @@ export function handleWsConnection(ws: WebSocket, req?: IncomingMessage) {
 
   addClient(ws, campaignId)
 
-  // Send full state immediately on connect, scoped to this campaign.
+  // Unregistered clients get the public-safe lobby state.
   getFullState(campaignId)
-    .then((state) => {
-      if (ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: 'full_state_sync', state }))
-      }
-    })
+    .then((state) => sendState(ws, state))
     .catch((err) => console.error('[WS] Failed to send full state:', err))
 
   ws.on('message', async (data) => {
@@ -31,18 +82,51 @@ export function handleWsConnection(ws: WebSocket, req?: IncomingMessage) {
       }
 
       if (message.type === 'register') {
+        if (message.role === 'gm') {
+          const gmId = await authenticateToken(message.token)
+          if (!gmId) {
+            reject(ws, 'GM authentication failed. Please log in again.')
+            return
+          }
+        } else if (message.role.startsWith('player:')) {
+          const charId = message.role.slice('player:'.length)
+          const [crawler] = await db
+            .select({ id: crawlers.id })
+            .from(crawlers)
+            .where(and(eq(crawlers.id, charId), eq(crawlers.campaignId, campaignId)))
+            .limit(1)
+          if (!crawler) {
+            reject(ws, 'That crawler does not belong to this campaign.')
+            return
+          }
+        }
+
         registerRole(ws, message.role)
+        const state = await getFullState(campaignId)
+        sendState(ws, state)
         return
       }
 
-      if (message.type === 'full_state_sync_request') {
-        const state = await getFullState(campaignId)
-        // Broadcast so edits made through the REST API also reach every client.
-        broadcast({ type: 'full_state_sync', state } as any, undefined, campaignId)
+      const role = getRole(ws)
+
+      if (GM_ONLY.has(message.type) && role !== 'gm') {
+        reject(ws, 'GM action rejected: you are not authenticated as the Game Master.')
+        return
+      }
+
+      const charId = (message as any).charId
+      if (role?.startsWith('player:') && charId && charId !== role.slice('player:'.length)) {
+        reject(ws, 'Action rejected: you can only act for your own crawler.')
         return
       }
 
       if (message.type === 'direct_message') {
+        // Never trust a client-supplied sender identity.
+        if (role?.startsWith('player:')) {
+          (message as any).fromCharId = role.slice('player:'.length)
+        } else if (role === 'gm') {
+          (message as any).fromCharId = 'gm'
+        }
         const { toCharId } = message
         if (toCharId === 'gm') {
           sendToGM(message, campaignId)
@@ -59,11 +143,16 @@ export function handleWsConnection(ws: WebSocket, req?: IncomingMessage) {
         return
       }
 
+      if (message.type === 'full_state_sync_request') {
+        const state = await getFullState(campaignId)
+        broadcastState(state, campaignId)
+        return
+      }
+
       await applyMessage(message, campaignId)
 
-      // The server is authoritative: every mutation results in a fresh sync.
       const freshState = await getFullState(campaignId)
-      broadcast({ type: 'full_state_sync', state: freshState } as any, undefined, campaignId)
+      broadcastState(freshState, campaignId)
     } catch (err) {
       console.error('[WS] Message error:', err)
     }

@@ -1,32 +1,10 @@
 import { Hono } from 'hono'
 import { db } from '../db/client.js'
-import { campaigns, floorState, users } from '../db/schema.js'
+import { campaigns, floorState } from '../db/schema.js'
 import { eq, and } from 'drizzle-orm'
-import { verify } from 'hono/jwt'
+import { authenticateGM } from '../utils/auth.js'
 
 export const campaignsRouter = new Hono()
-
-const JWT_SECRET = process.env.JWT_SECRET ?? 'super-secret-key-change-in-prod'
-
-// Helper to authenticate GM token and return user ID
-async function authenticateGM(c: any): Promise<string | null> {
-  const authHeader = c.req.header('Authorization')
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return null
-  }
-
-  const token = authHeader.split(' ')[1]
-  try {
-    const payload = await verify(token, JWT_SECRET, 'HS256')
-    const sub = payload.sub as string
-    // A valid signature is not enough: the account may have been removed when
-    // the database was reset. Treat that as an invalid session, not a 500.
-    const [user] = await db.select({ id: users.id }).from(users).where(eq(users.id, sub)).limit(1)
-    return user ? sub : null
-  } catch (err) {
-    return null
-  }
-}
 
 // GET /api/campaigns/by-slug/:slug — Resolve a public campaign by its URL slug
 campaignsRouter.get('/by-slug/:slug', async (c) => {

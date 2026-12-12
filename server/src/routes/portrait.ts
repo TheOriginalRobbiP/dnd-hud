@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import fs from 'fs/promises'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { authenticateGM } from '../utils/auth.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -14,6 +15,8 @@ const COMFYUI_URL = process.env.COMFYUI_URL ?? 'http://192.168.0.52:8000'
 const PORTRAITS_DIR = path.resolve(__dirname, '../../../client/public/images/crawlers')
 
 portraitRouter.post('/generate', async (c) => {
+  const gmId = await authenticateGM(c)
+  if (!gmId) return c.json({ error: 'Unauthorized' }, 401)
   try {
     const { 
       prompt, 

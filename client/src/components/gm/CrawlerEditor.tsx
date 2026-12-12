@@ -124,9 +124,12 @@ export function CrawlerEditor({ crawler, onClose, onSaved, send }: CrawlerEditor
         playerName: draft.playerName.trim() || 'Player',
         statMods: statMods(draft.enhancedStats),
       }
+      const token = localStorage.getItem('hud:gm_token')
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      if (token) headers.Authorization = `Bearer ${token}`
       const res = await fetch(`/api/crawlers/${crawler.id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(payload),
       })
       if (!res.ok) throw new Error(await res.text())

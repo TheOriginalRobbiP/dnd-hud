@@ -16,6 +16,7 @@ export interface DirectMessage {
 interface UseWebSocketOptions {
   role?: UserRole
   campaignId?: string
+  token?: string
   onAnnouncement?: (label: string, text: string) => void
   onDirectMessage?: (dm: DirectMessage) => void
   onSystemAlert?: (text: string) => void
@@ -25,6 +26,7 @@ interface UseWebSocketOptions {
 export function useWebSocket({
   role,
   campaignId,
+  token,
   onAnnouncement,
   onDirectMessage,
   onSystemAlert,
@@ -41,6 +43,7 @@ export function useWebSocket({
   const soundRef = useRef(onSound)
   const roleRef = useRef(role)
   const campaignIdRef = useRef(campaignId)
+  const tokenRef = useRef(token)
 
   announcementRef.current = onAnnouncement
   dmRef.current = onDirectMessage
@@ -48,6 +51,7 @@ export function useWebSocket({
   soundRef.current = onSound
   roleRef.current = role
   campaignIdRef.current = campaignId
+  tokenRef.current = token
 
   const connect = useCallback(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN) return
@@ -62,7 +66,7 @@ export function useWebSocket({
     ws.onopen = () => {
       setConnected(true)
       if (roleRef.current) {
-        ws.send(JSON.stringify({ type: 'register', role: roleRef.current }))
+        ws.send(JSON.stringify({ type: 'register', role: roleRef.current, token: tokenRef.current }))
       }
     }
 
@@ -119,9 +123,9 @@ export function useWebSocket({
 
   useEffect(() => {
     if (role && wsRef.current?.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: 'register', role }))
+      wsRef.current.send(JSON.stringify({ type: 'register', role, token }))
     }
-  }, [role])
+  }, [role, token])
 
   const send = useCallback((msg: WSMessage) => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {

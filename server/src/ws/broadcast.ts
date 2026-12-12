@@ -1,5 +1,5 @@
 import { WebSocket } from 'ws'
-import type { WSMessage, UserRole } from '../types/index.js'
+import type { WSMessage, UserRole, AppState } from '../types/index.js'
 
 const SANDBOX_CAMPAIGN_ID = '00000000-0000-0000-0000-000000000000'
 
@@ -45,6 +45,38 @@ export function registerRole(ws: WebSocket, role: UserRole) {
   const campaignId = campaignMap.get(ws) ?? SANDBOX_CAMPAIGN_ID
   console.log(`[WS] Registered: ${role} on campaign: ${campaignId}`)
   broadcastPresence(campaignId)
+}
+
+export function getRole(ws: WebSocket): UserRole | undefined {
+  return roleMap.get(ws)
+}
+
+/** GM and display clients get the full state; players get only their own secrets. */
+export function scopeStateForRole(state: AppState, role?: UserRole): AppState {
+  if (role === 'gm' || role === 'display') return state
+  const playerId = role?.startsWith('player:') ? role.slice('player:'.length) : null
+  return {
+    ...state,
+    gmLog: [],
+    lootQueue: playerId ? state.lootQueue.filter((box) => box.assignedTo === playerId) : [],
+    crawlers: state.crawlers.map((crawler) =>
+      crawler.id === playerId ? crawler : { ...crawler, notes: '', playerNotes: '' },
+    ),
+  }
+}
+
+export function sendState(ws: WebSocket, state: AppState) {
+  if (ws.readyState !== WebSocket.OPEN) return
+  const scoped = scopeStateForRole(state, roleMap.get(ws))
+  ws.send(JSON.stringify({ type: 'full_state_sync', state: scoped }))
+}
+
+/** Broadcast a per-client scoped state so players never receive GM notes or other boxes. */
+export function broadcastState(state: AppState, campaignId: string = SANDBOX_CAMPAIGN_ID) {
+  for (const client of clients) {
+    if (campaignMap.get(client) !== campaignId) continue
+    sendState(client, state)
+  }
 }
 
 export function broadcast(message: WSMessage, exclude?: WebSocket, campaignId: string = SANDBOX_CAMPAIGN_ID) {

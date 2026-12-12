@@ -27,7 +27,11 @@ export function PinJoinScreen({ onGoToGM }: PinJoinScreenProps) {
         throw new Error(data.error || 'Campaign not found for this PIN.')
       }
 
-      // Found! Redirect player to the campaign slug room
+      // Found! Store the campaign PIN so player actions (claim/retire/delete)
+      // can be authenticated, then redirect to the campaign slug room.
+      localStorage.setItem('hud:campaign_pin', pin)
+      localStorage.setItem(`hud:campaign_pin:${data.id}`, pin)
+      localStorage.setItem('hud:campaign_slug', data.slug)
       window.location.pathname = `/c/${data.slug}`
     } catch (err: any) {
       setError(err.message || 'Connection error.')
