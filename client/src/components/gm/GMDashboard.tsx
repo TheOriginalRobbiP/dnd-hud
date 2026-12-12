@@ -92,7 +92,7 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
           stat={checkTarget.stat}
           rank={checkTarget.rank}
           kind={checkTarget.kind}
-          defaultTarget={10 + checkTarget.crawler.floor + statMod(checkTarget.crawler.stats.DEX)}
+          defaultTarget={10 + checkTarget.crawler.floor + statMod(checkTarget.crawler.enhancedStats?.DEX ?? checkTarget.crawler.stats.DEX)}
           onClose={() => setCheckTarget(null)}
           send={send}
         />
@@ -579,7 +579,7 @@ function CrawlerCard({
             onClick={() => onCheck({ crawler, label: `${stat} Check`, stat, rank: 0, kind: 'stat' })}
             className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
           >
-            {stat} {statMod(crawler.stats[stat]) >= 0 ? '+' : ''}{statMod(crawler.stats[stat])}
+            {stat} {statMod(crawler.enhancedStats?.[stat] ?? crawler.stats[stat]) >= 0 ? '+' : ''}{statMod(crawler.enhancedStats?.[stat] ?? crawler.stats[stat])}
           </button>
         ))}
         <button

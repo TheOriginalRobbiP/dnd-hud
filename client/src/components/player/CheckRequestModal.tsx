@@ -11,7 +11,7 @@ interface CheckRequestModalProps {
 }
 
 export function CheckRequestModal({ request, crawler, send, onClose }: CheckRequestModalProps) {
-  const modifier = statMod(crawler.stats[request.stat] ?? 4)
+  const modifier = statMod((crawler.enhancedStats ?? crawler.stats)[request.stat] ?? 4)
   const [natural, setNatural] = useState<number | null>(null)
   const [sent, setSent] = useState(false)
 

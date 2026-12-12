@@ -272,7 +272,7 @@ for (const tier of LOOT_TIERS) {
   for (const accessory of ACCESSORIES[tier]) {
     CATALOGUE.push({
       name: accessory.name,
-      description: `${accessory.description} (+${power.bonus} ${accessory.stat} while worn; GM applies the bonus.)`,
+      description: `${accessory.description} (+${power.bonus} ${accessory.stat} while worn — applies automatically to Enhanced ${accessory.stat}.)`,
       category: 'accessory',
       slot: 'accessories',
       tier,

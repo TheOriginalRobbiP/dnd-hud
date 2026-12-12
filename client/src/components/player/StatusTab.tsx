@@ -51,15 +51,24 @@ export function StatusTab({ crawler, send, onCheck }: StatusTabProps) {
         <div className="font-hud text-xs text-hud-muted tracking-widest mb-2">STATS & CHECKS</div>
         <div className="grid grid-cols-5 gap-2">
           {STATS.map((stat) => {
-            const mod = statMod(crawler.stats[stat])
+            const base = crawler.stats[stat]
+            const effective = crawler.enhancedStats?.[stat] ?? base
+            const gearBonus = effective - base
+            const mod = statMod(effective)
             return (
               <button
                 key={stat}
                 onClick={() => onCheck({ label: `${stat} Check`, stat, rank: 0, kind: 'stat' })}
                 className="border border-hud-border py-2 text-center hover:border-hud-accent transition-colors"
+                title={gearBonus !== 0 ? `${base} base ${gearBonus >= 0 ? '+' : ''}${gearBonus} gear` : undefined}
               >
                 <div className="font-hud text-[10px] text-hud-muted">{stat}</div>
-                <div className="font-hud text-lg text-hud-text">{crawler.stats[stat]}</div>
+                <div className="font-hud text-lg text-hud-text">{effective}</div>
+                {gearBonus !== 0 && (
+                  <div className="font-hud text-[8px] text-cyan-400">
+                    gear {gearBonus >= 0 ? '+' : ''}{gearBonus}
+                  </div>
+                )}
                 <div className="font-hud text-[10px] text-hud-accent">{mod >= 0 ? '+' : ''}{mod}</div>
               </button>
             )

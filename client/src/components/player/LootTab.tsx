@@ -127,7 +127,7 @@ export function LootTab({ crawler, state, send }: LootTabProps) {
                     </div>
                     {item.statBonuses && Object.keys(item.statBonuses).length > 0 && (
                       <div className="font-hud text-[9px] text-hud-accent">
-                        Bonuses: {Object.entries(item.statBonuses).map(([stat, value]) => `${value >= 0 ? '+' : ''}${value} ${stat}`).join(' ')}
+                        Bonuses while equipped: {Object.entries(item.statBonuses).map(([stat, value]) => `${value >= 0 ? '+' : ''}${value} ${stat}`).join(' ')}
                       </div>
                     )}
                   </div>

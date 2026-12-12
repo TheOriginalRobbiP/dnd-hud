@@ -35,7 +35,7 @@ export function CheckModal({
   const [second, setSecond] = useState<number | null>(null)
   const [sent, setSent] = useState(false)
 
-  const modifier = statMod(crawler.stats[stat] ?? 4)
+  const modifier = statMod((crawler.enhancedStats ?? crawler.stats)[stat] ?? 4)
   const targetNumber = useMemo(() => {
     if (kind === 'evade') return target
     return difficulty({ kind, floor, antagonistMod: opposedMod })

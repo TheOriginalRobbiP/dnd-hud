@@ -50,14 +50,17 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
         kind: 'mob' as const,
       }))
     }
-    return activeCrawlers.map((crawler) => ({
-      id: crawler.id,
-      name: crawler.crawlerName,
-      evade: 10 + statMod(crawler.stats.DEX) + crawler.floor,
-      dr: crawler.dr,
-      kind: 'crawler' as const,
-      dexMod: statMod(crawler.stats.DEX),
-    }))
+    return activeCrawlers.map((crawler) => {
+      const dexMod = statMod(crawler.enhancedStats?.DEX ?? crawler.stats.DEX)
+      return {
+        id: crawler.id,
+        name: crawler.crawlerName,
+        evade: 10 + dexMod + crawler.floor,
+        dr: crawler.dr,
+        kind: 'crawler' as const,
+        dexMod,
+      }
+    })
   }, [currentCombatant, mobs, activeCrawlers])
 
   const startCombat = () => {
@@ -66,7 +69,7 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
         id: crawler.id,
         kind: 'crawler' as const,
         name: crawler.crawlerName,
-        initiative: d20() + statMod(crawler.stats.DEX),
+        initiative: d20() + statMod(crawler.enhancedStats?.DEX ?? crawler.stats.DEX),
         actionsUsed: 0,
       })),
       ...mobs.map((mob) => ({
@@ -161,7 +164,7 @@ export function CombatCockpit({ state, send }: CombatCockpitProps) {
             <div className="font-hud text-[10px] text-hud-muted tracking-widest mb-2">CRAWLERS ({activeCrawlers.length})</div>
             {activeCrawlers.map((crawler) => (
               <div key={crawler.id} className="font-hud text-xs text-hud-text border-b border-hud-border/30 py-1">
-                {crawler.crawlerName} <span className="text-hud-muted">· DEX {statMod(crawler.stats.DEX) >= 0 ? '+' : ''}{statMod(crawler.stats.DEX)}</span>
+                {crawler.crawlerName} <span className="text-hud-muted">· DEX {statMod(crawler.enhancedStats?.DEX ?? crawler.stats.DEX) >= 0 ? '+' : ''}{statMod(crawler.enhancedStats?.DEX ?? crawler.stats.DEX)}</span>
               </div>
             ))}
           </div>

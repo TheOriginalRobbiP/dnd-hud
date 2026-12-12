@@ -4,6 +4,7 @@ import { campaigns, crawlers } from '../db/schema.js'
 import { eq } from 'drizzle-orm'
 import { createHealthBar } from '../shared/rules/health.js'
 import { statMod, statMods } from '../shared/rules/stats.js'
+import { enhancedStatsFromGear } from '../shared/rules/gear.js'
 import { authenticateGM } from '../utils/auth.js'
 import type { Stats } from '../shared/types.js'
 
@@ -80,7 +81,7 @@ crawlersRouter.post('/', async (c) => {
   if (!isOwner && !pinOk) return c.json({ error: 'Forbidden' }, 403)
 
   const stats = coerceStats(body.stats)
-  const enhancedStats = coerceStats(body.enhancedStats ?? body.stats)
+  const enhancedStats = enhancedStatsFromGear(stats, body.gear ?? {})
   const conMod = statMod(enhancedStats.CON)
 
   // Auto-assign the next free player slot (1-4) when none is supplied.
@@ -187,11 +188,16 @@ crawlersRouter.patch('/:id', async (c) => {
     if (allowed.has(key)) values[key] = value
   }
   if (body.stats) values.stats = coerceStats(body.stats)
-  if (body.enhancedStats) {
+  if (body.stats || body.gear) {
+    const [existing] = await db.select().from(crawlers).where(eq(crawlers.id, id)).limit(1)
+    const baseStats = coerceStats(body.stats ?? existing?.stats)
+    const gear = (body.gear ?? existing?.gear ?? {}) as any
+    const enhancedStats = enhancedStatsFromGear(baseStats, gear)
+    values.enhancedStats = enhancedStats
+    values.statMods = statMods(enhancedStats)
+  } else if (body.enhancedStats) {
     values.enhancedStats = coerceStats(body.enhancedStats)
     values.statMods = statMods(values.enhancedStats as Stats)
-  } else if (body.stats) {
-    values.statMods = statMods(values.stats as Stats)
   }
 
   const [updated] = await db.update(crawlers).set(values).where(eq(crawlers.id, id)).returning()

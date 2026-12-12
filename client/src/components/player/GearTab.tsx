@@ -1,6 +1,9 @@
-import type { Crawler, GearItem, GearSlot, WSMessage } from '../../types'
+import type { Crawler, GearItem, GearSlot, StatKey, WSMessage } from '../../types'
+import { equippedStatBonuses } from '../../shared/rules/gear'
+import { statMod } from '../../shared/rules/stats'
 
 const GEAR_SLOTS: GearSlot[] = ['head', 'torso', 'arms', 'legs', 'feet', 'hands', 'accessories']
+const STAT_KEYS: StatKey[] = ['STR', 'DEX', 'CON', 'INT', 'CHA']
 
 function itemSummary(item: GearItem): string {
   const bits = [item.tier.toUpperCase()]
@@ -27,8 +30,39 @@ interface GearTabProps {
 }
 
 export function GearTab({ crawler, send }: GearTabProps) {
+  const bonuses = equippedStatBonuses(crawler.gear)
+  const hasBonuses = STAT_KEYS.some((stat) => (bonuses[stat] ?? 0) !== 0)
+
   return (
     <div className="flex flex-col gap-4 max-w-4xl">
+      <section className="border border-hud-border bg-hud-panel p-4">
+        <div className="font-hud text-xs text-hud-muted tracking-widest mb-1">ENHANCED STATS</div>
+        <div className="font-hud text-[10px] text-hud-muted mb-2">
+          Equipped gear bonuses apply automatically while worn.
+        </div>
+        <div className="grid grid-cols-5 gap-1">
+          {STAT_KEYS.map((stat) => {
+            const effective = crawler.enhancedStats?.[stat] ?? crawler.stats[stat]
+            const bonus = bonuses[stat] ?? 0
+            return (
+              <div key={stat} className="border border-hud-border/60 py-1 text-center">
+                <div className="font-hud text-[9px] text-hud-muted">{stat}</div>
+                <div className="font-hud text-sm text-hud-text">{effective}</div>
+                <div className={`font-hud text-[8px] ${bonus === 0 ? 'text-hud-muted' : 'text-cyan-400'}`}>
+                  {bonus === 0 ? '—' : `gear ${bonus > 0 ? '+' : ''}${bonus}`}
+                </div>
+                <div className="font-hud text-[8px] text-hud-accent">
+                  mod {statMod(effective) >= 0 ? '+' : ''}{statMod(effective)}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+        {!hasBonuses && (
+          <div className="font-hud text-[9px] text-hud-muted italic mt-2">No equipped stat bonuses.</div>
+        )}
+      </section>
+
       <section className="border border-hud-border bg-hud-panel p-4">
         <div className="font-hud text-xs text-hud-muted tracking-widest mb-2">EQUIPPED GEAR</div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">

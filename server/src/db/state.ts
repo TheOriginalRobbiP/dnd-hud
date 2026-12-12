@@ -15,6 +15,7 @@ import {
   shortRest,
 } from '../shared/rules/health.js'
 import { statMod, statMods } from '../shared/rules/stats.js'
+import { deriveEquippedStats, healthAtConMod } from '../shared/rules/gear.js'
 import { skillAdvancementCadence, skillAdvancementCheck, twoHourLevelUp } from '../shared/rules/advancement.js'
 import type { HealthSlot, Skill, GearItem, GearSlot, Condition, RollLogEntry, Stats } from '../shared/types.js'
 
@@ -203,6 +204,29 @@ function withoutItemReferences(crawler: Crawler, itemId: string) {
     Object.entries(crawler.gear).map(([slot, item]) => [slot, item?.id === itemId ? null : item]),
   ) as Crawler['gear']
   return { hotlist, gear }
+}
+
+/**
+ * Apply equipped-gear stat bonuses and the values that follow from Enhanced
+ * Stats. Max Mana and Health Bar values are shifted only when the relevant
+ * Enhanced score actually changes, so GM overrides in the editor are kept
+ * when gear does not touch that stat.
+ */
+function gearDerivedUpdate(crawler: Crawler, gear: Crawler['gear']) {
+  const derived = deriveEquippedStats(crawler.stats, gear)
+  const intDelta = derived.enhancedStats.INT - crawler.enhancedStats.INT
+  const conChanged = derived.enhancedStats.CON !== crawler.enhancedStats.CON
+  const maxMana = intDelta === 0
+    ? crawler.maxMana ?? 0
+    : Math.max(0, (crawler.maxMana ?? 0) + intDelta)
+  const currentMana = Math.max(0, Math.min(crawler.currentMana ?? 0, maxMana))
+
+  return {
+    enhancedStats: derived.enhancedStats,
+    statMods: derived.statMods,
+    ...(conChanged ? { health: healthAtConMod(crawler.health, derived.conMod) } : {}),
+    ...(intDelta !== 0 ? { maxMana, currentMana } : {}),
+  }
 }
 
 export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_CAMPAIGN_ID): Promise<void> {
@@ -504,7 +528,7 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
       const previous = crawler.gear[msg.slot] ?? null
       const inventory = withItemInInventory(crawler.inventory, previous)
       const gear = { ...crawler.gear, [msg.slot]: item }
-      await updateCrawler(crawler.id, { gear, inventory })
+      await updateCrawler(crawler.id, { gear, inventory, ...gearDerivedUpdate(crawler, gear) })
       break
     }
     case 'unequip_item': {
@@ -515,7 +539,7 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
       const item = crawler.gear[slot] ?? null
       const inventory = withItemInInventory(crawler.inventory, item)
       const gear = { ...crawler.gear, [slot]: null }
-      await updateCrawler(crawler.id, { gear, inventory })
+      await updateCrawler(crawler.id, { gear, inventory, ...gearDerivedUpdate(crawler, gear) })
       break
     }
     case 'use_item': {
@@ -547,11 +571,13 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
         }
       }
       const stillOwned = inventory.some((entry) => entry.id === item.id)
+      const removedRefs = stillOwned ? null : withoutItemReferences(crawler, item.id)
       await updateCrawler(crawler.id, {
         health: healed.slots,
         currentMana,
         inventory,
-        ...(stillOwned ? {} : withoutItemReferences(crawler, item.id)),
+        ...(removedRefs ?? {}),
+        ...(removedRefs ? gearDerivedUpdate(crawler, removedRefs.gear) : {}),
         isAlive: true,
         dyingRoundsRemaining: null,
       })

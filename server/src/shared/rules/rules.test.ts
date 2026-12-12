@@ -18,6 +18,7 @@ import { rankDamageDie, doubleDice, resolveAttack, resolveEvade, attackDamageFor
 import { skillAdvancementCheck, grindLevelProgress, crawlerKillLevels } from './advancement.js'
 import { cameraPlayOutcome } from './popularity.js'
 import { parseBenefitBonuses } from './creation.js'
+import { equippedStatBonuses, enhancedStatsFromGear, healthAtConMod } from './gear.js'
 import { orderBoxesForOpening } from './loot.js'
 import {
   CHILDHOOD_BACKGROUNDS,
@@ -268,5 +269,40 @@ describe('creation data', () => {
     expect(LOOSE_ENDS).toHaveLength(12)
     expect(REGRETS).toHaveLength(12)
     expect(STARTING_LOOT).toHaveLength(4)
+  })
+})
+
+describe('equipped gear bonuses', () => {
+  const ring = {
+    id: 'ring',
+    name: 'Test Ring',
+    description: '',
+    slot: 'accessories' as const,
+    tier: 'gold' as const,
+    statBonuses: { CON: 1, INT: 4, CHA: 2 },
+  }
+
+  it('sums equipped bonuses and derives Enhanced Stats', () => {
+    const base = { STR: 9, DEX: 9, CON: 9, INT: 9, CHA: 9 }
+    const enhanced = enhancedStatsFromGear(base, { accessories: ring })
+    expect(enhanced).toEqual({ STR: 9, DEX: 9, CON: 10, INT: 13, CHA: 11 })
+    expect(equippedStatBonuses({ accessories: ring })).toEqual({ CON: 1, INT: 4, CHA: 2 })
+  })
+
+  it('does not double-count the same physical item in two slots', () => {
+    const bonuses = equippedStatBonuses({ accessories: ring, head: ring })
+    expect(bonuses).toEqual({ CON: 1, INT: 4, CHA: 2 })
+  })
+
+  it('ignores empty slots and items without bonuses', () => {
+    expect(equippedStatBonuses({})).toEqual({})
+    expect(equippedStatBonuses({ head: null })).toEqual({})
+  })
+
+  it('rebuilds Health Bar values while preserving marked slots', () => {
+    const health = Array.from({ length: 10 }, (_, index) => ({ value: 3, marked: index < 2 }))
+    const next = healthAtConMod(health, 4)
+    expect(next.every((slot) => slot.value === 4)).toBe(true)
+    expect(next.filter((slot) => slot.marked)).toHaveLength(2)
   })
 })

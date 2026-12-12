@@ -91,7 +91,7 @@ export function AttackModal({ mode, crawler, mob, targets, floor, send, onClose 
     if (mode === 'crawler' && crawler) {
       const attackEntry = crawler.attacks[attackIndex]
       const stat = attackEntry.stat as StatKey
-      const modifier = statMod(crawler.stats[stat])
+      const modifier = statMod(crawler.enhancedStats?.[stat] ?? crawler.stats[stat])
       const natural = d20()
       const resolution = resolveAttack(natural, attackEntry.rank, modifier, target.evade)
       let formula = attackDamageFormula(attackEntry, attackEntry.rank, modifier)
