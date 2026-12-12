@@ -13,6 +13,7 @@ import { ContentBrowser } from './ContentBrowser'
 import { GMCampaignSettings } from './GMCampaignSettings'
 import { SoundboardPanel } from './SoundboardPanel'
 import { AccessibilityMenu } from '../shared/AccessibilityMenu'
+import { GMReferencePanel } from './GMReferencePanel'
 import { CONDITION_TEMPLATES } from '../../shared/data/conditions'
 import { BOX_TYPE_LABELS, LOOT_TIERS, LOOT_TIER_LABELS } from '../../shared/rules/loot'
 import { statMod } from '../../shared/rules/stats'
@@ -20,7 +21,7 @@ import { difficulty } from '../../shared/rules/checks'
 import { generateLoot, CATALOGUE, toGearItem, type CatalogueEntry } from '../../data/officialLoot'
 import { copyRecap, downloadRecap } from '../../utils/recap'
 
-type Tab = 'roster' | 'mission' | 'location' | 'combat' | 'advancement' | 'checks' | 'loot' | 'clock' | 'content' | 'sound' | 'settings' | 'log'
+type Tab = 'roster' | 'reference' | 'mission' | 'location' | 'combat' | 'advancement' | 'checks' | 'loot' | 'clock' | 'content' | 'sound' | 'settings' | 'log'
 
 interface GMDashboardProps {
   state: AppState
@@ -38,6 +39,7 @@ interface CheckTarget {
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'roster', label: 'ROSTER' },
+  { id: 'reference', label: 'REFERENCE' },
   { id: 'mission', label: 'MISSION' },
   { id: 'location', label: 'LOCATION' },
   { id: 'combat', label: 'COMBAT' },
@@ -241,6 +243,7 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
 
         {tab === 'checks' && <ChecksPanel state={state} send={send} onCheck={setCheckTarget} />}
         {tab === 'location' && <LocationPanel state={state} send={send} />}
+        {tab === 'reference' && <GMReferencePanel floor={state.floor.floorNumber} />}
         {tab === 'mission' && <MissionPanel state={state} send={send} />}
         {tab === 'combat' && <CombatCockpit state={state} send={send} />}
         {tab === 'advancement' && <AdvancementPanel state={state} send={send} />}
