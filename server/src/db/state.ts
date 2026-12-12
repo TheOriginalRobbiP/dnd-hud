@@ -804,28 +804,44 @@ export async function applyMessage(msg: WSMessage, campaignId: string = SANDBOX_
       break
     }
     case 'session_snapshot_load': {
-      const [snapshot] = await db.select().from(sessionSnapshots).where(eq(sessionSnapshots.id, msg.snapshotId)).limit(1)
+      const [snapshot] = await db
+        .select()
+        .from(sessionSnapshots)
+        .where(and(eq(sessionSnapshots.id, msg.snapshotId), eq(sessionSnapshots.campaignId, campaignId)))
+        .limit(1)
       if (!snapshot) break
       const state = snapshot.snapshotData as AppState
+
+      // Restore the full crawler sheet, not just the Health Bar.
       for (const crawler of state.crawlers ?? []) {
-        await updateCrawler(crawler.id, {
-          health: crawler.health,
-          currentMana: crawler.currentMana,
-          conditions: crawler.conditions,
-          isAlive: crawler.isAlive,
-          dyingRoundsRemaining: crawler.dyingRoundsRemaining,
-          level: crawler.level,
-          popularity: crawler.popularity,
-        })
+        const fields = { ...(crawler as any) }
+        delete fields.id
+        delete fields.campaignId
+        delete fields.createdAt
+        delete fields.updatedAt
+        const [existing] = await db
+          .select({ id: crawlers.id })
+          .from(crawlers)
+          .where(and(eq(crawlers.id, crawler.id), eq(crawlers.campaignId, campaignId)))
+          .limit(1)
+        if (!existing) continue
+        await updateCrawler(crawler.id, fields)
       }
+
+      const floorFields = normalizeFloor(state.floor)
       await db
         .update(floorState)
         .set({
-          ...normalizeFloor(state.floor),
+          ...floorFields,
+          collapseTimerStartedAt: floorFields.collapseTimerStartedAt
+            ? new Date(floorFields.collapseTimerStartedAt)
+            : null,
+          rolls: state.rolls ?? [],
           updatedAt: new Date(),
         } as any)
         .where(eq(floorState.campaignId, campaignId))
-      await log(campaignId, `[SNAPSHOT] Restored "${snapshot.name}".`)
+
+      await log(campaignId, `[SNAPSHOT] Restored "${snapshot.name}" — crawlers and floor state.`)
       break
     }
     case 'check_roll': {

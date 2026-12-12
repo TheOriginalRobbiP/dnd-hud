@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { AppState, BoxType, Condition, Crawler, LootTier, StatKey, WSMessage } from '../../types'
 import { HealthSlots } from '../shared/HealthSlots'
 import { CheckModal } from '../shared/CheckModal'
@@ -8,6 +8,7 @@ import { LocationPanel } from './LocationPanel'
 import { MissionPanel } from './MissionPanel'
 import { CombatCockpit } from './CombatCockpit'
 import { AdvancementPanel } from './AdvancementPanel'
+import { AwardLibraryModal } from './AwardLibraryModal'
 import { ContentBrowser } from './ContentBrowser'
 import { GMCampaignSettings } from './GMCampaignSettings'
 import { SoundboardPanel } from './SoundboardPanel'
@@ -16,6 +17,7 @@ import { BOX_TYPE_LABELS, LOOT_TIERS, LOOT_TIER_LABELS } from '../../shared/rule
 import { statMod } from '../../shared/rules/stats'
 import { difficulty } from '../../shared/rules/checks'
 import { generateLoot, CATALOGUE, toGearItem, type CatalogueEntry } from '../../data/officialLoot'
+import { copyRecap, downloadRecap } from '../../utils/recap'
 
 type Tab = 'roster' | 'mission' | 'location' | 'combat' | 'advancement' | 'checks' | 'loot' | 'clock' | 'content' | 'sound' | 'settings' | 'log'
 
@@ -290,7 +292,10 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
             </div>
 
             <div className="border border-hud-border bg-hud-panel p-4">
-              <div className="font-hud text-xs text-hud-muted tracking-widest mb-3">SESSION LOG</div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div className="font-hud text-xs text-hud-muted tracking-widest">SESSION LOG</div>
+                <RecapActions state={state} />
+              </div>
               {state.gmLog.length === 0 ? (
                 <div className="font-hud text-xs text-hud-muted italic">No events logged yet.</div>
               ) : (
@@ -306,6 +311,33 @@ export function GMDashboard({ state, send, activeCrawlerIds }: GMDashboardProps)
           </div>
         )}
       </main>
+    </div>
+  )
+}
+
+// ── Session recap ─────────────────────────────────────────────
+function RecapActions({ state }: { state: AppState }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <div className="flex gap-2">
+      <button
+        onClick={() => downloadRecap(state)}
+        className="font-hud text-[10px] border border-hud-accent text-hud-accent px-2 py-1 hover:bg-hud-accent hover:text-hud-bg"
+      >
+        DOWNLOAD RECAP
+      </button>
+      <button
+        onClick={() => {
+          void copyRecap(state).then((ok) => {
+            if (!ok) return
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1500)
+          })
+        }}
+        className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
+      >
+        {copied ? 'COPIED' : 'COPY RECAP'}
+      </button>
     </div>
   )
 }
@@ -328,6 +360,7 @@ function CrawlerCard({
 }) {
   const [damage, setDamage] = useState(10)
   const [conditionName, setConditionName] = useState(CONDITION_TEMPLATES[0]?.name ?? '')
+  const [awardMode, setAwardMode] = useState<'achievement' | 'sponsor' | null>(null)
   const remaining = crawler.health.filter((slot) => !slot.marked).length
 
   const applyDamage = (amount: number) => {
@@ -550,42 +583,13 @@ function CrawlerCard({
           </button>
         ))}
         <button
-          onClick={() => {
-            const name = prompt('Achievement name?')
-            if (!name?.trim()) return
-            send({
-              type: 'achievement_unlock',
-              charId: crawler.id,
-              achievement: {
-                id: crypto.randomUUID(),
-                name: name.trim(),
-                description: 'Awarded by the Game Master.',
-                tier: 'bronze',
-                unlockedAt: Date.now(),
-                isNew: true,
-              },
-            })
-          }}
+          onClick={() => setAwardMode('achievement')}
           className="font-hud text-[10px] border border-yellow-900 text-yellow-500 px-2 py-1 hover:bg-yellow-950/30"
         >
           AWARD
         </button>
         <button
-          onClick={() => {
-            const name = prompt('Sponsor name?')
-            if (!name?.trim()) return
-            send({
-              type: 'sponsor_set',
-              charId: crawler.id,
-              sponsor: {
-                id: crypto.randomUUID(),
-                name: name.trim(),
-                description: 'Sponsor deal arranged by the Game Master.',
-                benefit: 'GM assigned benefit.',
-                isActive: true,
-              },
-            })
-          }}
+          onClick={() => setAwardMode('sponsor')}
           className="font-hud text-[10px] border border-cyan-900 text-cyan-400 px-2 py-1 hover:bg-cyan-950/30"
         >
           SPONSOR
@@ -609,6 +613,15 @@ function CrawlerCard({
           EDIT
         </button>
       </div>
+
+      {awardMode && (
+        <AwardLibraryModal
+          crawler={crawler}
+          mode={awardMode}
+          onClose={() => setAwardMode(null)}
+          send={send}
+        />
+      )}
     </div>
   )
 }
@@ -993,6 +1006,65 @@ function ClockPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =
   const [day, setDay] = useState(state.floor.dungeonDay)
   const [hour, setHour] = useState(state.floor.dungeonHour)
   const [duration, setDuration] = useState(state.floor.floorDurationHours)
+  const [snapshots, setSnapshots] = useState<Array<{ id: string; name: string; createdAt: string }>>([])
+  const [snapshotError, setSnapshotError] = useState<string | null>(null)
+  const campaignId = state.campaign?.id
+
+  const loadSnapshots = async () => {
+    if (!campaignId) return
+    const token = localStorage.getItem('hud:gm_token')
+    if (!token) {
+      setSnapshotError('GM login required to list snapshots.')
+      return
+    }
+    try {
+      const res = await fetch(`/api/campaigns/${campaignId}/snapshots`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!res.ok) throw new Error(`Could not load snapshots (${res.status}).`)
+      setSnapshots(await res.json())
+      setSnapshotError(null)
+    } catch (error) {
+      setSnapshotError(error instanceof Error ? error.message : 'Could not load snapshots.')
+    }
+  }
+
+  useEffect(() => {
+    void loadSnapshots()
+  }, [campaignId])
+
+  const saveSnapshot = () => {
+    const name = prompt('Snapshot name?')
+    if (!name?.trim()) return
+    send({ type: 'session_snapshot_save', name: name.trim() })
+    setTimeout(() => void loadSnapshots(), 800)
+  }
+
+  const restoreSnapshot = (snapshot: { id: string; name: string }) => {
+    if (!confirm(`Restore "${snapshot.name}"? This overwrites the current crawler sheets and floor state.`)) return
+    send({ type: 'session_snapshot_load', snapshotId: snapshot.id })
+    setTimeout(() => void loadSnapshots(), 800)
+  }
+
+  const deleteSnapshot = async (snapshot: { id: string; name: string }) => {
+    if (!campaignId) return
+    if (!confirm(`Delete snapshot "${snapshot.name}"? This cannot be undone.`)) return
+    const token = localStorage.getItem('hud:gm_token')
+    if (!token) {
+      setSnapshotError('GM login required to delete snapshots.')
+      return
+    }
+    try {
+      const res = await fetch(`/api/campaigns/${campaignId}/snapshots/${snapshot.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!res.ok) throw new Error(`Could not delete snapshot (${res.status}).`)
+      await loadSnapshots()
+    } catch (error) {
+      setSnapshotError(error instanceof Error ? error.message : 'Could not delete snapshot.')
+    }
+  }
 
   return (
     <div className="flex flex-col gap-4 max-w-2xl">
@@ -1038,14 +1110,64 @@ function ClockPanel({ state, send }: { state: AppState; send: (msg: WSMessage) =
           <button onClick={() => send({ type: 'session_stop' })} className="font-hud text-xs border border-red-800 text-red-400 px-3 py-2 hover:bg-red-950/30">STOP</button>
           <button onClick={() => send({ type: 'session_reset' })} className="font-hud text-xs border border-amber-800 text-amber-400 px-3 py-2 hover:bg-amber-950/30">RESET</button>
           <button
-            onClick={() => {
-              const name = prompt('Snapshot name?')
-              if (name?.trim()) send({ type: 'session_snapshot_save', name: name.trim() })
-            }}
+            onClick={saveSnapshot}
             className="font-hud text-xs border border-hud-border text-hud-muted px-3 py-2 hover:border-hud-accent hover:text-hud-accent"
           >
             SAVE SNAPSHOT
           </button>
+        </div>
+      </div>
+
+      <div className="border border-hud-border bg-hud-panel p-4 flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="font-hud text-xs text-hud-muted tracking-widest">SNAPSHOTS</div>
+          <button
+            onClick={() => void loadSnapshots()}
+            className="font-hud text-[10px] border border-hud-border text-hud-muted px-2 py-1 hover:border-hud-accent hover:text-hud-accent"
+          >
+            REFRESH
+          </button>
+        </div>
+
+        {snapshotError && (
+          <div className="font-hud text-[10px] text-red-400 border border-red-900 px-2 py-1">{snapshotError}</div>
+        )}
+
+        {snapshots.length === 0 ? (
+          <div className="font-hud text-[10px] text-hud-muted italic">
+            No saved snapshots yet. Save one before a risky scene.
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {snapshots.map((snapshot) => (
+              <div key={snapshot.id} className="border border-hud-border/60 p-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-hud text-xs text-hud-text truncate">{snapshot.name}</div>
+                  <div className="font-hud text-[9px] text-hud-muted">
+                    {new Date(snapshot.createdAt).toLocaleString()}
+                  </div>
+                </div>
+                <div className="flex gap-1 flex-shrink-0">
+                  <button
+                    onClick={() => restoreSnapshot(snapshot)}
+                    className="font-hud text-[9px] border border-hud-accent text-hud-accent px-2 py-1 hover:bg-hud-accent hover:text-hud-bg"
+                  >
+                    LOAD
+                  </button>
+                  <button
+                    onClick={() => void deleteSnapshot(snapshot)}
+                    className="font-hud text-[9px] border border-red-900 text-red-400 px-2 py-1 hover:bg-red-950/30"
+                  >
+                    DELETE
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="font-hud text-[10px] text-hud-muted">
+          Loading a snapshot restores crawler sheets, Health Bars, conditions, popularity, the floor, and the roll log.
+          Loot boxes and deleted crawlers are not restored.
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { db } from '../db/client.js'
-import { campaigns, floorState } from '../db/schema.js'
-import { eq, and } from 'drizzle-orm'
+import { campaigns, floorState, sessionSnapshots } from '../db/schema.js'
+import { eq, and, desc } from 'drizzle-orm'
 import { authenticateGM } from '../utils/auth.js'
 
 export const campaignsRouter = new Hono()
@@ -246,4 +246,49 @@ campaignsRouter.patch('/:id', async (c) => {
     console.error('[PATCH CAMPAIGN ERROR]', error)
     return c.json({ error: error.message }, 500)
   }
+})
+
+// ── Session snapshots (GM only) ───────────────────────────────
+campaignsRouter.get('/:id/snapshots', async (c) => {
+  const gmId = await authenticateGM(c)
+  if (!gmId) return c.json({ error: 'Unauthorized' }, 401)
+
+  const { id } = c.req.param()
+  const [campaign] = await db
+    .select({ id: campaigns.id })
+    .from(campaigns)
+    .where(and(eq(campaigns.id, id), eq(campaigns.gmId, gmId)))
+    .limit(1)
+  if (!campaign) return c.json({ error: 'Campaign not found or unauthorized' }, 404)
+
+  const rows = await db
+    .select({
+      id: sessionSnapshots.id,
+      name: sessionSnapshots.name,
+      createdAt: sessionSnapshots.createdAt,
+    })
+    .from(sessionSnapshots)
+    .where(eq(sessionSnapshots.campaignId, id))
+    .orderBy(desc(sessionSnapshots.createdAt))
+
+  return c.json(rows)
+})
+
+campaignsRouter.delete('/:id/snapshots/:snapshotId', async (c) => {
+  const gmId = await authenticateGM(c)
+  if (!gmId) return c.json({ error: 'Unauthorized' }, 401)
+
+  const { id, snapshotId } = c.req.param()
+  const [campaign] = await db
+    .select({ id: campaigns.id })
+    .from(campaigns)
+    .where(and(eq(campaigns.id, id), eq(campaigns.gmId, gmId)))
+    .limit(1)
+  if (!campaign) return c.json({ error: 'Campaign not found or unauthorized' }, 404)
+
+  await db
+    .delete(sessionSnapshots)
+    .where(and(eq(sessionSnapshots.id, snapshotId), eq(sessionSnapshots.campaignId, id)))
+
+  return c.json({ ok: true })
 })
