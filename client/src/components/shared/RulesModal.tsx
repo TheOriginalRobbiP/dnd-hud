@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { BASIC_ACTIONS, COMBAT_ACTIONS, COMBAT_STEPS } from '@shared/data/actions'
-import { CONDITION_TEMPLATES } from '@shared/data/conditions'
-import { LOOT_TIERS, LOOT_TIER_LABELS, BOX_TYPE_LABELS } from '@shared/rules/loot'
+import { BASIC_ACTIONS, COMBAT_ACTIONS, COMBAT_STEPS } from '../../../../server/src/shared/data/actions'
+import { CONDITION_TEMPLATES } from '../../../../server/src/shared/data/conditions'
+import { LOOT_TIERS, LOOT_TIER_LABELS, BOX_TYPE_LABELS } from '../../../../server/src/shared/rules/loot'
 
 interface RulesModalProps {
   onClose: () => void

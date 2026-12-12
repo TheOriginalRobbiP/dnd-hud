@@ -59,7 +59,7 @@ const RECONNECT_MS = 2000
 
 // ── Looping Synced BGM Crossfader ──
 let currentBgmAudio: HTMLAudioElement | null = null
-let fadeInterval: NodeJS.Timeout | null = null
+let fadeInterval: ReturnType<typeof setInterval> | null = null
 
 function crossfadeBgm(trackUrl: string | null) {
   // Clear any existing fade intervals

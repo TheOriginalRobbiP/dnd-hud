@@ -13,11 +13,7 @@
     "jsx": "react-jsx",
     "strict": true,
     "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "baseUrl": ".",
-    "paths": {
-      "@shared/*": ["../server/src/shared/*"]
-    }
+    "noUnusedParameters": true
   },
-  "include": ["src", "../server/src/shared"]
+  "include": ["src"]
 }

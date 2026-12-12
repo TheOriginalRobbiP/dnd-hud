@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import type { Character, StatKey, WSMessage } from '../../types'
-import { statMod } from '@shared/rules/stats'
-import { DEGREE_COLOURS, DEGREE_LABELS, difficulty, pickRoll, resolveCheck } from '@shared/rules/checks'
-import type { CheckKind, RollMode } from '@shared/rules/checks'
+import { statMod } from '../../../../server/src/shared/rules/stats'
+import { DEGREE_COLOURS, DEGREE_LABELS, difficulty, pickRoll, resolveCheck } from '../../../../server/src/shared/rules/checks'
+import type { CheckKind, RollMode } from '../../../../server/src/shared/rules/checks'
 
 interface CheckModalProps {
   character: Character

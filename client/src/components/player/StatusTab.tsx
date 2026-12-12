@@ -5,7 +5,7 @@ import { HealthSlots } from '../shared/HealthSlots'
 import { PartySidebar } from './PartySidebar'
 import { getCrawlerPortrait } from '../../utils/portraits'
 import { Hotlist } from './Hotlist'
-import { statMod } from '@shared/rules/stats'
+import { statMod } from '../../../../server/src/shared/rules/stats'
 
 const STATS = ['STR','DEX','CON','INT','CHA'] as const
 

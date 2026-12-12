@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { WSMessage } from '../../types'
-import { OVERCITY_SECTIONS, statBlockToMob, type OvercitySection, type OvercityStatBlock } from '@shared/data/overcity'
+import { OVERCITY_SECTIONS, statBlockToMob, type OvercitySection, type OvercityStatBlock } from '../../../../server/src/shared/data/overcity'
 
 interface ContentBrowserProps {
   onClose: () => void
